@@ -1,0 +1,331 @@
+"use client";
+
+import { conditionLabels, genderLabels, productConditions, productGenders } from "@preloved/shared";
+import { useRouter } from "next/navigation";
+import { type FormEvent, useMemo, useState } from "react";
+import { Alert } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import { Checkbox } from "@/components/ui/checkbox";
+import { FormField } from "@/components/ui/form-field";
+import { Label } from "@/components/ui/label";
+import { SelectField, TextareaField } from "@/components/ui/select-field";
+import { api } from "@/lib/api/client";
+import { unwrap } from "@/lib/api/errors";
+import type { ListingMasters } from "@/lib/api/masters";
+import { copy } from "@/lib/copy";
+import { useAction } from "@/lib/hooks/use-action";
+import { type BrandChoice, BrandPicker } from "./brand-picker";
+
+export type ListingDraft = {
+  title: string;
+  description: string;
+  category_id: string;
+  brand: BrandChoice | null;
+  gender: string;
+  style_ids: string[];
+  size_id: string;
+  color_id: string;
+  condition: string;
+  price: string;
+  original_price: string;
+  shipping_cost: string;
+  weight_grams: string;
+  is_negotiable: boolean;
+  min_offer_price: string;
+};
+
+export const emptyListingDraft: ListingDraft = {
+  title: "",
+  description: "",
+  category_id: "",
+  brand: null,
+  gender: "",
+  style_ids: [],
+  size_id: "",
+  color_id: "",
+  condition: "",
+  price: "",
+  original_price: "",
+  shipping_cost: "0",
+  weight_grams: "",
+  is_negotiable: true,
+  min_offer_price: "",
+};
+
+function toInt(value: string): number | null {
+  const digits = value.replace(/[^\d]/g, "");
+  return digits ? Number(digits) : null;
+}
+
+function buildPayload(draft: ListingDraft) {
+  return {
+    title: draft.title,
+    description: draft.description,
+    category_id: draft.category_id,
+    brand_id: draft.brand?.id ?? "",
+    gender: draft.gender as (typeof productGenders)[number],
+    style_ids: draft.style_ids,
+    size_id: draft.size_id,
+    color_id: draft.color_id,
+    condition: draft.condition as (typeof productConditions)[number],
+    price: toInt(draft.price) ?? 0,
+    original_price: toInt(draft.original_price),
+    shipping_cost: toInt(draft.shipping_cost) ?? 0,
+    weight_grams: toInt(draft.weight_grams),
+    is_negotiable: draft.is_negotiable,
+    min_offer_price: draft.is_negotiable ? toInt(draft.min_offer_price) : null,
+  };
+}
+
+export function ListingForm({
+  masters,
+  initial,
+  productId,
+  locked,
+}: {
+  masters: ListingMasters;
+  initial: ListingDraft;
+  productId: string | null;
+  locked?: boolean;
+}) {
+  const router = useRouter();
+  const [draft, setDraft] = useState<ListingDraft>(initial);
+  const [saved, setSaved] = useState(false);
+  const set = <K extends keyof ListingDraft>(key: K, value: ListingDraft[K]) =>
+    setDraft((current) => ({ ...current, [key]: value }));
+
+  const sizeGroup = useMemo(() => {
+    for (const parent of masters.categories) {
+      const child = parent.children.find((item) => item.id === draft.category_id);
+      if (child) return child.size_group;
+    }
+    return null;
+  }, [masters.categories, draft.category_id]);
+  const sizeOptions = masters.sizes.filter((size) => size.size_group === sizeGroup);
+
+  const save = useAction(async () => {
+    const payload = buildPayload(draft);
+    if (productId) return unwrap(api.products[":id"].$patch({ param: { id: productId }, json: payload }));
+    return unwrap(api.products.$post({ json: payload }));
+  });
+
+  async function onSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setSaved(false);
+    const result = await save.run();
+    if (!result) return;
+    if (productId) {
+      setSaved(true);
+      router.refresh();
+    } else {
+      router.push(`/dashboard/products/${result.data.id}/edit?created=1`);
+    }
+  }
+
+  function toggleStyle(id: string, checked: boolean) {
+    setDraft((current) => {
+      const next = checked
+        ? [...new Set([...current.style_ids, id])].slice(0, 3)
+        : current.style_ids.filter((value) => value !== id);
+      return { ...current, style_ids: next };
+    });
+  }
+
+  const errors = save.fieldErrors;
+  const hasFieldErrors = Object.keys(errors).length > 0;
+  return (
+    <form onSubmit={onSubmit} className="flex flex-col gap-6" noValidate>
+      {saved ? <Alert variant="success">{copy.listingForm.saved}</Alert> : null}
+      {save.error ? <Alert variant="error">{save.error}</Alert> : null}
+      <fieldset disabled={locked || save.pending} className="flex flex-col gap-6">
+        <Card>
+          <CardHeader>
+            <h2 className="text-lg font-semibold">{copy.listingForm.basicsTitle}</h2>
+          </CardHeader>
+          <CardContent className="flex flex-col gap-4">
+            <FormField
+              id="listing-title"
+              label={copy.listingForm.title}
+              hint={copy.listingForm.titleHint}
+              maxLength={180}
+              value={draft.title}
+              onChange={(event) => set("title", event.target.value)}
+              error={errors.title}
+            />
+            <TextareaField
+              id="listing-description"
+              label={copy.listingForm.description}
+              hint={copy.listingForm.descriptionHint}
+              rows={6}
+              maxLength={5000}
+              value={draft.description}
+              onChange={(event) => set("description", event.target.value)}
+              error={errors.description}
+            />
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader>
+            <h2 className="text-lg font-semibold">{copy.listingForm.detailsTitle}</h2>
+          </CardHeader>
+          <CardContent className="grid gap-4 sm:grid-cols-2">
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="listing-category">{copy.listingForm.category}</Label>
+              <select
+                id="listing-category"
+                value={draft.category_id}
+                aria-invalid={errors.category_id ? true : undefined}
+                onChange={(event) =>
+                  setDraft((current) => ({ ...current, category_id: event.target.value, size_id: "" }))
+                }
+                className="h-10 rounded-md border border-border bg-background px-3 text-sm"
+              >
+                <option value="">{copy.listingForm.chooseCategory}</option>
+                {masters.categories.map((parent) => (
+                  <optgroup key={parent.id} label={parent.name}>
+                    {parent.children.map((child) => (
+                      <option key={child.id} value={child.id}>
+                        {child.name}
+                      </option>
+                    ))}
+                  </optgroup>
+                ))}
+              </select>
+              {errors.category_id ? <p className="text-sm text-destructive">{errors.category_id}</p> : null}
+            </div>
+            <BrandPicker
+              value={draft.brand}
+              onChange={(brand) => set("brand", brand)}
+              error={errors.brand_id}
+            />
+            <SelectField
+              id="listing-size"
+              label={copy.listingForm.size}
+              placeholder={
+                draft.category_id ? copy.listingForm.chooseSize : copy.listingForm.chooseCategoryFirst
+              }
+              disabled={!draft.category_id}
+              value={draft.size_id}
+              options={sizeOptions.map((size) => ({ value: size.id, label: size.label }))}
+              onChange={(event) => set("size_id", event.target.value)}
+              error={errors.size_id}
+            />
+            <SelectField
+              id="listing-gender"
+              label={copy.listingForm.gender}
+              placeholder={copy.listingForm.chooseGender}
+              value={draft.gender}
+              options={productGenders.map((gender) => ({ value: gender, label: genderLabels[gender] }))}
+              onChange={(event) => set("gender", event.target.value)}
+              error={errors.gender}
+            />
+            <SelectField
+              id="listing-condition"
+              label={copy.listingForm.condition}
+              placeholder={copy.listingForm.chooseCondition}
+              value={draft.condition}
+              options={productConditions.map((condition) => ({
+                value: condition,
+                label: conditionLabels[condition],
+              }))}
+              onChange={(event) => set("condition", event.target.value)}
+              error={errors.condition}
+            />
+            <SelectField
+              id="listing-color"
+              label={copy.listingForm.color}
+              placeholder={copy.listingForm.chooseColor}
+              value={draft.color_id}
+              options={masters.colors.map((color) => ({ value: color.id, label: color.name }))}
+              onChange={(event) => set("color_id", event.target.value)}
+              error={errors.color_id}
+            />
+            <fieldset className="flex flex-col gap-2 sm:col-span-2">
+              <legend className="pb-1 text-sm font-medium">{copy.listingForm.styles}</legend>
+              <div className="flex flex-wrap gap-x-4 gap-y-2">
+                {masters.styles.map((style) => (
+                  <Checkbox
+                    key={style.id}
+                    id={`style-${style.id}`}
+                    label={style.name}
+                    checked={draft.style_ids.includes(style.id)}
+                    disabled={!draft.style_ids.includes(style.id) && draft.style_ids.length >= 3}
+                    onChange={(event) => toggleStyle(style.id, event.target.checked)}
+                  />
+                ))}
+              </div>
+              {errors.style_ids ? <p className="text-sm text-destructive">{errors.style_ids}</p> : null}
+            </fieldset>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader>
+            <h2 className="text-lg font-semibold">{copy.listingForm.priceTitle}</h2>
+          </CardHeader>
+          <CardContent className="grid gap-4 sm:grid-cols-2">
+            <FormField
+              id="listing-price"
+              label={copy.listingForm.price}
+              inputMode="numeric"
+              value={draft.price}
+              onChange={(event) => set("price", event.target.value)}
+              error={errors.price}
+            />
+            <FormField
+              id="listing-original-price"
+              label={copy.listingForm.originalPrice}
+              inputMode="numeric"
+              value={draft.original_price}
+              onChange={(event) => set("original_price", event.target.value)}
+              error={errors.original_price}
+            />
+            <FormField
+              id="listing-shipping"
+              label={copy.listingForm.shippingCost}
+              inputMode="numeric"
+              value={draft.shipping_cost}
+              onChange={(event) => set("shipping_cost", event.target.value)}
+              error={errors.shipping_cost}
+            />
+            <FormField
+              id="listing-weight"
+              label={copy.listingForm.weight}
+              inputMode="numeric"
+              value={draft.weight_grams}
+              onChange={(event) => set("weight_grams", event.target.value)}
+              error={errors.weight_grams}
+            />
+            <Checkbox
+              id="listing-negotiable"
+              className="sm:col-span-2"
+              label={copy.listingForm.negotiable}
+              checked={draft.is_negotiable}
+              onChange={(event) => set("is_negotiable", event.target.checked)}
+            />
+            {draft.is_negotiable ? (
+              <FormField
+                id="listing-min-offer"
+                label={copy.listingForm.minOffer}
+                inputMode="numeric"
+                value={draft.min_offer_price}
+                onChange={(event) => set("min_offer_price", event.target.value)}
+                error={errors.min_offer_price}
+              />
+            ) : null}
+          </CardContent>
+        </Card>
+      </fieldset>
+      {hasFieldErrors && save.error ? <Alert variant="error">{save.error}</Alert> : null}
+      <div className="flex gap-2">
+        <Button type="submit" disabled={locked || save.pending}>
+          {save.pending
+            ? copy.common.saving
+            : productId
+              ? copy.listingForm.saveChanges
+              : copy.listingForm.saveDraft}
+        </Button>
+      </div>
+    </form>
+  );
+}

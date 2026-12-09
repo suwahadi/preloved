@@ -1,43 +1,106 @@
-import { publicApi } from "@/lib/api/server";
+import Link from "next/link";
+import type { ReactNode } from "react";
+import { ProductGrid } from "@/components/catalog/product-card";
+import { RecentlyViewed } from "@/components/catalog/recently-viewed";
+import { JsonLd } from "@/components/seo/json-ld";
+import { loadCategories, searchProducts } from "@/lib/api/catalog";
+import { getCurrentUser } from "@/lib/api/server";
 import { copy } from "@/lib/copy";
+import { publicEnv } from "@/lib/env";
 
 export const revalidate = 60;
 
-async function loadCategories() {
-  try {
-    const response = await publicApi.categories.$get({}, { init: { next: { revalidate: 60 } } });
-    if (!response.ok) return [];
-    const body = await response.json();
-    return "data" in body ? body.data : [];
-  } catch {
-    return [];
-  }
+async function productsBy(sort: "newest" | "popular") {
+  const outcome = await searchProducts({ sort }, 8);
+  return "result" in outcome ? outcome.result.data : [];
+}
+
+function Shelf({
+  id,
+  title,
+  href,
+  children,
+}: {
+  id: string;
+  title: string;
+  href: string;
+  children: ReactNode;
+}) {
+  return (
+    <section aria-labelledby={id} className="py-6">
+      <div className="mb-4 flex items-baseline justify-between">
+        <h2 id={id} className="text-xl font-semibold">
+          {title}
+        </h2>
+        <Link href={href} className="text-sm font-medium text-primary hover:underline">
+          {copy.catalog.seeAll}
+        </Link>
+      </div>
+      {children}
+    </section>
+  );
 }
 
 export default async function HomePage() {
-  const categories = await loadCategories();
+  const [categories, latest, popular, me] = await Promise.all([
+    loadCategories(),
+    productsBy("newest"),
+    productsBy("popular"),
+    getCurrentUser(),
+  ]);
+  const signedIn = Boolean(me);
   return (
     <div className="mx-auto max-w-6xl px-4">
-      <section className="py-12 sm:py-16">
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@type": "WebSite",
+          name: copy.common.appName,
+          url: publicEnv.appUrl,
+          potentialAction: {
+            "@type": "SearchAction",
+            target: `${publicEnv.appUrl}/search?q={search_term_string}`,
+            "query-input": "required name=search_term_string",
+          },
+        }}
+      />
+      <section className="py-10 sm:py-14">
         <h1 className="max-w-2xl text-3xl font-semibold tracking-tight sm:text-4xl">{copy.home.heroTitle}</h1>
         <p className="mt-4 max-w-xl text-muted-foreground">{copy.home.heroBody}</p>
       </section>
-      <section aria-labelledby="categories-title" className="pb-8">
+      <section aria-labelledby="categories-title" className="pb-4">
         <h2 id="categories-title" className="text-xl font-semibold">
           {copy.home.categoriesTitle}
         </h2>
         <ul className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
           {categories.map((category) => (
-            <li key={category.id} className="rounded-lg border border-border p-4">
-              <p className="font-medium">{category.name}</p>
-              <p className="mt-1 text-xs text-muted-foreground">
-                {category.children.map((child) => child.name).join(", ")}
-              </p>
+            <li key={category.id}>
+              <Link
+                href={`/categories/${category.slug}`}
+                className="block h-full rounded-lg border border-border p-4 hover:bg-muted"
+              >
+                <span className="font-medium">{category.name}</span>
+                <span className="mt-1 line-clamp-2 block text-xs text-muted-foreground">
+                  {category.children.map((child) => child.name).join(", ")}
+                </span>
+              </Link>
             </li>
           ))}
         </ul>
-        <p className="mt-6 text-sm text-muted-foreground">{copy.home.comingSoon}</p>
       </section>
+      {latest.length > 0 ? (
+        <Shelf id="latest-title" title={copy.catalog.latestTitle} href="/search?sort=newest">
+          <ProductGrid products={latest} signedIn={signedIn} priorityCount={4} />
+        </Shelf>
+      ) : (
+        <p className="py-6 text-sm text-muted-foreground">{copy.home.comingSoon}</p>
+      )}
+      {popular.length > 0 ? (
+        <Shelf id="popular-title" title={copy.catalog.popularTitle} href="/search?sort=popular">
+          <ProductGrid products={popular} signedIn={signedIn} />
+        </Shelf>
+      ) : null}
+      <RecentlyViewed />
     </div>
   );
 }

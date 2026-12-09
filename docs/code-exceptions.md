@@ -4,3 +4,7 @@ Daftar komentar directive tool yang diizinkan (aturan 1.2 PRD). Script `scripts/
 
 | File | Baris | Alasan |
 |---|---|---|
+
+## Override konfigurasi (tanpa komentar di kode)
+
+- `apps/web/components/seo/json-ld.tsx`: aturan Biome `security/noDangerouslySetInnerHtml` dimatikan lewat `overrides` di `biome.json`. Structured data JSON-LD harus ditulis sebagai teks mentah di `<script type="application/ld+json">`. Isi berasal dari `JSON.stringify` dan karakter `<` di-escape menjadi `<`, sehingga tidak bisa menutup tag script.

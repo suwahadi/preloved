@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
 
 export default function AccountPage() {
-  redirect("/account/security");
+  redirect("/account/profile");
 }

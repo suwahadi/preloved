@@ -11,5 +11,6 @@
 | [0007](0007-media-pipeline.md) | Media pipeline dan penghapusan object |
 | [0008](0008-katalog-dan-akun.md) | Aturan katalog, alamat, dan wishlist |
 | [0009](0009-search-dan-performa.md) | Strategi search dan hasil uji performa |
+| [0010](0010-web-katalog-dan-pwa.md) | Web katalog, dashboard seller, dan PWA |
 
 Format: konteks singkat, keputusan, konsekuensi. Tambahkan file baru dengan nomor berikutnya.

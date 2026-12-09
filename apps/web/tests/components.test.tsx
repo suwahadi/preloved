@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, test } from "bun:test";
 import { cleanup, render, screen } from "@testing-library/react";
+import { Pagination } from "../components/catalog/pagination";
 import { Alert } from "../components/ui/alert";
 import { Checkbox } from "../components/ui/checkbox";
 import { FormField } from "../components/ui/form-field";
@@ -7,6 +8,34 @@ import { Markdown } from "../lib/markdown";
 
 afterEach(() => {
   cleanup();
+});
+
+describe("Pagination component", () => {
+  test("links to neighbour pages and keeps extra params", () => {
+    render(
+      <Pagination
+        path="/dashboard/products"
+        query={{ page: "2" }}
+        page={2}
+        totalPages={3}
+        extraParams={{ status: "draft" }}
+      />,
+    );
+    expect(screen.getByText("Halaman 2 dari 3")).toBeDefined();
+    expect(screen.getByRole("link", { name: "Sebelumnya" }).getAttribute("href")).toBe(
+      "/dashboard/products?status=draft",
+    );
+    expect(screen.getByRole("link", { name: "Berikutnya" }).getAttribute("href")).toBe(
+      "/dashboard/products?page=3&status=draft",
+    );
+  });
+
+  test("disables the previous link on the first page and hides a single page", () => {
+    const { rerender } = render(<Pagination path="/search" query={{}} page={1} totalPages={2} />);
+    expect(screen.getByRole("link", { name: "Sebelumnya" }).getAttribute("aria-disabled")).toBe("true");
+    rerender(<Pagination path="/search" query={{}} page={1} totalPages={1} />);
+    expect(screen.queryByRole("navigation")).toBeNull();
+  });
 });
 
 describe("Markdown component", () => {
