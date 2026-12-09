@@ -21,5 +21,6 @@
 | [0017](0017-sentry-web.md) | Sentry untuk web Next.js |
 | [0018](0018-hasil-review-keamanan.md) | Keputusan dari review keamanan Rilis 1 |
 | [0019](0019-e2e-playwright.md) | Test e2e Playwright dengan server mock |
+| [0020](0020-redirect-konfirmasi-toast-dan-badge.md) | Redirect tamu, dialog konfirmasi, toast, dan badge status |
 
 Format: konteks singkat, keputusan, konsekuensi. Tambahkan file baru dengan nomor berikutnya.
