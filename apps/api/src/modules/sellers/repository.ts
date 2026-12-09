@@ -15,16 +15,22 @@ export type SellerRow = {
   sold_count: number;
   rating_average: string | null;
   rating_count: number;
+  cancellations_90d: number;
 };
 
-export async function findActiveSeller(username: string): Promise<SellerRow | undefined> {
+export async function findActiveSeller(
+  username: string,
+  cancellationSince: Date,
+): Promise<SellerRow | undefined> {
   const rows = (await db.execute(sql`
     select u.id, u.username, u.name, u.bio, u.avatar_media_id, u.vacation_starts_at, u.vacation_ends_at, u.created_at,
       (select count(*)::int from user_follows f where f.seller_id = u.id) as follower_count,
       (select count(*)::int from products p where p.seller_id = u.id and p.status in ('active', 'reserved') and p.published_at is not null) as active_listing_count,
       (select count(*)::int from products p where p.seller_id = u.id and p.status = 'sold') as sold_count,
       (select avg(r.rating)::text from reviews r where r.seller_id = u.id and r.status = 'visible') as rating_average,
-      (select count(*)::int from reviews r where r.seller_id = u.id and r.status = 'visible') as rating_count
+      (select count(*)::int from reviews r where r.seller_id = u.id and r.status = 'visible') as rating_count,
+      (select count(*)::int from orders o where o.seller_id = u.id and o.status = 'cancelled'
+        and o.paid_at is not null and o.cancelled_at >= ${cancellationSince.toISOString()}::timestamptz) as cancellations_90d
     from users u
     where u.username = ${username.toLowerCase()} and u.status = 'active'
   `)) as unknown as SellerRow[];

@@ -4,6 +4,7 @@ import type {
   DisputeResolution,
   DisputeStatus,
   OfferStatus,
+  OrderCancelReason,
   OrderStatus,
   ProductCondition,
   ProductGender,
@@ -78,6 +79,13 @@ export const sellerCancelReasonLabels: Record<SellerCancelReason, string> = {
   item_lost: "Barang hilang",
   item_already_sold_elsewhere: "Barang sudah terjual di tempat lain",
   other: "Lainnya",
+};
+
+export const orderCancelReasonLabels: Record<OrderCancelReason, string> = {
+  ...sellerCancelReasonLabels,
+  ship_deadline_exceeded: "Penjual tidak mengirim sebelum batas waktu",
+  buyer_cancelled: "Dibatalkan pembeli sebelum bayar",
+  payment_failed: "Pembayaran gagal dibuat",
 };
 
 export const disputeReasonLabels: Record<DisputeReason, string> = {

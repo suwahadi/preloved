@@ -13,5 +13,6 @@
 | [0009](0009-search-dan-performa.md) | Strategi search dan hasil uji performa |
 | [0010](0010-web-katalog-dan-pwa.md) | Web katalog, dashboard seller, dan PWA |
 | [0011](0011-chat-nego-dan-sse.md) | Chat, nego, SSE, notifikasi, dan laporan |
+| [0012](0012-checkout-midtrans-dan-escrow.md) | Checkout, Midtrans, dan escrow |
 
 Format: konteks singkat, keputusan, konsekuensi. Tambahkan file baru dengan nomor berikutnya.

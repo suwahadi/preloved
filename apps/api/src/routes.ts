@@ -12,6 +12,7 @@ import { mediaRoutes } from "./modules/media/routes";
 import { moderationRoutes } from "./modules/moderation/routes";
 import { notificationRoutes } from "./modules/notifications/routes";
 import { offerRoutes } from "./modules/offers/routes";
+import { orderRoutes } from "./modules/orders/routes";
 import { productRoutes } from "./modules/products/routes";
 import { reportRoutes } from "./modules/reports/routes";
 import { searchRoutes } from "./modules/search/routes";
@@ -36,6 +37,7 @@ export const apiRoutes = createRouter()
   .route("/", notificationRoutes)
   .route("/", chatRoutes)
   .route("/", offerRoutes)
+  .route("/", orderRoutes)
   .route("/", reportRoutes)
   .route("/", mediaRoutes)
   .route("/", eventRoutes);

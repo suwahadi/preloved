@@ -1,8 +1,9 @@
 import type { SearchSort } from "@preloved/shared";
-import { toWibIso, toWibIsoOrNull } from "@preloved/shared";
+import { addDays, toWibIso, toWibIsoOrNull } from "@preloved/shared";
 import { AppError, notFound } from "../../lib/errors";
 import { avatarUrl } from "../../lib/media/urls";
 import { offsetMeta } from "../../lib/openapi";
+import { now } from "../../lib/time/clock";
 import type { SessionUser } from "../../types";
 import { sellerOnVacation } from "../products/cards";
 import { search } from "../search/service";
@@ -10,7 +11,7 @@ import * as repository from "./repository";
 import type { SellerProfile, SellerReview } from "./schemas";
 
 async function loadSeller(username: string): Promise<repository.SellerRow> {
-  const seller = await repository.findActiveSeller(username);
+  const seller = await repository.findActiveSeller(username, addDays(now(), -90));
   if (!seller) throw notFound("Penjual tidak ditemukan.");
   return seller;
 }
@@ -31,6 +32,7 @@ export async function getSellerProfile(username: string, viewer: SessionUser | n
     sold_count: seller.sold_count,
     rating_average: seller.rating_average ? Math.round(Number(seller.rating_average) * 10) / 10 : null,
     rating_count: seller.rating_count,
+    cancellations_90d: seller.cancellations_90d,
     joined_at: toWibIso(seller.created_at),
     is_following: viewer ? await repository.isFollowing(viewer.id, seller.id) : false,
     is_self: viewer?.id === seller.id,

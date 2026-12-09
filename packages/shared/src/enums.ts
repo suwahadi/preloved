@@ -107,6 +107,8 @@ export const sellerCancelReasons = [
 export type SellerCancelReason = (typeof sellerCancelReasons)[number];
 
 export const systemCancelReasons = ["ship_deadline_exceeded", "buyer_cancelled", "payment_failed"] as const;
+export type SystemCancelReason = (typeof systemCancelReasons)[number];
+export type OrderCancelReason = SellerCancelReason | SystemCancelReason;
 
 export const walletBuckets = ["pending", "available", "locked"] as const;
 export type WalletBucket = (typeof walletBuckets)[number];

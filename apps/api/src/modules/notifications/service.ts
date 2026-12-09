@@ -1,4 +1,6 @@
 import { toWibIso, toWibIsoOrNull } from "@preloved/shared";
+import { appLink } from "../../lib/app-url";
+import { queueAdminAlert } from "../../lib/email/service";
 import { publishEvent } from "../../lib/events/hub";
 import { logger } from "../../lib/logger";
 import { decodeCursor, encodeCursor } from "../../lib/openapi";
@@ -48,6 +50,21 @@ export async function notify(items: NotifyInput[]): Promise<void> {
   } catch (error) {
     logger.error("notification_failed", {
       types: items.map((item) => item.type),
+      error: error instanceof Error ? error.message : String(error),
+    });
+  }
+}
+
+export async function alertAdmins(subject: string, body: string, path: string): Promise<void> {
+  try {
+    const adminIds = await repository.activeAdminIds();
+    await notify(
+      adminIds.map((userId) => ({ userId, type: "admin_alert", title: subject, body, data: { url: path } })),
+    );
+    await queueAdminAlert(subject, body, appLink(path));
+  } catch (error) {
+    logger.error("admin_alert_failed", {
+      subject,
       error: error instanceof Error ? error.message : String(error),
     });
   }

@@ -8,7 +8,7 @@ export type EmailContent = {
   footerNote?: string;
 };
 
-type TemplateData = Record<string, string | number | null | undefined>;
+export type TemplateData = Record<string, string | number | null | undefined>;
 
 type TemplateDefinition = { category: EmailCategory; render: (data: TemplateData) => EmailContent };
 

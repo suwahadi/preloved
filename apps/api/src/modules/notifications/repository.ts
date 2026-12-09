@@ -1,9 +1,17 @@
 import { and, count, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 import { db } from "../../db/client";
-import { notifications } from "../../db/schema";
+import { notifications, users } from "../../db/schema";
 
 export type NotificationRow = typeof notifications.$inferSelect;
 export type NewNotification = typeof notifications.$inferInsert;
+
+export async function activeAdminIds(): Promise<string[]> {
+  const rows = await db
+    .select({ id: users.id })
+    .from(users)
+    .where(and(eq(users.role, "admin"), eq(users.status, "active")));
+  return rows.map((row) => row.id);
+}
 
 export async function insertNotifications(rows: NewNotification[]): Promise<NotificationRow[]> {
   if (rows.length === 0) return [];

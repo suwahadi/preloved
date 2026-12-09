@@ -7,6 +7,15 @@ import {
   handleOfferExpireJob,
   sweepExpiredOffers,
 } from "../modules/offers/service";
+import {
+  handleAutoCompleteJob,
+  handleAutoCompleteReminderJob,
+  handleExpirePaymentJob,
+  handleReconcilePendingJob,
+  handleShipDeadlineJob,
+  handleShipDeadlineReminderJob,
+  sweepOrderTimers,
+} from "../modules/orders/jobs";
 import { sendDailySummary } from "../modules/reports/service";
 import { registerJobDefinitions } from "./registry";
 
@@ -28,9 +37,16 @@ export function registerAllJobs(): void {
       name: "order.sweep-timers",
       handler: async () => {
         await sweepExpiredOffers();
+        await sweepOrderTimers();
       },
       cron: "*/10 * * * *",
     },
+    { name: "order.expire-payment", handler: handleExpirePaymentJob },
+    { name: "order.ship-deadline", handler: handleShipDeadlineJob },
+    { name: "order.ship-deadline-reminder", handler: handleShipDeadlineReminderJob },
+    { name: "order.auto-complete", handler: handleAutoCompleteJob },
+    { name: "order.auto-complete-reminder", handler: handleAutoCompleteReminderJob },
+    { name: "payment.reconcile-pending", handler: handleReconcilePendingJob, cron: "*/5 * * * *" },
     {
       name: "chat.unread-digest",
       handler: async () => {

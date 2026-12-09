@@ -17,6 +17,7 @@ export const SellerProfileSchema = z
     sold_count: z.number().int(),
     rating_average: z.number().nullable(),
     rating_count: z.number().int(),
+    cancellations_90d: z.number().int(),
     joined_at: z.string(),
     is_following: z.boolean(),
     is_self: z.boolean(),
