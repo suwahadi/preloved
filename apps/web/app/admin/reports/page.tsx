@@ -1,0 +1,82 @@
+import { formatDateTimeWib, reportReasonLabels, reportStatuses, reportTargetTypes } from "@preloved/shared";
+import type { Metadata } from "next";
+import Link from "next/link";
+import {
+  AdminPagination,
+  AdminShell,
+  Cell,
+  DataTable,
+  EmptyState,
+  FilterLinks,
+  StatusPill,
+} from "@/components/admin/admin-shell";
+import { adminQuery, type SearchParams } from "@/lib/admin-query";
+import { loadAdminReports } from "@/lib/api/admin";
+import { adminCopy } from "@/lib/copy/admin";
+
+export const metadata: Metadata = { title: adminCopy.nav.reports };
+
+export default async function AdminReportsPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
+  const { query, page, values, extra } = adminQuery(
+    { status: "open", ...(await searchParams) },
+    { status: reportStatuses, target_type: reportTargetTypes },
+  );
+  const result = await loadAdminReports(query);
+  const labels = adminCopy.labels;
+  const copy = adminCopy.reports;
+  return (
+    <AdminShell active="/admin/reports" title={adminCopy.nav.reports}>
+      <FilterLinks
+        path="/admin/reports"
+        param="status"
+        active={values.status ?? null}
+        extra={values.target_type ? { target_type: values.target_type } : {}}
+        options={reportStatuses.map((status) => ({ value: status, label: labels.reportStatus[status] }))}
+      />
+      <FilterLinks
+        path="/admin/reports"
+        param="target_type"
+        active={values.target_type ?? null}
+        extra={values.status ? { status: values.status } : {}}
+        options={[
+          { value: null, label: adminCopy.common.all },
+          ...reportTargetTypes.map((type) => ({ value: type, label: labels.reportTarget[type] })),
+        ]}
+      />
+      {result.data.length === 0 ? (
+        <EmptyState>{adminCopy.common.empty}</EmptyState>
+      ) : (
+        <DataTable head={[copy.target, copy.reason, copy.reporter, adminCopy.common.status]}>
+          {result.data.map((report) => (
+            <tr key={report.id}>
+              <Cell>
+                <Link href={`/admin/reports/${report.id}`} className="font-medium hover:underline">
+                  {labels.reportTarget[report.target_type]}: {report.target_label ?? report.target_id}
+                </Link>
+                <span className="block text-xs text-muted-foreground">
+                  {formatDateTimeWib(report.created_at)}
+                </span>
+              </Cell>
+              <Cell>
+                {reportReasonLabels[report.reason]}
+                {report.note ? (
+                  <span className="block text-xs text-muted-foreground">{report.note}</span>
+                ) : null}
+              </Cell>
+              <Cell>
+                {report.reporter.name}
+                <span className="block text-xs text-muted-foreground">{report.reporter.email}</span>
+              </Cell>
+              <Cell>
+                <StatusPill tone={report.status === "open" ? "warn" : "neutral"}>
+                  {labels.reportStatus[report.status]}
+                </StatusPill>
+              </Cell>
+            </tr>
+          ))}
+        </DataTable>
+      )}
+      <AdminPagination path="/admin/reports" page={page} totalPages={result.meta.total_pages} extra={extra} />
+    </AdminShell>
+  );
+}

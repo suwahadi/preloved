@@ -36,6 +36,11 @@ export function SiteHeader({ me }: { me: CurrentUser | null }) {
                 {copy.nav.wishlist}
               </Link>
               <HeaderBadges />
+              {me.user.role === "admin" ? (
+                <Link href="/admin" className={buttonVariants({ variant: "outline", size: "sm" })}>
+                  {copy.nav.admin}
+                </Link>
+              ) : null}
               <Link
                 href="/account/profile"
                 className={buttonVariants({

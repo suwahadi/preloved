@@ -42,6 +42,7 @@ export const copy = {
     bankAccounts: "Rekening bank",
     deleteAccount: "Hapus akun",
     reviews: "Ulasan",
+    admin: "Admin",
     terms: "Syarat & Ketentuan",
     privacy: "Kebijakan Privasi",
     prohibitedItems: "Barang Terlarang",

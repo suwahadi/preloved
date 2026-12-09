@@ -74,6 +74,17 @@ export async function unwrap<R extends ClientResponse<unknown, number, string>>(
   return (await response.json()) as SuccessBody<R>;
 }
 
+export async function expectOk(request: Promise<ClientResponse<unknown, number, string>>): Promise<true> {
+  let response: ClientResponse<unknown, number, string>;
+  try {
+    response = await request;
+  } catch {
+    throw networkError();
+  }
+  if (!response.ok) throw await errorFromResponse(response as unknown as Response);
+  return true;
+}
+
 export function isApiError(error: unknown): error is ApiError {
   return error instanceof ApiError;
 }

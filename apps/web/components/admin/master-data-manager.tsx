@@ -1,0 +1,318 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { type FormEvent, useState } from "react";
+import { Alert } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import { FormField } from "@/components/ui/form-field";
+import { SelectField } from "@/components/ui/select-field";
+import { api } from "@/lib/api/client";
+import { expectOk, unwrap } from "@/lib/api/errors";
+import { adminCopy } from "@/lib/copy/admin";
+import { useAction } from "@/lib/hooks/use-action";
+
+export type MasterKind = "categories" | "styles" | "sizes" | "colors";
+export type MasterValues = Record<string, string | boolean>;
+
+export type MasterField = {
+  name: string;
+  label: string;
+  type: "text" | "number" | "checkbox" | "select" | "color";
+  options?: ReadonlyArray<{ value: string; label: string }>;
+  createOnly?: boolean;
+  hint?: string;
+};
+
+export type MasterItem = {
+  id: string;
+  title: string;
+  subtitle: string;
+  productCount: number;
+  values: MasterValues;
+  swatch?: string;
+};
+
+function text(values: MasterValues, name: string): string {
+  const value = values[name];
+  return typeof value === "string" ? value.trim() : "";
+}
+
+function flag(values: MasterValues, name: string): boolean {
+  return values[name] === true;
+}
+
+function int(values: MasterValues, name: string): number {
+  const parsed = Number(text(values, name));
+  return Number.isInteger(parsed) ? parsed : 0;
+}
+
+function optionalSlug(values: MasterValues): { slug?: string } {
+  const slug = text(values, "slug");
+  return slug ? { slug } : {};
+}
+
+function optionalReason(reason: string): { reason?: string } {
+  return reason ? { reason } : {};
+}
+
+type SizeGroup = "clothing" | "bottoms" | "shoes" | "one_size";
+
+function sizeGroup(values: MasterValues): SizeGroup | null {
+  const value = text(values, "size_group");
+  return value === "clothing" || value === "bottoms" || value === "shoes" || value === "one_size"
+    ? value
+    : null;
+}
+
+async function save(
+  kind: MasterKind,
+  id: string | null,
+  values: MasterValues,
+  reason: string,
+): Promise<unknown> {
+  const common = {
+    ...optionalSlug(values),
+    sort_order: int(values, "sort_order"),
+    ...optionalReason(reason),
+  };
+  switch (kind) {
+    case "categories": {
+      const body = {
+        ...common,
+        name: text(values, "name"),
+        size_group: sizeGroup(values),
+        is_active: flag(values, "is_active"),
+      };
+      return id
+        ? unwrap(api.admin.categories[":id"].$patch({ param: { id }, json: body }))
+        : unwrap(
+            api.admin.categories.$post({ json: { ...body, parent_id: text(values, "parent_id") || null } }),
+          );
+    }
+    case "styles": {
+      const body = { ...common, name: text(values, "name"), is_active: flag(values, "is_active") };
+      return id
+        ? unwrap(api.admin.styles[":id"].$patch({ param: { id }, json: body }))
+        : unwrap(api.admin.styles.$post({ json: body }));
+    }
+    case "sizes": {
+      const body = { ...common, label: text(values, "label") };
+      if (id) return unwrap(api.admin.sizes[":id"].$patch({ param: { id }, json: body }));
+      return unwrap(
+        api.admin.sizes.$post({ json: { ...body, size_group: sizeGroup(values) ?? "clothing" } }),
+      );
+    }
+    case "colors": {
+      const body = { ...common, name: text(values, "name"), hex: text(values, "hex").toUpperCase() };
+      return id
+        ? unwrap(api.admin.colors[":id"].$patch({ param: { id }, json: body }))
+        : unwrap(api.admin.colors.$post({ json: body }));
+    }
+  }
+}
+
+async function remove(kind: MasterKind, id: string, reason: string): Promise<true> {
+  const args = { param: { id }, query: optionalReason(reason) };
+  switch (kind) {
+    case "categories":
+      return expectOk(api.admin.categories[":id"].$delete(args));
+    case "styles":
+      return expectOk(api.admin.styles[":id"].$delete(args));
+    case "sizes":
+      return expectOk(api.admin.sizes[":id"].$delete(args));
+    case "colors":
+      return expectOk(api.admin.colors[":id"].$delete(args));
+  }
+}
+
+function MasterForm({
+  kind,
+  fields,
+  item,
+  initial,
+  onDone,
+}: {
+  kind: MasterKind;
+  fields: ReadonlyArray<MasterField>;
+  item: MasterItem | null;
+  initial: MasterValues;
+  onDone: () => void;
+}) {
+  const router = useRouter();
+  const [values, setValues] = useState<MasterValues>(item?.values ?? initial);
+  const [reason, setReason] = useState("");
+  const submit = useAction(async () => save(kind, item?.id ?? null, values, reason.trim()));
+  const destroy = useAction(async () => (item ? remove(kind, item.id, reason.trim()) : true));
+  const visible = fields.filter((field) => !(item && field.createOnly));
+  const prefix = `${kind}-${item?.id ?? "new"}`;
+
+  function set(name: string, value: string | boolean) {
+    setValues((current) => ({ ...current, [name]: value }));
+  }
+
+  async function onSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!window.confirm(adminCopy.common.confirm)) return;
+    if (await submit.run()) {
+      onDone();
+      router.refresh();
+    }
+  }
+
+  async function onDelete() {
+    if (!window.confirm(adminCopy.common.confirmDelete)) return;
+    if (await destroy.run()) {
+      onDone();
+      router.refresh();
+    }
+  }
+
+  const error = submit.error ?? destroy.error;
+  return (
+    <form onSubmit={onSubmit} className="flex flex-col gap-3 rounded-lg border border-border p-4" noValidate>
+      <div className="grid gap-3 sm:grid-cols-2">
+        {visible.map((field) => {
+          const id = `${prefix}-${field.name}`;
+          const fieldError = submit.fieldErrors[field.name];
+          if (field.type === "checkbox") {
+            return (
+              <Checkbox
+                key={field.name}
+                id={id}
+                label={field.label}
+                checked={flag(values, field.name)}
+                onChange={(event) => set(field.name, event.target.checked)}
+              />
+            );
+          }
+          if (field.type === "select") {
+            return (
+              <SelectField
+                key={field.name}
+                id={id}
+                label={field.label}
+                value={text(values, field.name)}
+                onChange={(event) => set(field.name, event.target.value)}
+                options={field.options ?? []}
+                error={fieldError}
+              />
+            );
+          }
+          return (
+            <FormField
+              key={field.name}
+              id={id}
+              label={field.label}
+              type={field.type === "number" ? "number" : "text"}
+              inputMode={field.type === "number" ? "numeric" : undefined}
+              placeholder={field.type === "color" ? "#RRGGBB" : undefined}
+              value={typeof values[field.name] === "string" ? String(values[field.name]) : ""}
+              onChange={(event) => set(field.name, event.target.value)}
+              error={fieldError}
+              {...(field.hint ? { hint: field.hint } : {})}
+            />
+          );
+        })}
+      </div>
+      <FormField
+        id={`${prefix}-reason`}
+        label={adminCopy.common.reasonOptional}
+        value={reason}
+        maxLength={1000}
+        onChange={(event) => setReason(event.target.value)}
+        error={submit.fieldErrors.reason}
+      />
+      {error ? <Alert variant="error">{error}</Alert> : null}
+      <div className="flex flex-wrap gap-2">
+        <Button type="submit" size="sm" disabled={submit.pending}>
+          {adminCopy.common.save}
+        </Button>
+        {item ? (
+          <Button
+            type="button"
+            size="sm"
+            variant="destructive"
+            disabled={destroy.pending || item.productCount > 0}
+            title={item.productCount > 0 ? adminCopy.master.inUseHint : undefined}
+            onClick={onDelete}
+          >
+            {adminCopy.common.delete}
+          </Button>
+        ) : null}
+        <Button type="button" size="sm" variant="ghost" onClick={onDone}>
+          {adminCopy.common.cancel}
+        </Button>
+      </div>
+    </form>
+  );
+}
+
+export function MasterDataManager({
+  kind,
+  fields,
+  items,
+  initial,
+}: {
+  kind: MasterKind;
+  fields: ReadonlyArray<MasterField>;
+  items: ReadonlyArray<MasterItem>;
+  initial: MasterValues;
+}) {
+  const [editing, setEditing] = useState<string | null>(null);
+  return (
+    <div className="flex flex-col gap-4">
+      <p className="text-sm text-muted-foreground">{adminCopy.master.inUseHint}</p>
+      {editing === "new" ? (
+        <MasterForm
+          kind={kind}
+          fields={fields}
+          item={null}
+          initial={initial}
+          onDone={() => setEditing(null)}
+        />
+      ) : (
+        <Button className="self-start" onClick={() => setEditing("new")}>
+          {adminCopy.common.create}
+        </Button>
+      )}
+      <ul className="flex flex-col divide-y divide-border rounded-lg border border-border">
+        {items.map((item) => (
+          <li key={item.id} className="flex flex-col gap-3 p-3">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex min-w-0 items-center gap-3">
+                {item.swatch ? (
+                  <span
+                    aria-hidden="true"
+                    className="size-6 shrink-0 rounded-full border border-border"
+                    style={{ backgroundColor: item.swatch }}
+                  />
+                ) : null}
+                <div className="min-w-0">
+                  <p className="font-medium">{item.title}</p>
+                  <p className="text-xs text-muted-foreground">
+                    {item.subtitle} · {adminCopy.common.products}: {item.productCount}
+                  </p>
+                </div>
+              </div>
+              {editing === item.id ? null : (
+                <Button size="sm" variant="outline" onClick={() => setEditing(item.id)}>
+                  {adminCopy.common.edit}
+                </Button>
+              )}
+            </div>
+            {editing === item.id ? (
+              <MasterForm
+                kind={kind}
+                fields={fields}
+                item={item}
+                initial={initial}
+                onDone={() => setEditing(null)}
+              />
+            ) : null}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}

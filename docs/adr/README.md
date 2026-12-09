@@ -16,5 +16,6 @@
 | [0012](0012-checkout-midtrans-dan-escrow.md) | Checkout, Midtrans, dan escrow |
 | [0013](0013-rekening-withdrawal-dan-rekonsiliasi.md) | Rekening bank, withdrawal, koreksi saldo, dan rekonsiliasi |
 | [0014](0014-admin-master-data-metrik-dan-hapus-akun.md) | Admin user, master data, metrik, export, dan hapus akun |
+| [0015](0015-panel-admin-web-dan-seed-pesanan-demo.md) | Panel admin web dan seed pesanan demo |
 
 Format: konteks singkat, keputusan, konsekuensi. Tambahkan file baru dengan nomor berikutnya.
