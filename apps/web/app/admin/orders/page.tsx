@@ -60,7 +60,7 @@ export default async function AdminOrdersPage({ searchParams }: { searchParams: 
                   {formatShortDateTimeWib(order.created_at)}
                 </span>
               </Cell>
-              <Cell>{order.product.title}</Cell>
+              <Cell className="min-w-48">{order.product.title}</Cell>
               <Cell>
                 {order.buyer.name}
                 <span className="block text-xs text-muted-foreground">{order.buyer.email}</span>
@@ -69,7 +69,7 @@ export default async function AdminOrdersPage({ searchParams }: { searchParams: 
                 {order.seller.name}
                 <span className="block text-xs text-muted-foreground">{order.seller.email}</span>
               </Cell>
-              <Cell>{formatRupiah(order.total_amount)}</Cell>
+              <Cell className="whitespace-nowrap">{formatRupiah(order.total_amount)}</Cell>
               <Cell>
                 <StatusPill>{order.status_label}</StatusPill>
                 {order.dispute_status ? (

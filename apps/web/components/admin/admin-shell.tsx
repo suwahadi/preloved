@@ -86,7 +86,10 @@ export function FilterLinks({
   extra?: Record<string, string>;
 }) {
   return (
-    <nav aria-label={adminCopy.common.filter} className="flex flex-wrap gap-2">
+    <nav
+      aria-label={adminCopy.common.filter}
+      className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0"
+    >
       {options.map((option) => {
         const params = new URLSearchParams(extra);
         if (option.value) params.set(param, option.value);
@@ -98,7 +101,7 @@ export function FilterLinks({
             href={query ? `${path}?${query}` : path}
             aria-current={selected ? "page" : undefined}
             className={cn(
-              "rounded-full border border-border px-3 py-1 text-sm hover:bg-muted",
+              "shrink-0 whitespace-nowrap rounded-full border border-border px-3 py-1 text-sm hover:bg-muted",
               selected && "border-primary bg-primary text-primary-foreground hover:bg-primary",
             )}
           >
