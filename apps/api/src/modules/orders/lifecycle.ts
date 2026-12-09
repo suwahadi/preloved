@@ -9,14 +9,11 @@ import {
   orderCancelReasonLabels,
 } from "@preloved/shared";
 import { and, eq, inArray, ne } from "drizzle-orm";
-import { db, type Transaction } from "../../db/client";
-import { orders, payments, priceOffers, products, users } from "../../db/schema";
+import type { Transaction } from "../../db/client";
+import { orders, payments, priceOffers, products } from "../../db/schema";
 import { appLink } from "../../lib/app-url";
-import { queueEmail } from "../../lib/email/service";
-import type { EmailTemplateName, TemplateData } from "../../lib/email/templates";
+import { type Effect, emailEffect, jobEffect, runEffects } from "../../lib/effects";
 import { publishEvent } from "../../lib/events/hub";
-import { type JobName, type JobPayload, jobs } from "../../lib/jobs/queue";
-import { logger } from "../../lib/logger";
 import { now } from "../../lib/time/clock";
 import { alertAdmins, notify } from "../notifications/service";
 import { getSettings } from "../settings/service";
@@ -24,20 +21,11 @@ import { postLedgerEntries } from "../wallet/ledger";
 import * as repository from "./repository";
 import { assertTransition, calculatePlatformFee } from "./rules";
 
-export type Effect = () => Promise<void>;
+export type { Effect };
+export { emailEffect, jobEffect, runEffects };
 export type Actor = { type: OrderActorType; id: string | null };
 
 const HOUR_MS = 60 * 60_000;
-
-export async function runEffects(effects: Effect[]): Promise<void> {
-  for (const effect of effects) {
-    try {
-      await effect();
-    } catch (error) {
-      logger.error("order_effect_failed", { error: error instanceof Error ? error.message : String(error) });
-    }
-  }
-}
 
 export function orderPath(orderNumber: string, role: "buying" | "selling"): string {
   return role === "buying" ? `/account/orders/${orderNumber}` : `/dashboard/orders/${orderNumber}`;
@@ -45,18 +33,6 @@ export function orderPath(orderNumber: string, role: "buying" | "selling"): stri
 
 export function walletPath(): string {
   return "/account/wallet";
-}
-
-export function emailEffect(userId: string, template: EmailTemplateName, data: TemplateData): Effect {
-  return async () => {
-    const [user] = await db
-      .select({ email: users.email, status: users.status })
-      .from(users)
-      .where(eq(users.id, userId))
-      .limit(1);
-    if (!user || user.status === "deleted") return;
-    await queueEmail({ to: user.email, template, userId, data });
-  };
 }
 
 export function notifyEffect(
@@ -85,10 +61,6 @@ export function orderUpdatedEffect(order: repository.OrderRow): Effect {
       status: order.status,
     });
   };
-}
-
-export function jobEffect(name: JobName, data: JobPayload, startAfter: Date, singletonKey: string): Effect {
-  return () => jobs().send(name, data, { startAfter, singletonKey });
 }
 
 export function adminAlertEffect(subject: string, body: string, orderNumber: string): Effect {

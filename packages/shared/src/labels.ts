@@ -3,6 +3,7 @@ import type {
   DisputeReason,
   DisputeResolution,
   DisputeStatus,
+  LedgerEntryType,
   OfferStatus,
   OrderCancelReason,
   OrderStatus,
@@ -10,9 +11,35 @@ import type {
   ProductGender,
   ProductStatus,
   ReportReason,
+  ReviewStatus,
   SellerCancelReason,
+  WalletBucket,
   WithdrawalStatus,
 } from "./enums";
+
+export const walletBucketLabels: Record<WalletBucket, string> = {
+  pending: "Tertahan",
+  available: "Tersedia",
+  locked: "Dalam penarikan",
+};
+
+export const ledgerEntryTypeLabels: Record<LedgerEntryType, string> = {
+  escrow_hold: "Dana ditahan",
+  escrow_release: "Dana dirilis",
+  platform_fee: "Biaya platform",
+  order_refund: "Refund pesanan",
+  partial_refund: "Refund sebagian",
+  late_payment_refund: "Refund pembayaran terlambat",
+  withdrawal_lock: "Penarikan diajukan",
+  withdrawal_paid: "Penarikan selesai",
+  withdrawal_refund: "Penarikan dikembalikan",
+  adjustment: "Koreksi admin",
+};
+
+export const reviewStatusLabels: Record<ReviewStatus, string> = {
+  visible: "Tampil",
+  hidden: "Disembunyikan",
+};
 
 export const conditionLabels: Record<ProductCondition, string> = {
   new_with_tags: "Baru dengan tag",

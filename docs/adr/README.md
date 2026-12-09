@@ -14,5 +14,6 @@
 | [0010](0010-web-katalog-dan-pwa.md) | Web katalog, dashboard seller, dan PWA |
 | [0011](0011-chat-nego-dan-sse.md) | Chat, nego, SSE, notifikasi, dan laporan |
 | [0012](0012-checkout-midtrans-dan-escrow.md) | Checkout, Midtrans, dan escrow |
+| [0013](0013-rekening-withdrawal-dan-rekonsiliasi.md) | Rekening bank, withdrawal, koreksi saldo, dan rekonsiliasi |
 
 Format: konteks singkat, keputusan, konsekuensi. Tambahkan file baru dengan nomor berikutnya.

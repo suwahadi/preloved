@@ -52,6 +52,12 @@ export const errorMessages = {
   WITHDRAWAL_DAILY_LIMIT: "Batas penarikan harian sudah tercapai.",
   WITHDRAWAL_NET_INVALID: "Nominal penarikan harus lebih besar dari biaya admin.",
   BANK_ACCOUNT_COOLDOWN: "Rekening baru bisa dipakai setelah masa tunggu selesai.",
+  BANK_ACCOUNT_EXISTS: "Rekening ini sudah tersimpan di akun kamu.",
+  BANK_ACCOUNT_LIMIT: "Jumlah rekening sudah mencapai batas.",
+  BANK_ACCOUNT_IN_USE: "Rekening sedang dipakai untuk penarikan yang berjalan.",
+  DISPUTE_NOT_ALLOWED: "Sengketa tidak bisa dibuka untuk pesanan ini.",
+  DISPUTE_EVIDENCE_REQUIRED: "Lampirkan minimal satu foto bukti.",
+  REFUND_AMOUNT_INVALID: "Nominal refund tidak valid.",
   ACCOUNT_DELETE_BLOCKED:
     "Akun belum bisa dihapus. Selesaikan pesanan, penarikan, dan saldo terlebih dahulu.",
   IDEMPOTENCY_KEY_REQUIRED: "Header Idempotency-Key wajib diisi.",

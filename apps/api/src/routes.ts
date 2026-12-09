@@ -2,6 +2,7 @@ import { createRouter } from "./lib/openapi";
 import { addressRoutes } from "./modules/addresses/routes";
 import { adminRoutes } from "./modules/admin/routes";
 import { authRoutes } from "./modules/auth/routes";
+import { bankAccountRoutes } from "./modules/bank-accounts/routes";
 import { blockRoutes } from "./modules/blocks/routes";
 import { catalogRoutes } from "./modules/catalog/routes";
 import { chatRoutes } from "./modules/chat/routes";
@@ -18,6 +19,7 @@ import { reportRoutes } from "./modules/reports/routes";
 import { searchRoutes } from "./modules/search/routes";
 import { sellerRoutes } from "./modules/sellers/routes";
 import { userRoutes } from "./modules/users/routes";
+import { walletRoutes } from "./modules/wallet/routes";
 import { wishlistRoutes } from "./modules/wishlist/routes";
 
 export const apiRoutes = createRouter()
@@ -38,6 +40,8 @@ export const apiRoutes = createRouter()
   .route("/", chatRoutes)
   .route("/", offerRoutes)
   .route("/", orderRoutes)
+  .route("/", bankAccountRoutes)
+  .route("/", walletRoutes)
   .route("/", reportRoutes)
   .route("/", mediaRoutes)
   .route("/", eventRoutes);

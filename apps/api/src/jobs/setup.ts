@@ -17,6 +17,7 @@ import {
   sweepOrderTimers,
 } from "../modules/orders/jobs";
 import { sendDailySummary } from "../modules/reports/service";
+import { runWalletReconciliation } from "../modules/wallet/reconcile";
 import { registerJobDefinitions } from "./registry";
 
 export function registerAllJobs(): void {
@@ -55,5 +56,12 @@ export function registerAllJobs(): void {
       cron: "*/5 * * * *",
     },
     { name: "reports.daily-summary", handler: sendDailySummary, cron: "0 8 * * *" },
+    {
+      name: "wallet.reconcile",
+      handler: async () => {
+        await runWalletReconciliation();
+      },
+      cron: "0 2 * * *",
+    },
   ]);
 }
