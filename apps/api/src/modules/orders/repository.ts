@@ -1,4 +1,4 @@
-import type { OrderActorType, OrderStatus } from "@preloved/shared";
+import type { DisputeStatus, OrderActorType, OrderStatus, ReviewStatus } from "@preloved/shared";
 import { asc, eq, sql } from "drizzle-orm";
 import { type DbExecutor, db, type Transaction } from "../../db/client";
 import { orderEvents, orders, payments, products } from "../../db/schema";
@@ -187,6 +187,14 @@ export type OrderViewRow = {
   image_key_prefix: string | null;
   image_width: number | null;
   image_height: number | null;
+  refunded_at: string | null;
+  dispute_id: string | null;
+  dispute_status: DisputeStatus | null;
+  dispute_refund_amount: string | null;
+  review_rating: number | null;
+  review_comment: string | null;
+  review_status: ReviewStatus | null;
+  review_created_at: string | null;
 };
 
 const orderViewSelect = sql`
@@ -198,12 +206,17 @@ const orderViewSelect = sql`
     b.name as buyer_name, b.username as buyer_username, b.email as buyer_email,
     s.name as seller_name, s.username as seller_username,
     pay.snap_token, pay.snap_redirect_url, pay.payment_type, pay.transaction_status,
-    m.key_prefix as image_key_prefix, m.width as image_width, m.height as image_height
+    m.key_prefix as image_key_prefix, m.width as image_width, m.height as image_height,
+    o.refunded_at, d.id as dispute_id, d.status as dispute_status, d.refund_amount as dispute_refund_amount,
+    r.rating as review_rating, r.comment as review_comment, r.status as review_status,
+    r.created_at as review_created_at
   from orders o
   join users b on b.id = o.buyer_id
   join users s on s.id = o.seller_id
   left join payments pay on pay.order_id = o.id
   left join media_objects m on m.id = nullif(o.product_snapshot->>'media_id', '')::uuid
+  left join disputes d on d.order_id = o.id
+  left join reviews r on r.order_id = o.id
 `;
 
 export async function findOrderView(orderNumber: string): Promise<OrderViewRow | undefined> {

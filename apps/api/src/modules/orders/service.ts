@@ -145,7 +145,11 @@ async function loadDetail(orderNumber: string, viewerId: string): Promise<OrderD
   const row = await repository.findOrderView(orderNumber);
   if (!row || (row.buyer_id !== viewerId && row.seller_id !== viewerId)) throw notFound();
   const [events, settings] = await Promise.all([repository.listEvents(row.id), getSettings()]);
-  return presentDetail(row, viewerId, events, { shipDeadlineDays: settings.ship_deadline_days, at: now() });
+  return presentDetail(row, viewerId, events, {
+    shipDeadlineDays: settings.ship_deadline_days,
+    reviewWindowDays: settings.review_window_days,
+    at: now(),
+  });
 }
 
 async function existingCheckout(

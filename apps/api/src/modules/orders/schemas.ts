@@ -1,5 +1,12 @@
 import { z } from "@hono/zod-openapi";
-import { courierCodes, orderActorTypes, orderStatuses, sellerCancelReasons } from "@preloved/shared";
+import {
+  courierCodes,
+  disputeStatuses,
+  orderActorTypes,
+  orderStatuses,
+  reviewStatuses,
+  sellerCancelReasons,
+} from "@preloved/shared";
 import { ProductThumbnailSchema } from "../products/schemas";
 import { ORDER_NUMBER_PATTERN, TRACKING_NUMBER_PATTERN } from "./rules";
 
@@ -127,7 +134,27 @@ export const OrderDetailSchema = OrderSummarySchema.extend({
     edit_tracking: z.boolean(),
     confirm: z.boolean(),
     invoice: z.boolean(),
+    dispute: z.boolean(),
+    review: z.boolean(),
   }),
+  refunded_at: timestamp.nullable(),
+  dispute: z
+    .object({
+      id: z.uuid(),
+      status: z.enum(disputeStatuses),
+      status_label: z.string(),
+      refund_amount: money.nullable(),
+    })
+    .nullable(),
+  review: z
+    .object({
+      rating: z.number().int(),
+      comment: z.string().nullable(),
+      status: z.enum(reviewStatuses),
+      created_at: timestamp,
+    })
+    .nullable(),
+  review_deadline_at: timestamp.nullable(),
   events: z.array(OrderEventSchema),
 }).openapi("OrderDetail");
 

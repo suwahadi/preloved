@@ -1,5 +1,7 @@
 import { handleUpdateLocationJob } from "../modules/addresses/service";
 import { sendChatDigests } from "../modules/chat/digest";
+import { sweepDisputeTimers } from "../modules/disputes/admin";
+import { handleReturnDeadlinesJob, handleSellerResponseDeadlineJob } from "../modules/disputes/jobs";
 import { handleDeleteObjectsJob, sweepOrphanMedia } from "../modules/media/service";
 import {
   handleAcceptedExpireJob,
@@ -39,10 +41,13 @@ export function registerAllJobs(): void {
       handler: async () => {
         await sweepExpiredOffers();
         await sweepOrderTimers();
+        await sweepDisputeTimers();
       },
       cron: "*/10 * * * *",
     },
     { name: "order.expire-payment", handler: handleExpirePaymentJob },
+    { name: "dispute.seller-response-deadline", handler: handleSellerResponseDeadlineJob },
+    { name: "dispute.return-deadlines", handler: handleReturnDeadlinesJob },
     { name: "order.ship-deadline", handler: handleShipDeadlineJob },
     { name: "order.ship-deadline-reminder", handler: handleShipDeadlineReminderJob },
     { name: "order.auto-complete", handler: handleAutoCompleteJob },

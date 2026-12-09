@@ -26,7 +26,7 @@ const transitions: Record<OrderStatus, readonly OrderStatus[]> = {
   late_paid: [],
   paid: ["shipped", "cancelled"],
   shipped: ["completed", "disputed"],
-  disputed: ["completed", "refunded", "partially_refunded"],
+  disputed: ["shipped", "completed", "refunded", "partially_refunded"],
   completed: [],
   refunded: [],
   partially_refunded: [],

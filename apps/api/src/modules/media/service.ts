@@ -25,7 +25,12 @@ export function enforceUploadRate(userId: string, files = 1): void {
   }
 }
 
-export async function readUploadFiles(c: Context, maxFiles: number): Promise<Uint8Array[]> {
+export type MultipartForm = { fields: Record<string, string>; files: Uint8Array[] };
+
+export async function readMultipartForm(
+  c: Context,
+  options: { maxFiles: number; minFiles: number },
+): Promise<MultipartForm> {
   const contentType = c.req.header("content-type") ?? "";
   if (!contentType.toLowerCase().startsWith("multipart/form-data")) {
     throw new AppError("UNSUPPORTED_FILE_TYPE", 415);
@@ -39,19 +44,28 @@ export async function readUploadFiles(c: Context, maxFiles: number): Promise<Uin
     });
   }
   const files: File[] = [];
-  for (const value of Object.values(body)) {
+  const fields: Record<string, string> = {};
+  for (const [name, value] of Object.entries(body)) {
     for (const item of Array.isArray(value) ? value : [value]) {
       if (item instanceof File) files.push(item);
+      else if (typeof item === "string" && !(name in fields)) fields[name] = item;
     }
   }
-  if (files.length === 0) {
+  if (files.length < options.minFiles) {
     throw new AppError("VALIDATION_ERROR", 422, {
       details: [{ field: "file", message: "File wajib diunggah." }],
     });
   }
-  if (files.length > maxFiles) throw new AppError("TOO_MANY_FILES", 422);
+  if (files.length > options.maxFiles) throw new AppError("TOO_MANY_FILES", 422);
   for (const file of files) assertFileSize(file.size);
-  return Promise.all(files.map(async (file) => new Uint8Array(await file.arrayBuffer())));
+  return {
+    fields,
+    files: await Promise.all(files.map(async (file) => new Uint8Array(await file.arrayBuffer()))),
+  };
+}
+
+export async function readUploadFiles(c: Context, maxFiles: number): Promise<Uint8Array[]> {
+  return (await readMultipartForm(c, { maxFiles, minFiles: 1 })).files;
 }
 
 export async function storeImage(options: {

@@ -481,3 +481,183 @@ export async function markShipped(
 export function autoCompleteReminderAt(autoCompleteAt: Date): Date {
   return addHours(autoCompleteAt, -24);
 }
+
+export async function markDisputed(
+  tx: Transaction,
+  order: repository.OrderRow,
+  actor: Actor,
+): Promise<repository.OrderRow> {
+  return transition(tx, order, "disputed", actor, now(), {});
+}
+
+export const MIN_AUTO_COMPLETE_AFTER_DISPUTE_MS = 24 * HOUR_MS;
+
+export async function resumeShipped(
+  tx: Transaction,
+  order: repository.OrderRow,
+  actor: Actor,
+): Promise<{ order: repository.OrderRow; effects: Effect[] }> {
+  const at = now();
+  const minimum = at.getTime() + MIN_AUTO_COMPLETE_AFTER_DISPUTE_MS;
+  const previous = order.autoCompleteAt?.getTime() ?? 0;
+  const autoCompleteAt = new Date(Math.max(previous, minimum));
+  const updated = await transition(
+    tx,
+    order,
+    "shipped",
+    actor,
+    at,
+    { autoCompleteAt },
+    { dispute: "withdrawn" },
+  );
+  return {
+    order: updated,
+    effects: [
+      jobEffect(
+        "order.auto-complete",
+        { order_id: order.id },
+        autoCompleteAt,
+        `auto-complete-${order.id}-${autoCompleteAt.getTime()}`,
+      ),
+      orderUpdatedEffect(updated),
+    ],
+  };
+}
+
+function refundEntries(order: repository.OrderRow, amount: number, kind: "full" | "partial") {
+  return {
+    seller: {
+      userId: order.sellerId,
+      bucket: "pending" as const,
+      direction: "debit" as const,
+      amount: order.totalAmount,
+      entryType: kind === "full" ? ("order_refund" as const) : ("escrow_release" as const),
+      referenceType: "order" as const,
+      referenceId: order.id,
+      description:
+        kind === "full"
+          ? `Refund sengketa pesanan ${order.orderNumber}`
+          : `Dana sengketa pesanan ${order.orderNumber} dirilis`,
+    },
+    buyer: {
+      userId: order.buyerId,
+      bucket: "available" as const,
+      direction: "credit" as const,
+      amount,
+      entryType: kind === "full" ? ("order_refund" as const) : ("partial_refund" as const),
+      referenceType: "order" as const,
+      referenceId: order.id,
+      description:
+        kind === "full"
+          ? `Refund pesanan ${order.orderNumber}`
+          : `Refund sebagian pesanan ${order.orderNumber}`,
+    },
+  };
+}
+
+export async function refundDisputedOrder(
+  tx: Transaction,
+  order: repository.OrderRow,
+  actor: Actor,
+): Promise<{ order: repository.OrderRow; effects: Effect[] }> {
+  const at = now();
+  const updated = await transition(
+    tx,
+    order,
+    "refunded",
+    actor,
+    at,
+    { refundedAt: at },
+    { refund: order.totalAmount },
+  );
+  const entries = refundEntries(order, order.totalAmount, "full");
+  await postLedgerEntries(tx, [entries.seller, entries.buyer]);
+  const amount = formatRupiah(order.totalAmount);
+  return {
+    order: updated,
+    effects: [
+      emailEffect(order.buyerId, "refund_credited", {
+        order_number: order.orderNumber,
+        amount,
+        url: appLink(walletPath()),
+      }),
+      notifyEffect(order.buyerId, updated, "Refund diterima", `Dana ${amount} masuk ke saldo kamu.`),
+      notifyEffect(
+        order.sellerId,
+        updated,
+        "Pesanan direfund",
+        `Pesanan ${order.orderNumber} direfund ke pembeli.`,
+      ),
+      orderUpdatedEffect(updated),
+    ],
+  };
+}
+
+export function partialRefundFee(order: repository.OrderRow, refundAmount: number): number {
+  const fee = calculatePlatformFee(Math.max(0, order.itemPrice - refundAmount), {
+    percent: Number(order.platformFeePercent),
+    flatIdr: order.platformFeeFlatIdr,
+    maxIdr: order.platformFeeMaxIdr,
+  });
+  return Math.max(0, Math.min(fee, order.platformFeeAmount, order.totalAmount - refundAmount));
+}
+
+export async function partiallyRefundOrder(
+  tx: Transaction,
+  order: repository.OrderRow,
+  refundAmount: number,
+  actor: Actor,
+): Promise<{ order: repository.OrderRow; effects: Effect[]; fee: number }> {
+  const at = now();
+  const fee = partialRefundFee(order, refundAmount);
+  const updated = await transition(
+    tx,
+    order,
+    "partially_refunded",
+    actor,
+    at,
+    { refundedAt: at },
+    { refund: refundAmount, platform_fee: fee },
+  );
+  const entries = refundEntries(order, refundAmount, "partial");
+  await postLedgerEntries(tx, [
+    entries.seller,
+    entries.buyer,
+    {
+      userId: order.sellerId,
+      bucket: "available",
+      direction: "credit",
+      amount: order.totalAmount - refundAmount,
+      entryType: "escrow_release",
+      referenceType: "order",
+      referenceId: order.id,
+      description: `Dana pesanan ${order.orderNumber} dirilis setelah refund sebagian`,
+    },
+    {
+      userId: order.sellerId,
+      bucket: "available",
+      direction: "debit",
+      amount: fee,
+      entryType: "platform_fee",
+      referenceType: "order",
+      referenceId: order.id,
+      description: `Biaya platform pesanan ${order.orderNumber}`,
+    },
+  ]);
+  const refund = formatRupiah(refundAmount);
+  const net = formatRupiah(order.totalAmount - refundAmount - fee);
+  return {
+    order: updated,
+    fee,
+    effects: [
+      emailEffect(order.buyerId, "refund_credited", {
+        order_number: order.orderNumber,
+        amount: refund,
+        url: appLink(walletPath()),
+      }),
+      notifyEffect(order.buyerId, updated, "Refund sebagian diterima", `Dana ${refund} masuk ke saldo kamu.`),
+      notifyEffect(order.sellerId, updated, "Refund sebagian", `Dana bersih ${net} masuk saldo tersedia.`),
+      orderUpdatedEffect(updated),
+    ],
+  };
+}

@@ -1,6 +1,8 @@
 import {
+  addDays,
   type CourierCode,
   courierLabels,
+  disputeStatusLabels,
   type OrderCancelReason,
   orderCancelReasonLabels,
   orderStatusLabels,
@@ -73,8 +75,11 @@ export function presentDetail(
   row: OrderViewRow,
   viewerId: string,
   events: EventRow[],
-  context: { shipDeadlineDays: number; at: Date },
+  context: { shipDeadlineDays: number; reviewWindowDays: number; at: Date },
 ): OrderDetail {
+  const reviewDeadline = row.completed_at
+    ? addDays(new Date(row.completed_at), context.reviewWindowDays)
+    : null;
   const summary = presentSummary(row, viewerId);
   const isBuyer = summary.role === "buying";
   const isSeller = !isBuyer;
@@ -136,7 +141,38 @@ export function presentDetail(
         at - shippedAt <= TRACKING_EDIT_WINDOW_MS,
       confirm: isBuyer && row.status === "shipped",
       invoice: isBuyer && row.paid_at !== null && row.status !== "late_paid",
+      dispute:
+        isBuyer &&
+        row.status === "shipped" &&
+        row.dispute_id === null &&
+        (timeOf(row.auto_complete_at) ?? Number.POSITIVE_INFINITY) > at,
+      review:
+        isBuyer &&
+        row.status === "completed" &&
+        row.review_rating === null &&
+        reviewDeadline !== null &&
+        reviewDeadline.getTime() > at,
     },
+    refunded_at: toWibIsoOrNull(row.refunded_at),
+    dispute:
+      row.dispute_id && row.dispute_status
+        ? {
+            id: row.dispute_id,
+            status: row.dispute_status,
+            status_label: disputeStatusLabels[row.dispute_status],
+            refund_amount: row.dispute_refund_amount === null ? null : Number(row.dispute_refund_amount),
+          }
+        : null,
+    review:
+      row.review_rating !== null && row.review_status && row.review_created_at
+        ? {
+            rating: row.review_rating,
+            comment: row.review_comment,
+            status: row.review_status,
+            created_at: toWibIso(row.review_created_at),
+          }
+        : null,
+    review_deadline_at: reviewDeadline && row.status === "completed" ? toWibIso(reviewDeadline) : null,
     events: events.map((event) => ({
       from_status: event.fromStatus,
       to_status: event.toStatus,
