@@ -8,5 +8,8 @@
 | [0004](0004-auth-dan-sesi.md) | Auth, sesi, dan cookie |
 | [0005](0005-wilayah.md) | Data wilayah |
 | [0006](0006-web.md) | Web (Next.js) |
+| [0007](0007-media-pipeline.md) | Media pipeline dan penghapusan object |
+| [0008](0008-katalog-dan-akun.md) | Aturan katalog, alamat, dan wishlist |
+| [0009](0009-search-dan-performa.md) | Strategi search dan hasil uji performa |
 
 Format: konteks singkat, keputusan, konsekuensi. Tambahkan file baru dengan nomor berikutnya.

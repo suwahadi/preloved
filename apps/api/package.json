@@ -16,6 +16,7 @@
     "db:migrate": "bun --env-file=../../.env src/cli/migrate.ts",
     "db:seed": "bun --env-file=../../.env src/cli/seed.ts",
     "db:seed:perf": "bun --env-file=../../.env src/cli/seed-perf.ts",
+    "bench:search": "bun --env-file=../../.env src/cli/bench-search.ts",
     "admin:create": "bun --env-file=../../.env src/cli/admin-create.ts"
   },
   "dependencies": {

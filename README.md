@@ -34,6 +34,15 @@ bun run dev:api      # http://localhost:3001/api/v1 (docs: /api/v1/docs)
 bun run dev:web      # http://localhost:3000
 ```
 
+`bun run db:seed` membuat master data dan data demo: 20 user `@demo.preloved.test` (password `PrelovedDemo2026`, contoh `ayu@demo.preloved.test`) dan 200 produk dengan foto placeholder. Pakai `bun run db:seed -- --master-only` untuk master data saja. Seed demo ditolak jika `APP_ENV=production`.
+
+Uji performa search (lokal atau staging, bukan produksi):
+
+```bash
+bun run db:seed:perf                 # 100.000 produk, 2.000 seller (opsi: -- --products=50000 --sellers=1000)
+bun run bench:search                 # p50/p95 per skenario, lihat docs/adr/0009-search-dan-performa.md
+```
+
 Admin pertama: register lewat web, lalu jalankan
 
 ```bash

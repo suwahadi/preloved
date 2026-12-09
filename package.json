@@ -21,6 +21,7 @@
     "db:migrate": "bun run --cwd apps/api db:migrate",
     "db:seed": "bun run --cwd apps/api db:seed",
     "db:seed:perf": "bun run --cwd apps/api db:seed:perf",
+    "bench:search": "bun run --cwd apps/api bench:search",
     "admin:create": "bun run --cwd apps/api admin:create",
     "audit": "bun audit --audit-level=high"
   },

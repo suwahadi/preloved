@@ -76,8 +76,19 @@ export const products = pgTable(
     index("products_color_idx").on(table.colorId),
     index("products_city_status_idx").on(table.cityCode, table.status),
     index("products_gender_status_idx").on(table.gender, table.status),
-    index("products_status_price_idx").on(table.status, table.price, table.id),
-    index("products_status_popularity_idx").on(table.status, table.popularityScore.desc(), table.id),
+    index("products_public_published_idx")
+      .on(table.publishedAt.desc().nullsFirst(), table.id.desc().nullsFirst())
+      .where(sql`${table.status} in ('active', 'reserved') and ${table.publishedAt} is not null`),
+    index("products_public_price_idx")
+      .on(table.price, table.id)
+      .where(sql`${table.status} in ('active', 'reserved') and ${table.publishedAt} is not null`),
+    index("products_public_popularity_idx")
+      .on(
+        table.popularityScore.desc().nullsFirst(),
+        table.publishedAt.desc().nullsFirst(),
+        table.id.desc().nullsFirst(),
+      )
+      .where(sql`${table.status} in ('active', 'reserved') and ${table.publishedAt} is not null`),
     index("products_search_vector_idx").using("gin", table.searchVector),
     index("products_title_trgm_idx").using("gin", sql`${table.title} gin_trgm_ops`),
     check("products_price_range", sql`${table.price} between 1000 and 100000000`),

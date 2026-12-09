@@ -1,0 +1,5 @@
+DROP INDEX "products_status_price_idx";--> statement-breakpoint
+DROP INDEX "products_status_popularity_idx";--> statement-breakpoint
+CREATE INDEX "products_public_published_idx" ON "products" USING btree ("published_at" DESC NULLS FIRST,"id" DESC NULLS FIRST) WHERE "products"."status" in ('active', 'reserved') and "products"."published_at" is not null;--> statement-breakpoint
+CREATE INDEX "products_public_price_idx" ON "products" USING btree ("price","id") WHERE "products"."status" in ('active', 'reserved') and "products"."published_at" is not null;--> statement-breakpoint
+CREATE INDEX "products_public_popularity_idx" ON "products" USING btree ("popularity_score" DESC NULLS FIRST,"published_at" DESC NULLS FIRST,"id" DESC NULLS FIRST) WHERE "products"."status" in ('active', 'reserved') and "products"."published_at" is not null;

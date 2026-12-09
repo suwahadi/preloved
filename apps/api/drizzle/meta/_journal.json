@@ -22,6 +22,13 @@
       "when": 1796775297422,
       "tag": "0002_triggers_and_constraints",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796780570826,
+      "tag": "0003_public_listing_indexes",
+      "breakpoints": true
     }
   ]
 }
