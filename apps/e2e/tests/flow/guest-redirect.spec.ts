@@ -35,7 +35,7 @@ test("tamu klik Beli, daftar, verifikasi email, lalu kembali ke checkout", async
   await page.getByRole("link", { name: "Beli sekarang" }).click();
   await expect(page).toHaveURL(`/login?next=${encodeURIComponent(checkoutPath)}`);
 
-  await page.getByRole("link", { name: "Daftar", exact: true }).last().click();
+  await page.getByRole("main").getByRole("link", { name: "Daftar", exact: true }).click();
   await expect(page).toHaveURL(`/register?next=${encodeURIComponent(checkoutPath)}`);
   await page.getByLabel("Nama lengkap").fill(`Tamu E2E ${suffix}`);
   await page.getByLabel("Email").fill(email);

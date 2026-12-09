@@ -1,6 +1,7 @@
 import { devices, expect, type Page, test } from "@playwright/test";
 import { admin } from "../../support/config";
 import { loginViaApi } from "../../support/session";
+import { waitForContent } from "../../support/ui";
 
 const pixel = devices["Pixel 7"];
 
@@ -24,6 +25,7 @@ test.describe("menu admin di mobile", () => {
   test("drawer buka, tutup, kunci scroll, fokus, dan navigasi", async ({ page, context }) => {
     await loginViaApi(context, admin.email, admin.password);
     await page.goto("/admin/settings");
+    await waitForContent(page);
 
     const trigger = page.getByRole("button", { name: /Buka menu admin/ });
     const dialog = page.getByRole("dialog", { name: "Menu admin" });
@@ -85,6 +87,7 @@ test.describe("sidebar admin di desktop", () => {
   test("sidebar menempel di bawah header dan scroll sendiri", async ({ page, context }) => {
     await loginViaApi(context, admin.email, admin.password);
     await page.goto("/admin/settings");
+    await waitForContent(page);
 
     const aside = page.locator("aside");
     await expect(aside).toBeVisible();
