@@ -5,6 +5,8 @@ import { cn } from "@/lib/utils";
 
 const accountLinks = [
   { href: "/account/orders", label: copy.nav.myOrders },
+  { href: "/account/wallet", label: copy.nav.wallet },
+  { href: "/account/bank-accounts", label: copy.nav.bankAccounts },
   { href: "/account/profile", label: copy.nav.profile },
   { href: "/account/addresses", label: copy.nav.addresses },
   { href: "/account/wishlist", label: copy.nav.wishlist },
@@ -12,12 +14,14 @@ const accountLinks = [
   { href: "/account/security", label: copy.nav.security },
   { href: "/account/notifications", label: copy.nav.notificationSettings },
   { href: "/account/blocked-users", label: copy.nav.blockedUsers },
+  { href: "/account/delete", label: copy.nav.deleteAccount },
 ] as const;
 
 const dashboardLinks = [
   { href: "/dashboard/orders", label: copy.nav.incomingOrders },
   { href: "/dashboard/products", label: copy.nav.myListings },
   { href: "/dashboard/products/new", label: copy.dashboard.newListing },
+  { href: "/dashboard/reviews", label: copy.nav.reviews },
   { href: "/dashboard/vacation", label: copy.nav.vacation },
 ] as const;
 

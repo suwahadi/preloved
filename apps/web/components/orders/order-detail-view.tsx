@@ -54,7 +54,47 @@ export function OrderDetailView({ order, actions }: { order: OrderDetail; action
         </span>
       </div>
       {notice ? <Alert variant={notice.variant}>{notice.text}</Alert> : null}
+      {order.refunded_at && order.dispute?.refund_amount && !isSeller ? (
+        <Alert variant="success">{copy.orders.refunded(formatRupiah(order.dispute.refund_amount))}</Alert>
+      ) : null}
+      {order.dispute ? (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border p-4">
+          <span className="text-sm font-medium">{copy.orders.disputeStatus(order.dispute.status_label)}</span>
+          <Link
+            href={`/disputes/${order.dispute.id}`}
+            className="text-sm font-medium text-primary hover:underline"
+          >
+            {copy.orders.viewDispute}
+          </Link>
+        </div>
+      ) : null}
+      {order.actions.review && order.review_deadline_at ? (
+        <p className="text-sm text-muted-foreground">
+          {copy.orders.reviewDeadline(formatDateTimeWib(order.review_deadline_at))}
+        </p>
+      ) : null}
       {actions}
+      {order.review ? (
+        <section aria-labelledby="order-review" className="rounded-lg border border-border p-4">
+          <h2 id="order-review" className="mb-1 font-semibold">
+            {isSeller ? copy.reviews.received : copy.reviews.yours}
+          </h2>
+          <p
+            className="text-warning-foreground"
+            role="img"
+            aria-label={copy.reviews.star(order.review.rating)}
+          >
+            {"★".repeat(order.review.rating)}
+            <span className="text-muted-foreground/30">{"★".repeat(5 - order.review.rating)}</span>
+          </p>
+          {order.review.comment ? (
+            <p className="mt-1 text-sm whitespace-pre-line">{order.review.comment}</p>
+          ) : null}
+          {order.review.status === "hidden" ? (
+            <p className="mt-1 text-xs text-muted-foreground">{copy.reviews.hidden}</p>
+          ) : null}
+        </section>
+      ) : null}
       <section className="flex gap-4 rounded-lg border border-border p-4">
         <div className="size-20 shrink-0 overflow-hidden rounded-md bg-muted">
           {order.product.thumbnail ? (

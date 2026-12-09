@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { OpenDisputeForm } from "@/components/disputes/open-dispute-form";
 import { Alert } from "@/components/ui/alert";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { api } from "@/lib/api/client";
@@ -10,6 +11,7 @@ import type { OrderDetail } from "@/lib/api/order-types";
 import { copy } from "@/lib/copy";
 import { useAction } from "@/lib/hooks/use-action";
 import { PayButton } from "./pay-button";
+import { ReviewForm } from "./review-form";
 
 export function BuyerActions({ order }: { order: OrderDetail }) {
   const router = useRouter();
@@ -30,12 +32,15 @@ export function BuyerActions({ order }: { order: OrderDetail }) {
     !actions.cancel &&
     !actions.confirm &&
     !actions.invoice &&
+    !actions.dispute &&
+    !actions.review &&
     order.status !== "pending_payment"
   ) {
     return null;
   }
   return (
     <div className="flex flex-col gap-3">
+      {actions.review ? <ReviewForm orderNumber={order.order_number} /> : null}
       <div className="flex flex-wrap gap-2">
         {actions.pay ? (
           <PayButton
@@ -72,6 +77,7 @@ export function BuyerActions({ order }: { order: OrderDetail }) {
           </Button>
         ) : null}
       </div>
+      {actions.dispute ? <OpenDisputeForm orderNumber={order.order_number} /> : null}
       {error ? <Alert variant="error">{error}</Alert> : null}
     </div>
   );
