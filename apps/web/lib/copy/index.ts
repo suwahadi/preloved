@@ -64,6 +64,8 @@ export const copy = {
     email: "Email",
     password: "Password",
     passwordHint: "Minimal 8 karakter. Hindari password yang mudah ditebak.",
+    showPassword: "Tampilkan password",
+    hidePassword: "Sembunyikan password",
     name: "Nama lengkap",
     acceptTermsPrefix: "Saya menyetujui",
     acceptTermsAnd: "dan",

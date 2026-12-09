@@ -1,6 +1,7 @@
 import type { InputHTMLAttributes } from "react";
 import { Input } from "./input";
 import { Label } from "./label";
+import { PasswordInput } from "./password-input";
 
 type FormFieldProps = InputHTMLAttributes<HTMLInputElement> & {
   id: string;
@@ -14,12 +15,21 @@ export function FormField({ id, label, error, hint, ...props }: FormFieldProps) 
   return (
     <div className="flex flex-col gap-1.5">
       <Label htmlFor={id}>{label}</Label>
-      <Input
-        id={id}
-        aria-invalid={error ? true : undefined}
-        aria-describedby={describedBy || undefined}
-        {...props}
-      />
+      {props.type === "password" ? (
+        <PasswordInput
+          id={id}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={describedBy || undefined}
+          {...props}
+        />
+      ) : (
+        <Input
+          id={id}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={describedBy || undefined}
+          {...props}
+        />
+      )}
       {hint && !error ? (
         <p id={`${id}-hint`} className="text-xs text-muted-foreground">
           {hint}

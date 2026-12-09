@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { cleanup, render, screen } from "@testing-library/react";
+import { act, cleanup, render, screen } from "@testing-library/react";
 import { Pagination } from "../components/catalog/pagination";
 import { Alert } from "../components/ui/alert";
 import { Checkbox } from "../components/ui/checkbox";
@@ -60,6 +60,20 @@ describe("form components", () => {
     expect(input.getAttribute("aria-invalid")).toBe("true");
     expect(input.getAttribute("aria-describedby")).toBe("email-error");
     expect(screen.getByText("Format email tidak valid.")).toBeDefined();
+  });
+
+  test("FormField password toggles visibility with an accessible button", () => {
+    render(<FormField id="password" label="Password" type="password" />);
+    const input = screen.getByLabelText("Password", { exact: true });
+    expect(input.getAttribute("type")).toBe("password");
+    const toggle = screen.getByRole("button", { name: "Tampilkan password" });
+    expect(toggle.getAttribute("aria-pressed")).toBe("false");
+    act(() => {
+      toggle.click();
+    });
+    expect(input.getAttribute("type")).toBe("text");
+    const hide = screen.getByRole("button", { name: "Sembunyikan password" });
+    expect(hide.getAttribute("aria-pressed")).toBe("true");
   });
 
   test("Checkbox is labelled and Alert uses the alert role for errors", () => {
