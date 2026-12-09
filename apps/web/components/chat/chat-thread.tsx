@@ -174,6 +174,11 @@ export function ChatThread({
           minAmount={rules.min_amount}
           maxAmount={rules.max_amount}
           onChanged={onOfferChanged}
+          checkoutHref={
+            detail.role === "buying" && detail.product.status === "active"
+              ? `/checkout?product=${detail.product.id}&offer=${detail.active_offer.id}`
+              : null
+          }
         />
       ) : null}
       <div

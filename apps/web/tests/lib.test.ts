@@ -26,7 +26,7 @@ describe("buildCsp", () => {
     );
     expect(csp).toContain("img-src 'self' data: blob: https://cdn.example.com https://api.example.com");
     expect(csp).toContain(
-      "connect-src 'self' https://api.example.com https://analytics.example.com https://o1.ingest.sentry.io",
+      "connect-src 'self' https://api.example.com https://analytics.example.com https://o1.ingest.sentry.io https://app.midtrans.com https://app.sandbox.midtrans.com",
     );
     expect(csp).toContain("object-src 'none'");
     expect(csp).toContain("frame-ancestors 'none'");

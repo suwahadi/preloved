@@ -4,6 +4,7 @@ import { copy } from "@/lib/copy";
 import { cn } from "@/lib/utils";
 
 const accountLinks = [
+  { href: "/account/orders", label: copy.nav.myOrders },
   { href: "/account/profile", label: copy.nav.profile },
   { href: "/account/addresses", label: copy.nav.addresses },
   { href: "/account/wishlist", label: copy.nav.wishlist },
@@ -14,6 +15,7 @@ const accountLinks = [
 ] as const;
 
 const dashboardLinks = [
+  { href: "/dashboard/orders", label: copy.nav.incomingOrders },
   { href: "/dashboard/products", label: copy.nav.myListings },
   { href: "/dashboard/products/new", label: copy.dashboard.newListing },
   { href: "/dashboard/vacation", label: copy.nav.vacation },

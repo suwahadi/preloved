@@ -1,8 +1,9 @@
 "use client";
 
 import { formatDateTimeWib, formatRupiah } from "@preloved/shared";
+import Link from "next/link";
 import { type FormEvent, useState } from "react";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { FormField } from "@/components/ui/form-field";
 import { track } from "@/lib/analytics";
 import type { Offer } from "@/lib/api/chat-types";
@@ -26,11 +27,13 @@ export function OfferCard({
   minAmount,
   maxAmount,
   onChanged,
+  checkoutHref = null,
 }: {
   offer: Offer;
   minAmount: number;
   maxAmount: number;
   onChanged: () => void;
+  checkoutHref?: string | null;
 }) {
   const [countering, setCountering] = useState(false);
   const [amount, setAmount] = useState("");
@@ -78,6 +81,11 @@ export function OfferCard({
         <p className="text-xs text-muted-foreground">
           {copy.offer.acceptedUntil(formatDateTimeWib(offer.expires_at))}
         </p>
+      ) : null}
+      {offer.status === "accepted" && checkoutHref ? (
+        <Link href={checkoutHref} className={buttonVariants({ size: "sm", className: "mt-3" })}>
+          {copy.offer.checkoutWithOffer}
+        </Link>
       ) : null}
       {respond.error && !respond.fieldErrors.amount ? (
         <p role="alert" className="mt-2 text-xs text-destructive">

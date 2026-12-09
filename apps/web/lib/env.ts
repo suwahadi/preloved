@@ -11,6 +11,7 @@ export const publicEnv = {
   umamiWebsiteId: process.env.NEXT_PUBLIC_UMAMI_WEBSITE_ID ?? "",
   sentryDsn: process.env.NEXT_PUBLIC_SENTRY_DSN ?? "",
   midtransIsProduction: process.env.NEXT_PUBLIC_MIDTRANS_IS_PRODUCTION === "true",
+  midtransClientKey: process.env.NEXT_PUBLIC_MIDTRANS_CLIENT_KEY ?? "",
 } as const;
 
 export const APP_NAME = "Marketplace Preloved";

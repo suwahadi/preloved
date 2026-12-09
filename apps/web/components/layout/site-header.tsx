@@ -9,7 +9,7 @@ import { SearchBar } from "./search-bar";
 
 export function SiteHeader({ me }: { me: CurrentUser | null }) {
   return (
-    <header className="sticky top-0 z-30 border-b border-border bg-background/95 backdrop-blur">
+    <header className="sticky top-0 z-30 border-b border-border bg-background/95 backdrop-blur print:hidden">
       <div className="mx-auto flex h-14 max-w-6xl items-center gap-4 px-4">
         <Link href="/" className="shrink-0 text-base font-semibold text-primary">
           {copy.common.appName}
@@ -86,7 +86,7 @@ export function MobileNav({ signedIn }: { signedIn: boolean }) {
   return (
     <nav
       aria-label="Navigasi bawah"
-      className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-background pb-[env(safe-area-inset-bottom)] sm:hidden"
+      className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-background pb-[env(safe-area-inset-bottom)] sm:hidden print:hidden"
     >
       <ul className="grid grid-cols-5">
         {items.map((item) => (

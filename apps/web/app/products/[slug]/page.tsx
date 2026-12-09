@@ -156,12 +156,28 @@ export default async function ProductPage({ params }: { params: Params }) {
                 </Link>
               </>
             ) : product.status === "active" || product.status === "reserved" ? (
-              <StartChatButtons
-                productId={product.id}
-                productSlug={product.slug}
-                signedIn={Boolean(me)}
-                canOffer={product.status === "active" && product.is_negotiable && !product.seller.on_vacation}
-              />
+              <>
+                {product.status === "active" && !product.seller.on_vacation ? (
+                  <Link
+                    href={
+                      me
+                        ? `/checkout?product=${product.id}`
+                        : `/login?next=${encodeURIComponent(`/products/${product.slug}`)}`
+                    }
+                    className={buttonVariants({ size: "sm" })}
+                  >
+                    {me ? copy.checkout.buyNow : copy.checkout.loginToBuy}
+                  </Link>
+                ) : null}
+                <StartChatButtons
+                  productId={product.id}
+                  productSlug={product.slug}
+                  signedIn={Boolean(me)}
+                  canOffer={
+                    product.status === "active" && product.is_negotiable && !product.seller.on_vacation
+                  }
+                />
+              </>
             ) : null}
             <FavoriteButton
               productId={product.id}

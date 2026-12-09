@@ -3,7 +3,7 @@ import { copy } from "@/lib/copy";
 
 export function SiteFooter() {
   return (
-    <footer className="mt-16 border-t border-border bg-muted">
+    <footer className="mt-16 border-t border-border bg-muted print:hidden">
       <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-8 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
         <p>
           © {new Date().getFullYear()} {copy.common.appName}
