@@ -6,11 +6,27 @@ import {
   normalizeIndonesianPhone,
   normalizeKeyword,
   phoneSchema,
+  safeNextPath,
   slugify,
   startOfWibDay,
   toWibIso,
   wibDayKey,
 } from "../src";
+
+describe("safeNextPath", () => {
+  test("keeps internal paths with query", () => {
+    expect(safeNextPath("/checkout?product=abc")).toBe("/checkout?product=abc");
+  });
+
+  test("rejects external, protocol-relative, backslash, control, and long values", () => {
+    expect(safeNextPath("https://evil.example")).toBe("/");
+    expect(safeNextPath("//evil.example")).toBe("/");
+    expect(safeNextPath("/\\evil.example")).toBe("/");
+    expect(safeNextPath("/a\nb")).toBe("/");
+    expect(safeNextPath(`/${"a".repeat(300)}`)).toBe("/");
+    expect(safeNextPath(undefined, "")).toBe("");
+  });
+});
 
 describe("toWibIso", () => {
   test("serializes UTC instant with +07:00 offset", () => {

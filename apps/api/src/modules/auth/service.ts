@@ -1,4 +1,4 @@
-import { emailSchema } from "@preloved/shared";
+import { emailSchema, safeNextPath } from "@preloved/shared";
 import { and, eq, isNull, sql } from "drizzle-orm";
 import { db } from "../../db/client";
 import { oauthAccounts, sessions, users } from "../../db/schema";
@@ -39,13 +39,17 @@ export async function findUserByEmail(email: string) {
   return row ?? null;
 }
 
-export async function sendVerificationEmail(user: {
-  id: string;
-  email: string;
-  name: string;
-}): Promise<void> {
+function verificationPayload(next: string | undefined): Record<string, string> | null {
+  const path = safeNextPath(next, "");
+  return path && path !== "/" ? { next: path } : null;
+}
+
+export async function sendVerificationEmail(
+  user: { id: string; email: string; name: string },
+  next?: string,
+): Promise<void> {
   await invalidateUserTokens(user.id, "email_verification");
-  const token = await issueUserToken(user.id, "email_verification");
+  const token = await issueUserToken(user.id, "email_verification", verificationPayload(next));
   await queueEmail({
     to: user.email,
     template: "verify_email",
@@ -102,6 +106,7 @@ export async function register(
     accept_terms: boolean;
     age_confirmed: boolean;
     turnstile_token?: string | undefined;
+    next?: string | undefined;
   },
   meta: RequestMeta,
 ): Promise<AuthResult> {
@@ -140,24 +145,25 @@ export async function register(
     );
     return user;
   });
-  await sendVerificationEmail(created);
+  await sendVerificationEmail(created, input.next);
   logger.security("register", { user_id: created.id });
   return startSession(created, meta);
 }
 
-export async function verifyEmail(token: string): Promise<void> {
+export async function verifyEmail(token: string): Promise<{ next: string | null }> {
   const row = await consumeUserToken("email_verification", token);
   await db
     .update(users)
     .set({ emailVerifiedAt: now(), updatedAt: now() })
     .where(and(eq(users.id, row.userId), isNull(users.emailVerifiedAt)));
+  return { next: safeNextPath(row.payload?.next, "") || null };
 }
 
-export async function resendVerification(user: SessionUser, ip: string): Promise<void> {
+export async function resendVerification(user: SessionUser, ip: string, next?: string): Promise<void> {
   if (user.emailVerifiedAt) throw conflict("EMAIL_ALREADY_VERIFIED");
   enforceRateLimit("resend-verification:email", user.email, 3, HOUR);
   enforceRateLimit("resend-verification:ip", ip, 10, HOUR);
-  await sendVerificationEmail(user);
+  await sendVerificationEmail(user, next);
 }
 
 export async function login(

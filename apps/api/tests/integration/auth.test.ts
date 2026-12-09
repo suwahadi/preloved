@@ -50,8 +50,12 @@ describe("registration and verification", () => {
     const emails = await harness.deliverEmails();
     expect(emails).toHaveLength(1);
     const token = extractTokenFromEmail(emails[0]?.text ?? "", "/verify-email");
-    const verify = await client.post("/api/v1/auth/verify-email", { token });
+    const verify = await client.post<DataBody<{ ok: true; next: string | null }>>(
+      "/api/v1/auth/verify-email",
+      { token },
+    );
     expect(verify.status).toBe(200);
+    expect(verify.body.data.next).toBeNull();
 
     const me = await client.get<DataBody<Me>>("/api/v1/auth/me");
     expect(me.body.data.flags.email_verified).toBe(true);
@@ -59,6 +63,70 @@ describe("registration and verification", () => {
     const reuse = await client.post<ErrorBody>("/api/v1/auth/verify-email", { token });
     expect(reuse.status).toBe(400);
     expect(reuse.body.error.code).toBe("TOKEN_INVALID");
+  });
+
+  test("keeps a safe next path with the verification token", async () => {
+    const client = new TestClient(harness);
+    const email = uniqueEmail("next");
+    const register = await client.post("/api/v1/auth/register", {
+      email,
+      password: "Benar-Benar-Aman-1",
+      name: "Rani",
+      accept_terms: true,
+      age_confirmed: true,
+      turnstile_token: "turnstile-ok",
+      next: "/checkout?product=abc",
+    });
+    expect(register.status).toBe(201);
+
+    const resendUnsafe = await client.post("/api/v1/auth/resend-verification", {
+      next: "https://evil.example",
+    });
+    expect(resendUnsafe.status).toBe(200);
+    const resendPlain = await client.post("/api/v1/auth/resend-verification");
+    expect(resendPlain.status).toBe(200);
+    const resendSafe = await client.post("/api/v1/auth/resend-verification", {
+      next: "/products/kemeja-linen",
+    });
+    expect(resendSafe.status).toBe(200);
+
+    const emails = await harness.deliverEmails();
+    const tokens = emails
+      .filter((message) => message.to === email)
+      .map((message) => extractTokenFromEmail(message.text, "/verify-email"));
+    expect(tokens).toHaveLength(4);
+
+    const stale = await client.post<ErrorBody>("/api/v1/auth/verify-email", { token: tokens[0] });
+    expect(stale.body.error.code).toBe("TOKEN_INVALID");
+
+    const verify = await client.post<DataBody<{ ok: true; next: string | null }>>(
+      "/api/v1/auth/verify-email",
+      { token: tokens[3] },
+    );
+    expect(verify.status).toBe(200);
+    expect(verify.body.data.next).toBe("/products/kemeja-linen");
+  });
+
+  test("drops an unsafe next path from the verification token", async () => {
+    const client = new TestClient(harness);
+    const email = uniqueEmail("unsafe");
+    await client.post("/api/v1/auth/register", {
+      email,
+      password: "Benar-Benar-Aman-1",
+      name: "Rani",
+      accept_terms: true,
+      age_confirmed: true,
+      turnstile_token: "turnstile-ok",
+      next: "//evil.example/path",
+    });
+    const emails = await harness.deliverEmails();
+    const message = emails.find((item) => item.to === email);
+    const token = extractTokenFromEmail(message?.text ?? "", "/verify-email");
+    const verify = await client.post<DataBody<{ ok: true; next: string | null }>>(
+      "/api/v1/auth/verify-email",
+      { token },
+    );
+    expect(verify.body.data.next).toBeNull();
   });
 
   test("rejects missing consent, captcha, weak password, and duplicates", async () => {

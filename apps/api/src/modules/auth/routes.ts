@@ -32,8 +32,10 @@ import {
   GoogleStartQuerySchema,
   LoginBodySchema,
   RegisterBodySchema,
+  ResendVerificationBodySchema,
   ResetPasswordBodySchema,
   TokenBodySchema,
+  VerifyEmailResultSchema,
 } from "./schemas";
 import * as authService from "./service";
 import { revokeSession, sessionTtlMs } from "./session-store";
@@ -110,11 +112,11 @@ export const authRoutes = createRouter()
       path: "/auth/verify-email",
       tags,
       request: { body: { content: { "application/json": { schema: TokenBodySchema } }, required: true } },
-      responses: { 200: jsonContent(OkSchema, "Email terverifikasi"), ...errorResponses },
+      responses: { 200: jsonContent(VerifyEmailResultSchema, "Email terverifikasi"), ...errorResponses },
     }),
     async (c) => {
-      await authService.verifyEmail(c.req.valid("json").token);
-      return c.json({ data: { ok: true as const } }, 200);
+      const result = await authService.verifyEmail(c.req.valid("json").token);
+      return c.json({ data: { ok: true as const, next: result.next } }, 200);
     },
   )
   .openapi(
@@ -124,10 +126,13 @@ export const authRoutes = createRouter()
       tags,
       security: cookieAuth,
       middleware: [requireUser] as const,
+      request: {
+        body: { content: { "application/json": { schema: ResendVerificationBodySchema } }, required: false },
+      },
       responses: { 200: jsonContent(OkSchema, "Email verifikasi dikirim ulang"), ...errorResponses },
     }),
     async (c) => {
-      await authService.resendVerification(c.var.user, c.var.clientIp);
+      await authService.resendVerification(c.var.user, c.var.clientIp, c.req.valid("json").next);
       return c.json({ data: { ok: true as const } }, 200);
     },
   )

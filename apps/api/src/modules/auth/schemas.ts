@@ -1,5 +1,5 @@
 import { z } from "@hono/zod-openapi";
-import { emailSchema, nameSchema, passwordSchema } from "@preloved/shared";
+import { emailSchema, NEXT_PATH_MAX_LENGTH, nameSchema, passwordSchema } from "@preloved/shared";
 
 export const RegisterBodySchema = z
   .object({
@@ -9,8 +9,17 @@ export const RegisterBodySchema = z
     accept_terms: z.boolean(),
     age_confirmed: z.boolean(),
     turnstile_token: z.string().max(2048).optional(),
+    next: z.string().max(NEXT_PATH_MAX_LENGTH).optional(),
   })
   .openapi("RegisterBody");
+
+export const ResendVerificationBodySchema = z
+  .object({ next: z.string().max(NEXT_PATH_MAX_LENGTH).optional() })
+  .openapi("ResendVerificationBody");
+
+export const VerifyEmailResultSchema = z
+  .object({ data: z.object({ ok: z.literal(true), next: z.string().nullable() }) })
+  .openapi("VerifyEmailResult");
 
 export const LoginBodySchema = z
   .object({

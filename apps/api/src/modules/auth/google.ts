@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { safeNextPath } from "@preloved/shared";
 import { createRemoteJWKSet, jwtVerify } from "jose";
 import { getEnv } from "../../config/env";
 import { randomToken, sealJson, unsealJson } from "../../lib/crypto";
@@ -67,8 +68,7 @@ function stateKey(): Buffer {
 }
 
 export function sanitizeNextPath(next: string | undefined): string {
-  if (!next?.startsWith("/") || next.startsWith("//") || next.includes("\\")) return "/";
-  return next.slice(0, 300);
+  return safeNextPath(next);
 }
 
 export function buildGoogleAuthorization(next: string | undefined): { url: string; sealedState: string } {
