@@ -1,34 +1,11 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { AdminNavigation, type AdminPath } from "@/components/admin/admin-nav";
 import { Pagination } from "@/components/catalog/pagination";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { adminCopy } from "@/lib/copy/admin";
 import { cn } from "@/lib/utils";
-
-const adminLinks = [
-  { href: "/admin", label: adminCopy.nav.dashboard },
-  { href: "/admin/withdrawals", label: adminCopy.nav.withdrawals },
-  { href: "/admin/disputes", label: adminCopy.nav.disputes },
-  { href: "/admin/orders", label: adminCopy.nav.orders },
-  { href: "/admin/products", label: adminCopy.nav.products },
-  { href: "/admin/users", label: adminCopy.nav.users },
-  { href: "/admin/reports", label: adminCopy.nav.reports },
-  { href: "/admin/reviews", label: adminCopy.nav.reviews },
-  { href: "/admin/brands", label: adminCopy.nav.brands },
-  { href: "/admin/categories", label: adminCopy.nav.categories },
-  { href: "/admin/styles", label: adminCopy.nav.styles },
-  { href: "/admin/sizes", label: adminCopy.nav.sizes },
-  { href: "/admin/colors", label: adminCopy.nav.colors },
-  { href: "/admin/keywords", label: adminCopy.nav.keywords },
-  { href: "/admin/legal", label: adminCopy.nav.legal },
-  { href: "/admin/reconciliation", label: adminCopy.nav.reconciliation },
-  { href: "/admin/audit-logs", label: adminCopy.nav.auditLogs },
-  { href: "/admin/exports", label: adminCopy.nav.exports },
-  { href: "/admin/settings", label: adminCopy.nav.settings },
-] as const;
-
-export type AdminPath = (typeof adminLinks)[number]["href"];
 
 export function AdminShell({
   active,
@@ -42,25 +19,8 @@ export function AdminShell({
   children: ReactNode;
 }) {
   return (
-    <div className="mx-auto grid max-w-7xl gap-6 px-4 py-8 lg:grid-cols-[200px_1fr]">
-      <nav
-        aria-label={adminCopy.nav.label}
-        className="flex gap-1 overflow-x-auto border-b border-border pb-2 lg:flex-col lg:border-0"
-      >
-        {adminLinks.map((link) => (
-          <Link
-            key={link.href}
-            href={link.href}
-            aria-current={link.href === active ? "page" : undefined}
-            className={cn(
-              "whitespace-nowrap rounded-md px-3 py-1.5 text-sm hover:bg-muted",
-              link.href === active && "bg-muted font-medium",
-            )}
-          >
-            {link.label}
-          </Link>
-        ))}
-      </nav>
+    <div className="mx-auto grid max-w-7xl gap-6 px-4 py-6 lg:grid-cols-[220px_1fr] lg:gap-8 lg:py-8">
+      <AdminNavigation active={active} />
       <div className="flex min-w-0 flex-col gap-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h1 className="text-2xl font-semibold">{title}</h1>
