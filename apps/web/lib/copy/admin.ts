@@ -149,7 +149,7 @@ export const adminCopy = {
     feeInfo: (fee: string) => `Biaya platform order: ${fee}.`,
   },
   orders: {
-    searchHint: "Nomor order, resi, judul, email, atau username",
+    searchHint: "No. order, resi, judul, pengguna",
     total: "Total",
     order: "Order",
     product: "Produk",
