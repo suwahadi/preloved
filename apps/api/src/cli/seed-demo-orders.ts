@@ -19,6 +19,7 @@ export type DemoSale = {
   price: number;
   shippingCost: number;
   soldAt: Date;
+  mediaId: string | null;
 };
 
 export type DemoBuyer = { id: string; cityCode: string; name: string };
@@ -144,7 +145,7 @@ export async function seedDemoOrders(sales: DemoSale[], buyers: DemoBuyer[]): Pr
         productSnapshot: {
           title: sale.title,
           slug: sale.slug,
-          media_id: null,
+          media_id: sale.mediaId,
           condition: sale.condition,
           size: sale.size,
           brand: sale.brand,

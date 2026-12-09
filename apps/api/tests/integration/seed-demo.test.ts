@@ -39,6 +39,7 @@ describe("demo order seed", () => {
       price,
       shippingCost: 20_000,
       soldAt,
+      mediaId: null,
     });
 
     const created = await seedDemoOrders(

@@ -14,6 +14,7 @@ import {
   users,
 } from "../db/schema";
 import { hashPassword } from "../modules/auth/password-policy";
+import { getActiveConsentDocuments, recordConsents } from "../modules/legal/service";
 import { runWalletReconciliation } from "../modules/wallet/reconcile";
 import { type DemoSale, seedDemoOrders } from "./seed-demo-orders";
 import {
@@ -30,6 +31,7 @@ const DEMO_USERS = 20;
 const DEMO_SELLERS = 15;
 const DEMO_PRODUCTS = 200;
 const DAY_MS = 24 * 60 * 60 * 1000;
+const SOLD_MIN_AGE_DAYS = 6;
 
 const firstNames = [
   "Ayu",
@@ -88,6 +90,7 @@ async function seedDemoUsers(): Promise<Array<{ id: string; cityCode: string; na
   const passwordHash = await hashPassword(DEMO_PASSWORD);
   const random = createRandom(7);
   const created: Array<{ id: string; cityCode: string; name: string }> = [];
+  const consentDocumentIds = (await getActiveConsentDocuments()).map((document) => document.id);
   for (let index = 0; index < DEMO_USERS; index += 1) {
     const firstName = firstNames[index] ?? `Demo${index + 1}`;
     const isSeller = index < DEMO_SELLERS;
@@ -119,6 +122,7 @@ async function seedDemoUsers(): Promise<Array<{ id: string; cityCode: string; na
       isDefaultShipping: true,
       isDefaultOrigin: true,
     });
+    await recordConsents(id, consentDocumentIds, null);
     created.push({ id, cityCode, name: firstName });
   }
   return created;
@@ -153,29 +157,32 @@ export async function seedDemoData(): Promise<void> {
     const price = Math.max(10_000, Math.round((25_000 + random() * 975_000) / 1000) * 1000);
     const roll = random();
     const status = roll < 0.85 ? "active" : roll < 0.92 ? "sold" : roll < 0.96 ? "draft" : "archived";
-    const publishedAt = status === "draft" ? null : new Date(Date.now() - Math.floor(random() * 60) * DAY_MS);
+    const ageDays = Math.floor(random() * 60) + (status === "sold" ? SOLD_MIN_AGE_DAYS : 0);
+    const publishedAt = status === "draft" ? null : new Date(Date.now() - ageDays * DAY_MS);
     const views = Math.floor(random() ** 2 * 500);
     const productId = Bun.randomUUIDv7();
     const slug = productSlug(title, randomBase36(6));
     const condition = pick(random, productConditions);
     const shippingCost = random() < 0.4 ? 0 : 15_000;
     const soldAt = status === "sold" && publishedAt ? new Date(publishedAt.getTime() + DAY_MS) : null;
-    if (soldAt) {
-      sales.push({
-        productId,
-        sellerId: seller.id,
-        sellerCityCode: seller.cityCode,
-        title,
-        slug,
-        condition,
-        size: size.label,
-        brand: brand.name,
-        category: category.name,
-        price,
-        shippingCost,
-        soldAt,
-      });
-    }
+    const sale: DemoSale | null = soldAt
+      ? {
+          productId,
+          sellerId: seller.id,
+          sellerCityCode: seller.cityCode,
+          title,
+          slug,
+          condition,
+          size: size.label,
+          brand: brand.name,
+          category: category.name,
+          price,
+          shippingCost,
+          soldAt,
+          mediaId: null,
+        }
+      : null;
+    if (sale) sales.push(sale);
     await db.insert(products).values({
       id: productId,
       sellerId: seller.id,
@@ -209,6 +216,7 @@ export async function seedDemoData(): Promise<void> {
         keyPrefix: (id) => `products/${productId}/${id}`,
       });
       imageIndex += 1;
+      if (sale && position === 0) sale.mediaId = mediaId;
       await db.insert(productImages).values({
         id: Bun.randomUUIDv7(),
         productId,
