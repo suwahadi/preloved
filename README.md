@@ -1,0 +1,68 @@
+# Marketplace Preloved
+
+Marketplace fashion preloved: modular monolith dengan Bun + Hono (API) dan Next.js (web), PostgreSQL sebagai source of truth.
+
+- Spesifikasi produk: [`docs/PRD.md`](docs/PRD.md)
+- Aturan kerja agent dan developer: [`AGENTS.md`](AGENTS.md)
+- Keputusan teknis: [`docs/adr/`](docs/adr/README.md)
+
+## Struktur
+
+```
+apps/api         Hono API /api/v1 (OpenAPI 3.1, Drizzle, pg-boss)
+apps/web         Next.js App Router (client + presentation)
+packages/shared  Enum, kode error, format tanggal/uang, validasi bersama
+infra/           Docker Compose dev, init Postgres, config SeaweedFS
+scripts/         check-no-comments
+docs/            PRD, ADR
+```
+
+## Kebutuhan
+
+- Bun 1.4.x
+- Docker + Compose plugin (untuk Postgres dan SeaweedFS lokal)
+
+## Menjalankan lokal
+
+```bash
+bun install
+cp .env.example .env
+docker compose --env-file .env -f infra/docker-compose.dev.yml up -d postgres seaweedfs seaweedfs-init
+bun run db:migrate
+bun run db:seed
+bun run dev:api      # http://localhost:3001/api/v1 (docs: /api/v1/docs)
+bun run dev:web      # http://localhost:3000
+```
+
+Admin pertama: register lewat web, lalu jalankan
+
+```bash
+bun run admin:create --email you@example.com
+```
+
+Catatan env lokal:
+
+- `.env` di root dipakai oleh API, web, dan Compose. Jangan commit `.env`.
+- Tanpa `BREVO_API_KEY`, email ditulis ke log API (mode development).
+- Tanpa `TURNSTILE_*`, captcha dilewati di development.
+- Tanpa `GOOGLE_CLIENT_ID`, tombol Google akan gagal (butuh kredensial OAuth Google).
+- Ganti kunci `OAUTH_STATE_SECRET`, `BANK_ENCRYPTION_KEYS`, `BANK_HMAC_KEY` dengan nilai acak 32 byte base64: `openssl rand -base64 32`.
+
+## Perintah standar
+
+```bash
+bun run lint               # Biome
+bun run lint:fix           # Biome format + urutan import
+bun run typecheck
+bun run check:no-comments
+bun run test               # shared + api (butuh Postgres) + web
+bun run audit
+```
+
+Test API memakai database `marketplace_test` (dibuat otomatis oleh init Compose). Override dengan `TEST_DATABASE_URL` dan `TEST_DATABASE_MIGRATOR_URL`.
+
+## Database
+
+- Migration versioned di `apps/api/drizzle/`. Buat migration baru: `bun run db:generate`, lalu review SQL-nya.
+- Jangan memakai `drizzle-kit push` di staging atau produksi.
+- `migrator` menjalankan migration; aplikasi memakai `app_user` (DML saja).

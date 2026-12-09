@@ -1,0 +1,37 @@
+{
+  "name": "@preloved/web",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "bun --env-file=../../.env --bun next dev --port 3000",
+    "build": "bun --env-file=../../.env --bun next build",
+    "start": "bun --env-file=../../.env --bun next start --port 3000",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "bun test",
+    "test:unit": "bun test"
+  },
+  "dependencies": {
+    "@preloved/shared": "workspace:*",
+    "class-variance-authority": "0.7.1",
+    "clsx": "2.1.1",
+    "hono": "4.13.24",
+    "lucide-react": "1.89.0",
+    "next": "16.5.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "server-only": "0.0.1",
+    "tailwind-merge": "3.7.3"
+  },
+  "devDependencies": {
+    "@happy-dom/global-registrator": "21.0.4",
+    "@preloved/api": "workspace:*",
+    "@tailwindcss/postcss": "4.3.5",
+    "@testing-library/react": "16.3.3",
+    "@types/node": "26.6.11",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "tailwindcss": "4.3.5",
+    "typescript": "6.0.3"
+  }
+}

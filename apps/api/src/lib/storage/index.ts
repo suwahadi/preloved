@@ -109,7 +109,7 @@ export class MemoryObjectStorage implements ObjectStorage {
   async getObjectStream(bucket: MediaBucket, key: string): Promise<ReadableStream<Uint8Array> | null> {
     const entry = this.buckets[bucket].get(key);
     if (!entry) return null;
-    return new Blob([entry.body]).stream();
+    return new Blob([new Uint8Array(entry.body)]).stream();
   }
 
   async deleteObjects(bucket: MediaBucket, keys: string[]): Promise<void> {

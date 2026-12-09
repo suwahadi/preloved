@@ -1,0 +1,17 @@
+export const disallowedPaths = [
+  "/account",
+  "/dashboard",
+  "/admin",
+  "/inbox",
+  "/checkout",
+  "/disputes",
+  "/notifications",
+  "/search",
+  "/login",
+  "/register",
+  "/forgot-password",
+  "/reset-password",
+  "/verify-email",
+  "/auth",
+  "/email-change",
+];

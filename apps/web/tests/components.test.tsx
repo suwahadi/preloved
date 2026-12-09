@@ -1,0 +1,46 @@
+import { afterEach, describe, expect, test } from "bun:test";
+import { cleanup, render, screen } from "@testing-library/react";
+import { Alert } from "../components/ui/alert";
+import { Checkbox } from "../components/ui/checkbox";
+import { FormField } from "../components/ui/form-field";
+import { Markdown } from "../lib/markdown";
+
+afterEach(() => {
+  cleanup();
+});
+
+describe("Markdown component", () => {
+  test("renders safe links and drops unsafe ones without raw HTML", () => {
+    render(
+      <Markdown
+        source={"## Ketentuan\n\nLihat [privasi](/privacy) dan [jahat](javascript:alert(1)). <b>tebal</b>"}
+      />,
+    );
+    expect(screen.getByRole("heading", { name: "Ketentuan" })).toBeDefined();
+    expect(screen.getByRole("link", { name: "privasi" }).getAttribute("href")).toBe("/privacy");
+    expect(screen.queryByRole("link", { name: "jahat" })).toBeNull();
+    expect(document.querySelector("b")).toBeNull();
+    expect(screen.getByText(/<b>tebal<\/b>/)).toBeDefined();
+  });
+});
+
+describe("form components", () => {
+  test("FormField links the error message for screen readers", () => {
+    render(<FormField id="email" label="Email" error="Format email tidak valid." />);
+    const input = screen.getByLabelText("Email");
+    expect(input.getAttribute("aria-invalid")).toBe("true");
+    expect(input.getAttribute("aria-describedby")).toBe("email-error");
+    expect(screen.getByText("Format email tidak valid.")).toBeDefined();
+  });
+
+  test("Checkbox is labelled and Alert uses the alert role for errors", () => {
+    render(
+      <>
+        <Checkbox id="age" label="Saya berusia 17 tahun ke atas." />
+        <Alert variant="error">Gagal</Alert>
+      </>,
+    );
+    expect(screen.getByLabelText("Saya berusia 17 tahun ke atas.")).toBeDefined();
+    expect(screen.getByRole("alert").textContent).toBe("Gagal");
+  });
+});
