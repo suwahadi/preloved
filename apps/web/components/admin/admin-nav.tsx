@@ -231,7 +231,10 @@ export function AdminNavigation({ active }: { active: AdminPath }) {
       </button>
 
       <div
-        className={cn("fixed inset-0 z-50 lg:hidden", open ? "visible" : "invisible delay-200")}
+        className={cn(
+          "fixed inset-0 z-50 lg:hidden",
+          open ? "visible" : "invisible transition-[visibility] duration-200 motion-reduce:transition-none",
+        )}
         inert={!open}
         aria-hidden={!open}
       >
