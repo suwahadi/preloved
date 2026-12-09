@@ -136,7 +136,7 @@ export function PhotoManager({
                 </span>
               ) : null}
             </div>
-            <div className="flex flex-wrap items-center gap-1">
+            <div className="flex items-center justify-between">
               <Button
                 size="sm"
                 variant="ghost"
@@ -155,9 +155,12 @@ export function PhotoManager({
               >
                 <ArrowRight aria-hidden="true" className="size-4" />
               </Button>
+            </div>
+            <div className="grid grid-cols-2 gap-1">
               <Button
                 size="sm"
-                variant="ghost"
+                variant="outline"
+                className="px-2"
                 disabled={locked}
                 onClick={() => {
                   replaceTarget.current = image.id;
@@ -166,7 +169,13 @@ export function PhotoManager({
               >
                 {copy.listingForm.replacePhoto}
               </Button>
-              <Button size="sm" variant="ghost" disabled={locked} onClick={() => remove(image.id)}>
+              <Button
+                size="sm"
+                variant="outline"
+                className="px-2 text-destructive"
+                disabled={locked}
+                onClick={() => remove(image.id)}
+              >
                 {copy.listingForm.removePhoto}
               </Button>
             </div>

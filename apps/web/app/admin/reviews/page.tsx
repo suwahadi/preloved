@@ -73,7 +73,10 @@ export default async function AdminReviewsPage({ searchParams }: { searchParams:
                 ) : null}
               </Cell>
               <Cell>
-                <Link href={`/admin/orders/${review.order_number}`} className="font-mono hover:underline">
+                <Link
+                  href={`/admin/orders/${review.order_number}`}
+                  className="whitespace-nowrap font-mono hover:underline"
+                >
                   {review.order_number}
                 </Link>
                 <span className="block text-xs text-muted-foreground">{review.product_title}</span>

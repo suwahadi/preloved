@@ -52,7 +52,11 @@ export function WithdrawalForm({ wallet, accounts }: { wallet: Wallet; accounts:
     );
   }
   if (wallet.rules.has_active_withdrawal) {
-    return <Alert variant="info">{copy.withdrawals.activeExists}</Alert>;
+    return sent ? (
+      <Alert variant="success">{copy.withdrawals.sent}</Alert>
+    ) : (
+      <Alert variant="info">{copy.withdrawals.activeExists}</Alert>
+    );
   }
 
   const numeric = Number(amount);

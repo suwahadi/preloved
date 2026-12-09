@@ -52,7 +52,7 @@ export default async function AdminOrdersPage({ searchParams }: { searchParams: 
               <Cell>
                 <Link
                   href={`/admin/orders/${order.order_number}`}
-                  className="font-mono font-medium hover:underline"
+                  className="whitespace-nowrap font-mono font-medium hover:underline"
                 >
                   {order.order_number}
                 </Link>

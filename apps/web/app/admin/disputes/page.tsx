@@ -42,7 +42,7 @@ export default async function AdminDisputesPage({ searchParams }: { searchParams
               <Cell>
                 <Link
                   href={`/admin/disputes/${dispute.id}`}
-                  className="font-mono font-medium hover:underline"
+                  className="whitespace-nowrap font-mono font-medium hover:underline"
                 >
                   {dispute.order_number}
                 </Link>

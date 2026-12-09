@@ -162,7 +162,7 @@ export function EmptyState({ children }: { children: ReactNode }) {
 export function DataTable({ head, children }: { head: ReadonlyArray<string>; children: ReactNode }) {
   return (
     <div className="overflow-x-auto rounded-lg border border-border">
-      <table className="w-full text-left text-sm">
+      <table className="w-full min-w-[44rem] text-left text-sm">
         <thead className="bg-muted text-xs text-muted-foreground">
           <tr>
             {head.map((label) => (

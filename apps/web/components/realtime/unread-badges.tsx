@@ -33,7 +33,11 @@ export function HeaderBadges() {
   const linkClass = buttonVariants({ variant: "ghost", size: "sm", className: "relative px-2" });
   return (
     <>
-      <Link href="/inbox" aria-label={copy.notifications.inbox(counts.conversations)} className={linkClass}>
+      <Link
+        href="/inbox"
+        aria-label={copy.notifications.inbox(counts.conversations)}
+        className={cn(linkClass, "hidden sm:inline-flex")}
+      >
         <MessageCircle aria-hidden="true" className="size-5" />
         <CountBadge count={counts.conversations} />
       </Link>

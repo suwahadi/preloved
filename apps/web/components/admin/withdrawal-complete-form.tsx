@@ -25,7 +25,7 @@ export function WithdrawalCompleteForm({ id }: { id: string }) {
 
   return (
     <form onSubmit={onSubmit} className="flex flex-col gap-2 rounded-md border border-border p-3" noValidate>
-      <Label htmlFor="withdrawal-proof">{adminCopy.withdrawals.complete}</Label>
+      <Label htmlFor="withdrawal-proof">{adminCopy.withdrawals.proof}</Label>
       <input
         id="withdrawal-proof"
         type="file"

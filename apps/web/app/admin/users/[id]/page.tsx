@@ -162,7 +162,10 @@ export default async function AdminUserPage({ params }: { params: Promise<{ id: 
             {user.recent_orders.map((order) => (
               <tr key={order.order_number}>
                 <Cell>
-                  <Link href={`/admin/orders/${order.order_number}`} className="font-mono hover:underline">
+                  <Link
+                    href={`/admin/orders/${order.order_number}`}
+                    className="whitespace-nowrap font-mono hover:underline"
+                  >
                     {order.order_number}
                   </Link>
                   <span className="block text-xs text-muted-foreground">
