@@ -22,5 +22,7 @@
 | [0018](0018-hasil-review-keamanan.md) | Keputusan dari review keamanan Rilis 1 |
 | [0019](0019-e2e-playwright.md) | Test e2e Playwright dengan server mock |
 | [0020](0020-redirect-konfirmasi-toast-dan-badge.md) | Redirect tamu, dialog konfirmasi, toast, dan badge status |
+| [0021](0021-skeleton-tertunda-dan-muat-lagi.md) | Skeleton tertunda, navigasi listing tanpa reload, dan Muat lagi |
+| [0022](0022-galeri-lightbox-dan-mode-server-web.md) | Galeri foto, lightbox, dan mode server web |
 
 Format: konteks singkat, keputusan, konsekuensi. Tambahkan file baru dengan nomor berikutnya.
