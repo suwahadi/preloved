@@ -100,3 +100,15 @@ export function ProductGrid({
     </ul>
   );
 }
+
+export function ProductRow({ products, signedIn }: { products: ProductCardData[]; signedIn: boolean }) {
+  return (
+    <ul className="-mx-4 grid snap-x snap-mandatory auto-cols-[44%] grid-flow-col gap-3 overflow-x-auto scroll-px-4 px-4 pb-3 sm:auto-cols-[30%] lg:mx-0 lg:auto-cols-[calc((100%-2.25rem)/4)] lg:scroll-px-0 lg:px-0">
+      {products.map((product) => (
+        <li key={product.id} className="snap-start">
+          <ProductCard product={product} signedIn={signedIn} />
+        </li>
+      ))}
+    </ul>
+  );
+}

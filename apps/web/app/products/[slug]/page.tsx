@@ -4,7 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Breadcrumbs } from "@/components/catalog/breadcrumbs";
 import { FavoriteButton } from "@/components/catalog/favorite-button";
-import { ProductGrid } from "@/components/catalog/product-card";
+import { ProductRow } from "@/components/catalog/product-card";
 import { ProductGallery } from "@/components/catalog/product-gallery";
 import { ProductViewBeacon } from "@/components/catalog/product-view-beacon";
 import { RecentlyViewed } from "@/components/catalog/recently-viewed";
@@ -230,7 +230,7 @@ export default async function ProductPage({ params }: { params: Params }) {
           <h2 id="related-title" className="mb-4 text-lg font-semibold">
             {copy.product.related}
           </h2>
-          <ProductGrid products={related} signedIn={Boolean(me)} />
+          <ProductRow products={related} signedIn={Boolean(me)} />
         </section>
       ) : null}
       <RecentlyViewed excludeId={product.id} />
