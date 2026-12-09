@@ -67,7 +67,8 @@ export const brevoSender: EmailSender = async (message) => {
     }
     return { messageId: null };
   }
-  const response = await fetch("https://api.brevo.com/v3/smtp/email", {
+  const brevoBase = (env.BREVO_API_URL ?? "https://api.brevo.com").replace(/\/+$/, "");
+  const response = await fetch(`${brevoBase}/v3/smtp/email`, {
     method: "POST",
     headers: { "api-key": env.BREVO_API_KEY, "content-type": "application/json", accept: "application/json" },
     body: JSON.stringify({

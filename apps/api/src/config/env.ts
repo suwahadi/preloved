@@ -70,8 +70,11 @@ export const envSchema = z.object({
   MIDTRANS_IS_PRODUCTION: booleanString,
   MIDTRANS_SERVER_KEY: optionalString,
   MIDTRANS_CLIENT_KEY: optionalString,
+  MIDTRANS_SNAP_URL: optionalString.pipe(z.url().optional()),
+  MIDTRANS_API_URL: optionalString.pipe(z.url().optional()),
 
   BREVO_API_KEY: optionalString,
+  BREVO_API_URL: optionalString.pipe(z.url().optional()),
   EMAIL_FROM_ADDRESS: z.string().default("no-reply@example.com"),
   EMAIL_FROM_NAME: z.string().default("Marketplace Preloved"),
   ADMIN_ALERT_EMAILS: csv,
@@ -117,6 +120,13 @@ export function parseEnv(source: Record<string, string | undefined>): Env {
   const env = result.data;
   if (!(String(env.BANK_ENCRYPTION_ACTIVE_VERSION) in env.BANK_ENCRYPTION_KEYS)) {
     throw new Error("Invalid environment configuration:\nBANK_ENCRYPTION_ACTIVE_VERSION has no matching key");
+  }
+  const isProductionLike = env.APP_ENV === "production" || env.APP_ENV === "staging";
+  const overrides = [env.MIDTRANS_SNAP_URL, env.MIDTRANS_API_URL, env.BREVO_API_URL];
+  if (isProductionLike && overrides.some((value) => value !== undefined)) {
+    throw new Error(
+      "Invalid environment configuration:\nMIDTRANS_SNAP_URL, MIDTRANS_API_URL, and BREVO_API_URL are only allowed in development and test",
+    );
   }
   return env;
 }

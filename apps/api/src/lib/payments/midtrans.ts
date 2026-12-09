@@ -101,13 +101,16 @@ export class MidtransGateway implements PaymentGateway {
   constructor(
     private readonly serverKey: string,
     private readonly production: boolean,
+    private readonly baseUrls: { snap?: string | undefined; api?: string | undefined } = {},
   ) {}
 
   private get snapBase(): string {
+    if (this.baseUrls.snap) return this.baseUrls.snap.replace(/\/+$/, "");
     return this.production ? "https://app.midtrans.com" : "https://app.sandbox.midtrans.com";
   }
 
   private get apiBase(): string {
+    if (this.baseUrls.api) return this.baseUrls.api.replace(/\/+$/, "");
     return this.production ? "https://api.midtrans.com" : "https://api.sandbox.midtrans.com";
   }
 
@@ -196,7 +199,10 @@ export function paymentGateway(): PaymentGateway {
   if (!gateway) {
     const env = getEnv();
     gateway = env.MIDTRANS_SERVER_KEY
-      ? new MidtransGateway(env.MIDTRANS_SERVER_KEY, env.MIDTRANS_IS_PRODUCTION)
+      ? new MidtransGateway(env.MIDTRANS_SERVER_KEY, env.MIDTRANS_IS_PRODUCTION, {
+          snap: env.MIDTRANS_SNAP_URL,
+          api: env.MIDTRANS_API_URL,
+        })
       : new UnconfiguredGateway();
   }
   return gateway;
