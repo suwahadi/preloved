@@ -9,6 +9,8 @@ import { ProductGallery } from "@/components/catalog/product-gallery";
 import { ProductViewBeacon } from "@/components/catalog/product-view-beacon";
 import { RecentlyViewed } from "@/components/catalog/recently-viewed";
 import { SellerSummary } from "@/components/catalog/seller-summary";
+import { StartChatButtons } from "@/components/chat/start-chat-buttons";
+import { ReportButton } from "@/components/moderation/report-button";
 import { JsonLd } from "@/components/seo/json-ld";
 import { Alert } from "@/components/ui/alert";
 import { buttonVariants } from "@/components/ui/button";
@@ -153,9 +155,14 @@ export default async function ProductPage({ params }: { params: Params }) {
                   {copy.product.editListing}
                 </Link>
               </>
-            ) : (
-              <p className="text-sm text-muted-foreground">{copy.product.buyComingSoon}</p>
-            )}
+            ) : product.status === "active" || product.status === "reserved" ? (
+              <StartChatButtons
+                productId={product.id}
+                productSlug={product.slug}
+                signedIn={Boolean(me)}
+                canOffer={product.status === "active" && product.is_negotiable && !product.seller.on_vacation}
+              />
+            ) : null}
             <FavoriteButton
               productId={product.id}
               initialFavorited={product.is_favorited}
@@ -197,6 +204,9 @@ export default async function ProductPage({ params }: { params: Params }) {
             </p>
           </section>
           <SellerSummary seller={product.seller_profile} />
+          {me && !product.is_owner ? (
+            <ReportButton targetType="product" targetId={product.id} className="self-start" />
+          ) : null}
         </div>
       </div>
       {related.length > 0 ? (

@@ -1,0 +1,63 @@
+"use client";
+
+import { MessageCircle } from "lucide-react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { api } from "@/lib/api/client";
+import { unwrap } from "@/lib/api/errors";
+import { copy } from "@/lib/copy";
+import { useAction } from "@/lib/hooks/use-action";
+
+export function StartChatButtons({
+  productId,
+  productSlug,
+  signedIn,
+  canOffer,
+}: {
+  productId: string;
+  productSlug: string;
+  signedIn: boolean;
+  canOffer: boolean;
+}) {
+  const router = useRouter();
+  const start = useAction(async () => unwrap(api.conversations.$post({ json: { product_id: productId } })));
+
+  if (!signedIn) {
+    return (
+      <Link
+        href={`/login?next=${encodeURIComponent(`/products/${productSlug}`)}`}
+        className={buttonVariants({ variant: "outline", size: "sm" })}
+      >
+        <MessageCircle aria-hidden="true" className="size-4" />
+        {copy.inbox.loginToChat}
+      </Link>
+    );
+  }
+
+  async function open(withOffer: boolean) {
+    const result = await start.run();
+    if (result) router.push(`/inbox/${result.data.id}${withOffer ? "?offer=1" : ""}`);
+  }
+
+  return (
+    <div className="flex flex-col gap-1">
+      <div className="flex flex-wrap gap-2">
+        <Button variant="outline" size="sm" disabled={start.pending} onClick={() => open(false)}>
+          <MessageCircle aria-hidden="true" className="size-4" />
+          {copy.inbox.startChat}
+        </Button>
+        {canOffer ? (
+          <Button size="sm" disabled={start.pending} onClick={() => open(true)}>
+            {copy.inbox.makeOffer}
+          </Button>
+        ) : null}
+      </div>
+      {start.error ? (
+        <p role="alert" className="text-xs text-destructive">
+          {start.error}
+        </p>
+      ) : null}
+    </div>
+  );
+}

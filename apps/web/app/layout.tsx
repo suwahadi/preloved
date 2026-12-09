@@ -7,6 +7,7 @@ import { SiteFooter } from "@/components/layout/site-footer";
 import { MobileNav, SiteHeader } from "@/components/layout/site-header";
 import { NonceProvider } from "@/components/providers/nonce-provider";
 import { ServiceWorkerRegistration } from "@/components/providers/service-worker";
+import { EventStreamProvider } from "@/components/realtime/event-stream";
 import { getCurrentUser } from "@/lib/api/server";
 import { copy } from "@/lib/copy";
 import { publicEnv } from "@/lib/env";
@@ -44,13 +45,15 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
           >
             {copy.common.skipToContent}
           </a>
-          <SiteHeader me={me} />
-          <AccountBanners me={me} />
-          <main id="main" className="flex-1">
-            {children}
-          </main>
-          <SiteFooter />
-          {isAdmin ? null : <MobileNav signedIn={Boolean(me)} />}
+          <EventStreamProvider enabled={Boolean(me?.flags.email_verified) && !isAdmin}>
+            <SiteHeader me={me} />
+            <AccountBanners me={me} />
+            <main id="main" className="flex-1">
+              {children}
+            </main>
+            <SiteFooter />
+            {isAdmin ? null : <MobileNav signedIn={Boolean(me)} />}
+          </EventStreamProvider>
           <ServiceWorkerRegistration enabled={process.env.NODE_ENV === "production"} />
           {analyticsEnabled ? (
             <Script

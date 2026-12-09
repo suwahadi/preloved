@@ -9,7 +9,8 @@ const accountLinks = [
   { href: "/account/wishlist", label: copy.nav.wishlist },
   { href: "/account/following", label: copy.nav.following },
   { href: "/account/security", label: copy.nav.security },
-  { href: "/account/notifications", label: copy.nav.notifications },
+  { href: "/account/notifications", label: copy.nav.notificationSettings },
+  { href: "/account/blocked-users", label: copy.nav.blockedUsers },
 ] as const;
 
 const dashboardLinks = [

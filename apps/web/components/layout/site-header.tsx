@@ -1,5 +1,6 @@
-import { Heart, Home, Plus, Search, User } from "lucide-react";
+import { Home, Plus, Search, User } from "lucide-react";
 import Link from "next/link";
+import { HeaderBadges, InboxNavIcon } from "@/components/realtime/unread-badges";
 import { buttonVariants } from "@/components/ui/button";
 import type { CurrentUser } from "@/lib/api/server";
 import { copy } from "@/lib/copy";
@@ -34,6 +35,7 @@ export function SiteHeader({ me }: { me: CurrentUser | null }) {
               >
                 {copy.nav.wishlist}
               </Link>
+              <HeaderBadges />
               <Link
                 href="/account/profile"
                 className={buttonVariants({
@@ -75,9 +77,9 @@ export function MobileNav({ signedIn }: { signedIn: boolean }) {
       icon: Plus,
     },
     {
-      href: signedIn ? "/account/wishlist" : "/login?next=/account/wishlist",
-      label: copy.nav.wishlist,
-      icon: Heart,
+      href: signedIn ? "/inbox" : "/login?next=/inbox",
+      label: copy.nav.inbox,
+      icon: InboxNavIcon,
     },
     { href: signedIn ? "/account/profile" : "/login", label: copy.common.account, icon: User },
   ];

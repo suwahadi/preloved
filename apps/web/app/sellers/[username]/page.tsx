@@ -5,8 +5,11 @@ import { notFound, permanentRedirect } from "next/navigation";
 import { Avatar } from "@/components/catalog/avatar";
 import { FollowButton } from "@/components/catalog/follow-button";
 import { ListingView } from "@/components/catalog/listing-view";
+import { BlockButton } from "@/components/moderation/block-button";
+import { ReportButton } from "@/components/moderation/report-button";
 import { buttonVariants } from "@/components/ui/button";
 import { loadSeller, loadSellerProducts, loadSellerReviews, lookupRedirect } from "@/lib/api/catalog";
+import { loadBlockedUsers } from "@/lib/api/chat";
 import { getCurrentUser } from "@/lib/api/server";
 import { copy } from "@/lib/copy";
 import { parseListingQuery } from "@/lib/listing-query";
@@ -62,6 +65,9 @@ export default async function SellerPage({
     loadSellerReviews(seller.username),
     getCurrentUser(),
   ]);
+  const blockedIds = new Set(
+    me && !seller.is_self ? (await loadBlockedUsers()).map((blocked) => blocked.id) : [],
+  );
   return (
     <>
       <section className="mx-auto max-w-6xl px-4 pt-8">
@@ -84,12 +90,20 @@ export default async function SellerPage({
               {copy.seller.editProfile}
             </Link>
           ) : (
-            <FollowButton
-              username={seller.username}
-              initialFollowing={seller.is_following}
-              initialCount={seller.follower_count}
-              signedIn={Boolean(me)}
-            />
+            <div className="flex flex-wrap items-start gap-2">
+              <FollowButton
+                username={seller.username}
+                initialFollowing={seller.is_following}
+                initialCount={seller.follower_count}
+                signedIn={Boolean(me)}
+              />
+              {me ? (
+                <>
+                  <BlockButton userId={seller.id} initialBlocked={blockedIds.has(seller.id)} size="sm" />
+                  <ReportButton targetType="user" targetId={seller.id} compact />
+                </>
+              ) : null}
+            </div>
           )}
         </div>
         <dl className="mt-6 grid grid-cols-3 gap-3 rounded-lg border border-border p-4 text-center text-sm sm:max-w-lg">
