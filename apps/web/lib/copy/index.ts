@@ -255,6 +255,10 @@ export const copy = {
     photoOf: (index: number, total: number) => `Foto ${index} dari ${total}`,
     openPhoto: "Buka foto ukuran penuh",
     gallery: "Galeri foto",
+    lightbox: "Foto ukuran penuh",
+    closePhoto: "Tutup foto",
+    previousPhoto: "Foto sebelumnya",
+    nextPhoto: "Foto berikutnya",
   },
   seller: {
     listings: "Listing aktif",

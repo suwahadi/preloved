@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, test } from "bun:test";
+import { slideIndex } from "../components/catalog/product-gallery";
 import {
   currentPage,
   hasActiveFilters,
@@ -9,6 +10,22 @@ import {
 import { breadcrumbJsonLd, listingRobots } from "../lib/listing-seo";
 import { clearRecentlyViewed, readRecentlyViewed, rememberProduct } from "../lib/recently-viewed";
 import { escapeXml, parseSitemapFile, sitemapIndexXml, urlSetXml } from "../lib/sitemap-xml";
+
+describe("slideIndex", () => {
+  test("maps the track scroll position to the nearest slide", () => {
+    expect(slideIndex(0, 560, 3)).toBe(0);
+    expect(slideIndex(560, 560, 3)).toBe(1);
+    expect(slideIndex(830, 560, 3)).toBe(1);
+    expect(slideIndex(850, 560, 3)).toBe(2);
+  });
+
+  test("stays inside the slide range", () => {
+    expect(slideIndex(-40, 560, 3)).toBe(0);
+    expect(slideIndex(5000, 560, 3)).toBe(2);
+    expect(slideIndex(300, 0, 3)).toBe(0);
+    expect(slideIndex(300, 560, 0)).toBe(0);
+  });
+});
 
 describe("parseListingQuery", () => {
   test("keeps known keys, merges multi values, and drops unknown keys", () => {
