@@ -99,6 +99,7 @@ export const productRoutes = createRouter()
         c.req.valid("param").id,
         c.var.user,
         c.req.header("user-agent"),
+        c.var.clientIp,
       );
       return c.json({ data: { counted } }, 200);
     },

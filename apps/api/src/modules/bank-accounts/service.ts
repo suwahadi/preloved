@@ -5,6 +5,7 @@ import { bankAccounts } from "../../db/schema";
 import { appLink } from "../../lib/app-url";
 import { emailEffect, runEffects } from "../../lib/effects";
 import { conflict, fieldError, notFound, unprocessable } from "../../lib/errors";
+import { logger } from "../../lib/logger";
 import { now } from "../../lib/time/clock";
 import { getSettings } from "../settings/service";
 import { sealAccountNumber } from "./crypto";
@@ -81,6 +82,7 @@ export async function createBankAccount(userId: string, body: BankAccountBody): 
     return inserted;
   });
   await runEffects([changedEmail(userId, row)]);
+  logger.security("bank_account_created", { user_id: userId, bank_account_id: row.id });
   return presentBankAccount(row);
 }
 
@@ -135,7 +137,10 @@ export async function updateBankAccount(
     if (!updated) throw new Error("bank account update failed");
     return { row: updated, dataChanged };
   });
-  if (result.dataChanged) await runEffects([changedEmail(userId, result.row)]);
+  if (result.dataChanged) {
+    await runEffects([changedEmail(userId, result.row)]);
+    logger.security("bank_account_changed", { user_id: userId, bank_account_id: result.row.id });
+  }
   return presentBankAccount(result.row);
 }
 
@@ -160,4 +165,5 @@ export async function deleteBankAccount(userId: string, id: string): Promise<voi
       if (next) await tx.update(bankAccounts).set({ isDefault: true }).where(eq(bankAccounts.id, next.id));
     }
   });
+  logger.security("bank_account_deleted", { user_id: userId, bank_account_id: id });
 }

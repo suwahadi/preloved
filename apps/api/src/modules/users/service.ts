@@ -12,7 +12,8 @@ import { enforceRateLimit, HOUR } from "../../lib/rate-limit";
 import { now } from "../../lib/time/clock";
 import type { SessionUser } from "../../types";
 import { assertPasswordAllowed, hashPassword, verifyPassword } from "../auth/password-policy";
-import { revokeAllSessions, toSessionUser } from "../auth/session-store";
+import type { RequestMeta } from "../auth/service";
+import { createSession, revokeAllSessions, toSessionUser } from "../auth/session-store";
 import { consumeUserToken, invalidateUserTokens, issueUserToken } from "../auth/tokens";
 import { pendingConsentDocuments, recordConsents } from "../legal/service";
 import {
@@ -90,21 +91,26 @@ async function assertCurrentPassword(
 
 export async function changePassword(
   userId: string,
-  currentSessionId: string,
+  meta: RequestMeta,
   input: { current_password?: string | undefined; new_password: string },
-): Promise<void> {
+): Promise<{ sessionToken: string }> {
   enforceRateLimit("change-password", userId, 10, HOUR);
   const user = await loadUserOrThrow(userId);
   await assertCurrentPassword(user, input.current_password, "current_password");
   assertPasswordAllowed(input.new_password, { email: user.email, username: user.username }, "new_password");
   const passwordHash = await hashPassword(input.new_password);
-  await db.transaction(async (tx) => {
+  const { token } = await db.transaction(async (tx) => {
     await updateUser(user.id, { passwordHash }, tx);
-    await revokeAllSessions(user.id, { exceptSessionId: currentSessionId }, tx);
+    await revokeAllSessions(user.id, {}, tx);
     await invalidateUserTokens(user.id, "password_reset", tx);
+    return createSession(
+      { userId: user.id, deviceId: meta.deviceId, userAgent: meta.userAgent, ipAddress: meta.ip },
+      tx,
+    );
   });
   await queueEmail({ to: user.email, template: "password_changed", userId: user.id, data: {} });
   logger.security("password_changed", { user_id: user.id });
+  return { sessionToken: token };
 }
 
 export async function requestEmailChange(

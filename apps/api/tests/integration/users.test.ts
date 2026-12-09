@@ -99,12 +99,18 @@ describe("password change", () => {
     expect(weak.body.error.code).toBe("PASSWORD_TOO_WEAK");
 
     harness.emails.length = 0;
+    const oldSessionToken = client.cookies.get("sid");
     const ok = await client.patch("/api/v1/users/me/password", {
       current_password: password,
       new_password: "Password-Baru-Kuat-9",
     });
     expect(ok.status).toBe(200);
+    expect(client.cookies.get("sid")).toBeDefined();
+    expect(client.cookies.get("sid")).not.toBe(oldSessionToken);
     expect((await client.get("/api/v1/users/me")).status).toBe(200);
+    const stale = new TestClient(harness, "10.7.7.7");
+    stale.cookies.set("sid", oldSessionToken as string);
+    expect((await stale.get("/api/v1/users/me")).status).toBe(401);
     expect((await second.get("/api/v1/users/me")).status).toBe(401);
     const emails = await harness.deliverEmails();
     expect(emails.some((message) => message.to === email && message.subject.includes("Password"))).toBe(true);

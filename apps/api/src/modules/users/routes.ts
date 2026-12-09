@@ -1,5 +1,5 @@
 import { createRoute, z } from "@hono/zod-openapi";
-import { clearSessionCookie } from "../../lib/cookies";
+import { clearSessionCookie, setSessionCookie } from "../../lib/cookies";
 import {
   cookieAuth,
   createRouter,
@@ -12,6 +12,7 @@ import {
 } from "../../lib/openapi";
 import { requireUser, requireVerified } from "../../middleware/auth";
 import { TokenBodySchema } from "../auth/schemas";
+import { sessionTtlMs } from "../auth/session-store";
 import { readUploadFiles } from "../media/service";
 import { buildMe, MeSchema } from "./presenter";
 import {
@@ -69,7 +70,12 @@ export const userRoutes = createRouter()
       responses: { 200: jsonContent(OkSchema, "Password diganti"), ...errorResponses },
     }),
     async (c) => {
-      await usersService.changePassword(c.var.user.id, c.var.session.id, c.req.valid("json"));
+      const result = await usersService.changePassword(
+        c.var.user.id,
+        { ip: c.var.clientIp, userAgent: c.req.header("user-agent"), deviceId: c.var.session.deviceId },
+        c.req.valid("json"),
+      );
+      setSessionCookie(c, result.sessionToken, Math.floor(sessionTtlMs() / 1000));
       return c.json({ data: { ok: true as const } }, 200);
     },
   )

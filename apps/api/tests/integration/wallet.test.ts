@@ -1,7 +1,11 @@
-import { afterAll, beforeAll, beforeEach, describe, expect, test } from "bun:test";
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, test } from "bun:test";
+import { setEnvForTesting } from "../../src/config/env";
+import type { BankAccountSnapshot } from "../../src/db/schema";
 import { eventHub } from "../../src/lib/events/hub";
 import { setPaymentGateway } from "../../src/lib/payments/midtrans";
 import { advanceClockForTesting } from "../../src/lib/time/clock";
+import { openAccountNumber, openSnapshotAccountNumber } from "../../src/modules/bank-accounts/crypto";
+import { reencryptBankData } from "../../src/modules/bank-accounts/reencrypt";
 import { invalidateSettingsCache } from "../../src/modules/settings/service";
 import * as corpus from "../fixtures/media/corpus";
 import { type DataBody, type ErrorBody, makeAdmin, registerUser, type TestClient } from "../helpers/client";
@@ -335,5 +339,70 @@ describe("adjustments and reconciliation", () => {
     expect(runs.body.data).toHaveLength(3);
     const emails = await harness.deliverEmails();
     expect(emails.some((email) => email.subject.includes("Rekonsiliasi wallet tidak cocok"))).toBe(true);
+  });
+});
+
+describe("withdrawal rate limit", () => {
+  test("allows five created withdrawals per day and ignores idempotent replays", async () => {
+    const admin = await adminClient();
+    const { seller } = await completedOrder(harness, gateway);
+    const bank = await addBank(seller.client);
+    advanceClockForTesting(49 * HOUR);
+    const body = { bank_account_id: bank.body.data.id, amount: 50_000 };
+
+    for (let index = 0; index < 5; index += 1) {
+      const key = `wd-limit-${index}`;
+      const created = await withdraw(seller.client, body, key);
+      expect(created.status).toBe(201);
+      if (index === 0) expect((await withdraw(seller.client, body, key)).status).toBe(200);
+      const rejected = await admin.post(`/api/v1/admin/withdrawals/${created.body.data.id}/reject`, {
+        reason: "Uji batas penarikan harian",
+      });
+      expect(rejected.status).toBe(200);
+    }
+
+    const blocked = await withdraw(seller.client, body);
+    expect(blocked.status).toBe(429);
+    expect(blocked.body.error.code).toBe("RATE_LIMITED");
+  });
+});
+
+describe("bank key rotation", () => {
+  afterEach(() => {
+    setEnvForTesting({});
+  });
+
+  test("re-encrypts accounts and withdrawal snapshots with the active key", async () => {
+    const { seller } = await completedOrder(harness, gateway);
+    const bank = await addBank(seller.client, "9876543210");
+    advanceClockForTesting(49 * HOUR);
+    const requested = await withdraw(seller.client, { bank_account_id: bank.body.data.id, amount: 100_000 });
+    expect(requested.status).toBe(201);
+
+    setEnvForTesting({ BANK_ENCRYPTION_ACTIVE_VERSION: "2" });
+    expect(await reencryptBankData()).toEqual({ accounts: 1, withdrawals: 1, activeVersion: 2 });
+    expect(await reencryptBankData()).toEqual({ accounts: 0, withdrawals: 0, activeVersion: 2 });
+
+    setEnvForTesting({
+      BANK_ENCRYPTION_KEYS: JSON.stringify({ "2": Buffer.alloc(32, 2).toString("base64") }),
+      BANK_ENCRYPTION_ACTIVE_VERSION: "2",
+    });
+    const [account] = await harness.sql<
+      Array<{ account_number_encrypted: Buffer; account_number_iv: Buffer; encryption_key_version: number }>
+    >`select account_number_encrypted, account_number_iv, encryption_key_version from bank_accounts where id = ${bank.body.data.id}`;
+    expect(account?.encryption_key_version).toBe(2);
+    expect(
+      openAccountNumber({
+        accountNumberEncrypted: account?.account_number_encrypted as Buffer,
+        accountNumberIv: account?.account_number_iv as Buffer,
+        encryptionKeyVersion: 2,
+      }),
+    ).toBe("9876543210");
+    const [withdrawal] = await harness.sql<Array<{ bank_account_snapshot: BankAccountSnapshot }>>`
+      select bank_account_snapshot from withdrawals where id = ${requested.body.data.id}`;
+    expect(withdrawal?.bank_account_snapshot.encryption_key_version).toBe(2);
+    expect(openSnapshotAccountNumber(withdrawal?.bank_account_snapshot as BankAccountSnapshot)).toBe(
+      "9876543210",
+    );
   });
 });

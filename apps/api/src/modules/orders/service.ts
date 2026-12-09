@@ -284,7 +284,7 @@ export async function checkout(
 ): Promise<{ status: 200 | 201; result: CheckoutResult }> {
   const replay = await existingCheckout(user.id, idempotencyKey, body.product_id);
   if (replay) return { status: 200, result: replay };
-  enforceRateLimit("checkout", user.id, 20, HOUR);
+  enforceRateLimit("checkout", user.id, 10, HOUR);
   const address = await addresses.findAddress(user.id, body.address_id);
   if (!address) throw fieldError("address_id", "Pilih alamat pengiriman yang valid.");
   const preview = await repository.findCheckoutProduct(body.product_id);

@@ -85,3 +85,54 @@ export async function sharedHmacOwners(
     .where(and(eq(bankAccounts.accountNumberHmac, hmac), ne(bankAccounts.userId, userId)));
   return rows.length;
 }
+
+export async function lockAccountsWithOldKey(
+  tx: Transaction,
+  activeVersion: number,
+  limit: number,
+): Promise<BankAccountRow[]> {
+  return tx
+    .select()
+    .from(bankAccounts)
+    .where(ne(bankAccounts.encryptionKeyVersion, activeVersion))
+    .limit(limit)
+    .for("update", { skipLocked: true });
+}
+
+export async function updateAccountCiphertext(
+  tx: Transaction,
+  id: string,
+  value: { encrypted: Buffer; iv: Buffer; keyVersion: number },
+): Promise<void> {
+  await tx
+    .update(bankAccounts)
+    .set({
+      accountNumberEncrypted: value.encrypted,
+      accountNumberIv: value.iv,
+      encryptionKeyVersion: value.keyVersion,
+    })
+    .where(eq(bankAccounts.id, id));
+}
+
+export type WithdrawalSnapshotRow = Pick<typeof withdrawals.$inferSelect, "id" | "bankAccountSnapshot">;
+
+export async function lockWithdrawalSnapshotsWithOldKey(
+  tx: Transaction,
+  activeVersion: number,
+  limit: number,
+): Promise<WithdrawalSnapshotRow[]> {
+  return tx
+    .select({ id: withdrawals.id, bankAccountSnapshot: withdrawals.bankAccountSnapshot })
+    .from(withdrawals)
+    .where(sql`(${withdrawals.bankAccountSnapshot}->>'encryption_key_version')::int <> ${activeVersion}`)
+    .limit(limit)
+    .for("update", { skipLocked: true });
+}
+
+export async function updateWithdrawalSnapshot(
+  tx: Transaction,
+  id: string,
+  snapshot: WithdrawalSnapshotRow["bankAccountSnapshot"],
+): Promise<void> {
+  await tx.update(withdrawals).set({ bankAccountSnapshot: snapshot }).where(eq(withdrawals.id, id));
+}

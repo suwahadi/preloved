@@ -21,6 +21,7 @@ import {
 } from "../../lib/errors";
 import { avatarUrl, publicMediaUrl } from "../../lib/media/urls";
 import { offsetMeta } from "../../lib/openapi";
+import { hitRateLimit, MINUTE } from "../../lib/rate-limit";
 import { now } from "../../lib/time/clock";
 import type { SessionUser } from "../../types";
 import { findDefaultOrigin } from "../addresses/repository";
@@ -40,6 +41,7 @@ const LOCKED_STATUSES = new Set(["reserved", "sold"]);
 const ARCHIVABLE_STATUSES = new Set(["draft", "active", "pending_review", "rejected"]);
 const BOT_USER_AGENT =
   /bot|crawl|spider|slurp|facebookexternalhit|embedly|preview|headless|lighthouse|curl|wget/i;
+const VIEWS_PER_MINUTE_PER_IP = 60;
 
 type Detail = { field: string; message: string };
 
@@ -627,8 +629,10 @@ export async function recordView(
   productId: string,
   viewer: SessionUser | null,
   userAgent: string | undefined,
+  ip: string,
 ): Promise<boolean> {
   if (!userAgent || BOT_USER_AGENT.test(userAgent)) return false;
+  if (!hitRateLimit("product-view", ip, VIEWS_PER_MINUTE_PER_IP, MINUTE).allowed) return false;
   const updated = await db
     .update(products)
     .set({

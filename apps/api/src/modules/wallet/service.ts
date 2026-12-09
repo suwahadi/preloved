@@ -11,10 +11,12 @@ import { type BankAccountSnapshot, withdrawals } from "../../db/schema";
 import { appLink } from "../../lib/app-url";
 import { sha256Hex } from "../../lib/crypto";
 import { type Effect, emailEffect, runEffects } from "../../lib/effects";
-import { conflict, forbidden, notFound, unprocessable } from "../../lib/errors";
+import { conflict, forbidden, notFound, tooManyRequests, unprocessable } from "../../lib/errors";
 import { idempotent } from "../../lib/idempotency";
+import { logger } from "../../lib/logger";
 import { privateMediaUrl } from "../../lib/media/urls";
 import { decodeCursor, encodeCursor, offsetMeta } from "../../lib/openapi";
+import { DAY, hitRateLimit, peekRateLimit } from "../../lib/rate-limit";
 import { now } from "../../lib/time/clock";
 import * as bankRepository from "../bank-accounts/repository";
 import { notify } from "../notifications/service";
@@ -31,6 +33,7 @@ import type {
 } from "./schemas";
 
 export const WITHDRAWALS_PATH = "/account/wallet/withdrawals";
+const WITHDRAWALS_PER_DAY = 5;
 
 export function presentWithdrawal(row: repository.WithdrawalRow): Withdrawal {
   const snapshot = row.bankAccountSnapshot;
@@ -153,6 +156,9 @@ export async function requestWithdrawal(
   body: WithdrawalBody,
 ): Promise<{ withdrawal: Withdrawal; replayed: boolean }> {
   const settings = await getSettings();
+  if (peekRateLimit("withdrawal-create", userId) >= WITHDRAWALS_PER_DAY) {
+    throw tooManyRequests(DAY / 1000);
+  }
   let result: { replayed: boolean; value: { id: string } };
   try {
     result = await db.transaction((tx) =>
@@ -231,6 +237,10 @@ export async function requestWithdrawal(
   }
   const row = await repository.findWithdrawal(result.value.id);
   if (!row) throw notFound();
-  if (!result.replayed) await runEffects(withdrawalEffects(row));
+  if (!result.replayed) {
+    hitRateLimit("withdrawal-create", userId, WITHDRAWALS_PER_DAY, DAY);
+    logger.security("withdrawal_requested", { user_id: userId, withdrawal_id: row.id, amount: row.amount });
+    await runEffects(withdrawalEffects(row));
+  }
   return { withdrawal: presentWithdrawal(row), replayed: result.replayed };
 }

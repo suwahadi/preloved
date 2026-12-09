@@ -1,5 +1,6 @@
 import { setJobExhaustedHandler } from "../lib/jobs/queue";
 import { handleUpdateLocationJob } from "../modules/addresses/service";
+import { reencryptBankData } from "../modules/bank-accounts/reencrypt";
 import { sendChatDigests } from "../modules/chat/digest";
 import { sweepDisputeTimers } from "../modules/disputes/admin";
 import { handleReturnDeadlinesJob, handleSellerResponseDeadlineJob } from "../modules/disputes/jobs";
@@ -35,6 +36,13 @@ export function registerAllJobs(): void {
         await sweepOrphanMedia();
       },
       cron: "0 3 * * *",
+    },
+    {
+      name: "bank.reencrypt",
+      handler: async () => {
+        await reencryptBankData();
+      },
+      cron: "45 4 * * *",
     },
     { name: "product.update-location", handler: handleUpdateLocationJob },
     { name: "product.reindex-search", handler: handleReindexSearchJob },
