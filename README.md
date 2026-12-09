@@ -12,10 +12,12 @@ Marketplace fashion preloved: modular monolith dengan Bun + Hono (API) dan Next.
 apps/api         Hono API /api/v1 (OpenAPI 3.1, Drizzle, pg-boss)
 apps/web         Next.js App Router (client + presentation)
 packages/shared  Enum, kode error, format tanggal/uang, validasi bersama
-infra/           Docker Compose dev, init Postgres, config SeaweedFS
+infra/           Compose dev/prod/staging, Dockerfile, Caddy, deploy.sh
 scripts/         check-no-comments
-docs/            PRD, ADR
+docs/            PRD, ADR, deployment, runbook
 ```
+
+Deploy ke VPS: [`docs/deployment.md`](docs/deployment.md). Operasi harian dan restore: [`docs/runbook.md`](docs/runbook.md).
 
 ## Kebutuhan
 
