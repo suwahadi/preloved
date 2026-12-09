@@ -1,20 +1,20 @@
 "use client";
 
+import { LogOut } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { Button } from "@/components/ui/button";
 import { api } from "@/lib/api/client";
 import { unwrap } from "@/lib/api/errors";
 import { copy } from "@/lib/copy";
 import { useAction } from "@/lib/hooks/use-action";
 
-export function LogoutButton() {
+export function LogoutButton({ className }: { className?: string }) {
   const router = useRouter();
   const logout = useAction(async () => unwrap(api.auth.logout.$post()));
 
   return (
-    <Button
-      variant="ghost"
-      size="sm"
+    <button
+      type="button"
+      className={className}
       disabled={logout.pending}
       onClick={async () => {
         await logout.run();
@@ -22,7 +22,8 @@ export function LogoutButton() {
         router.refresh();
       }}
     >
+      <LogOut aria-hidden="true" className="size-4" />
       {copy.common.logout}
-    </Button>
+    </button>
   );
 }

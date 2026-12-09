@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { describeUserAgent } from "../components/account/sessions-list";
 import { parseMarkdown, safeHref } from "../lib/markdown";
-import { safeNextPath } from "../lib/navigation";
+import { activeNavKey, safeNextPath } from "../lib/navigation";
 import { buildCsp, securityHeaders } from "../lib/security/csp";
 import { disallowedPaths } from "../lib/seo";
 
@@ -96,5 +96,25 @@ describe("robots", () => {
     for (const path of ["/account", "/admin", "/search", "/login", "/checkout"]) {
       expect(disallowedPaths).toContain(path);
     }
+  });
+});
+
+describe("activeNavKey", () => {
+  const matchers = [
+    { key: "home", prefixes: ["/"] },
+    { key: "sell", prefixes: ["/dashboard/products/new"] },
+    { key: "account", prefixes: ["/account", "/dashboard"] },
+  ] as const;
+
+  test("matches the root path only exactly", () => {
+    expect(activeNavKey("/", matchers)).toBe("home");
+    expect(activeNavKey("/products/abc", matchers)).toBeNull();
+  });
+
+  test("prefers the longest matching prefix on segment boundaries", () => {
+    expect(activeNavKey("/dashboard/products/new", matchers)).toBe("sell");
+    expect(activeNavKey("/dashboard/products/123/edit", matchers)).toBe("account");
+    expect(activeNavKey("/accounting", matchers)).toBeNull();
+    expect(activeNavKey(null, matchers)).toBeNull();
   });
 });
