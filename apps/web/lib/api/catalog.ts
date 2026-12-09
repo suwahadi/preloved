@@ -3,14 +3,16 @@ import type { SitemapType } from "@preloved/shared";
 import type { InferResponseType } from "hono/client";
 import { cookies } from "next/headers";
 import { cache } from "react";
-import type { ListingQuery } from "../listing-query";
+import { currentPage, type ListingQuery } from "../listing-query";
+import { loadPageWindow, type WindowOutcome } from "../listing-window";
 import { isApiError, unwrap } from "./errors";
 import { publicApi, sessionApi } from "./server";
 
 type Client = typeof publicApi;
 type SearchBody = InferResponseType<Client["search"]["$get"], 200>;
 export type ProductCard = SearchBody["data"][number];
-export type ListingResult = { data: ProductCard[]; meta: SearchBody["meta"] };
+export type ListingMeta = SearchBody["meta"];
+export type ListingResult = { data: ProductCard[]; meta: ListingMeta };
 export type Facets = InferResponseType<Client["filters"]["$get"], 200>["data"];
 export type ProductDetail = InferResponseType<Client["products"][":slug"]["$get"], 200>["data"];
 export type CategoryNode = InferResponseType<Client["categories"]["$get"], 200>["data"][number];
@@ -81,6 +83,22 @@ export async function searchProducts(
     if (isApiError(error) && error.status < 500 && error.status !== 0) return { error: error.message };
     throw error;
   }
+}
+
+function withPage(query: ListingQuery, page: number): ListingQuery {
+  const { page: _page, ...rest } = query;
+  return page > 1 ? { ...rest, page: String(page) } : rest;
+}
+
+export function searchProductWindow(query: ListingQuery): Promise<WindowOutcome<ProductCard, ListingMeta>> {
+  return loadPageWindow(currentPage(query), (page) => searchProducts(withPage(query, page)));
+}
+
+export function sellerProductWindow(
+  username: string,
+  query: ListingQuery,
+): Promise<WindowOutcome<ProductCard, ListingMeta>> {
+  return loadPageWindow(currentPage(query), (page) => loadSellerProducts(username, withPage(query, page)));
 }
 
 export async function loadFacets(query: ListingQuery): Promise<Facets | null> {

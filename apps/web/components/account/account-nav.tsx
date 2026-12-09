@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { copy } from "@/lib/copy";
 import { cn } from "@/lib/utils";
 
-const accountLinks = [
+export const accountLinks = [
   { href: "/account/orders", label: copy.nav.myOrders },
   { href: "/account/wallet", label: copy.nav.wallet },
   { href: "/account/bank-accounts", label: copy.nav.bankAccounts },
@@ -17,7 +17,7 @@ const accountLinks = [
   { href: "/account/delete", label: copy.nav.deleteAccount },
 ] as const;
 
-const dashboardLinks = [
+export const dashboardLinks = [
   { href: "/dashboard/orders", label: copy.nav.incomingOrders },
   { href: "/dashboard/products", label: copy.nav.myListings },
   { href: "/dashboard/products/new", label: copy.dashboard.newListing },
@@ -28,7 +28,16 @@ const dashboardLinks = [
 export type AccountPath = (typeof accountLinks)[number]["href"];
 export type DashboardPath = (typeof dashboardLinks)[number]["href"];
 
-function SideNav({
+export function activeLink(links: ReadonlyArray<{ href: string }>, pathname: string): string {
+  let best = "";
+  for (const link of links) {
+    const matches = pathname === link.href || pathname.startsWith(`${link.href}/`);
+    if (matches && link.href.length > best.length) best = link.href;
+  }
+  return best;
+}
+
+export function SideNav({
   label,
   links,
   active,
@@ -59,6 +68,20 @@ function SideNav({
   );
 }
 
+export function ShellFrame({ nav, children, wide }: { nav: ReactNode; children: ReactNode; wide?: boolean }) {
+  return (
+    <div
+      className={cn(
+        "mx-auto grid gap-6 px-4 py-8 sm:grid-cols-[200px_1fr]",
+        wide ? "max-w-6xl" : "max-w-5xl",
+      )}
+    >
+      {nav}
+      <div className="flex min-w-0 flex-col gap-6">{children}</div>
+    </div>
+  );
+}
+
 function Shell({
   nav,
   title,
@@ -73,21 +96,13 @@ function Shell({
   wide?: boolean;
 }) {
   return (
-    <div
-      className={cn(
-        "mx-auto grid gap-6 px-4 py-8 sm:grid-cols-[200px_1fr]",
-        wide ? "max-w-6xl" : "max-w-5xl",
-      )}
-    >
-      {nav}
-      <div className="flex min-w-0 flex-col gap-6">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <h1 className="text-2xl font-semibold">{title}</h1>
-          {actions}
-        </div>
-        {children}
+    <ShellFrame nav={nav} wide={wide}>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-2xl font-semibold">{title}</h1>
+        {actions}
       </div>
-    </div>
+      {children}
+    </ShellFrame>
   );
 }
 

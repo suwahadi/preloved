@@ -4,7 +4,13 @@ import { notFound, permanentRedirect } from "next/navigation";
 import { Breadcrumbs } from "@/components/catalog/breadcrumbs";
 import { ListingView } from "@/components/catalog/listing-view";
 import { JsonLd } from "@/components/seo/json-ld";
-import { findCategory, loadCategories, loadFacets, lookupRedirect, searchProducts } from "@/lib/api/catalog";
+import {
+  findCategory,
+  loadCategories,
+  loadFacets,
+  lookupRedirect,
+  searchProductWindow,
+} from "@/lib/api/catalog";
 import { getCurrentUser } from "@/lib/api/server";
 import { copy } from "@/lib/copy";
 import { publicEnv } from "@/lib/env";
@@ -58,7 +64,7 @@ export default async function CategoryPage({
   const path = `/categories/${slug}`;
   const query = parseListingQuery(await searchParams, { category: slug });
   const [outcome, facets, me] = await Promise.all([
-    searchProducts(query),
+    searchProductWindow(query),
     loadFacets(query),
     getCurrentUser(),
   ]);

@@ -1,10 +1,10 @@
-import Link from "next/link";
 import { Button, buttonVariants } from "@/components/ui/button";
 import type { Facets } from "@/lib/api/catalog";
 import { copy } from "@/lib/copy";
 import { type ListingKey, type ListingQuery, listingHref } from "@/lib/listing-query";
 import { cn } from "@/lib/utils";
 import { FilterDrawer } from "./filter-drawer";
+import { ListingFilterForm, ListingLink } from "./listing-navigation";
 
 type Option = { value: string; label: string; count: number; hex?: string };
 
@@ -75,7 +75,12 @@ export function FilterPanel({
   const showCategories = !fixed.includes("category") && facets && facets.categories.length > 0;
   return (
     <FilterDrawer activeCount={activeCount}>
-      <form method="get" action={path} className="flex flex-col gap-4" aria-label={copy.catalog.filters}>
+      <ListingFilterForm
+        key={listingHref(path, query, {})}
+        path={path}
+        className="flex flex-col gap-4"
+        label={copy.catalog.filters}
+      >
         {hidden
           .filter((key) => !fixed.includes(key) && query[key])
           .map((key) => (
@@ -88,7 +93,7 @@ export function FilterPanel({
               .filter((option) => option.parent !== null)
               .slice(0, 20)
               .map((option) => (
-                <Link
+                <ListingLink
                   key={option.value}
                   href={listingHref(path, query, {
                     category: query.category === option.value ? null : option.value,
@@ -101,7 +106,7 @@ export function FilterPanel({
                 >
                   <span>{option.label}</span>
                   <span className="text-xs text-muted-foreground">{option.count}</span>
-                </Link>
+                </ListingLink>
               ))}
           </nav>
         ) : null}
@@ -197,14 +202,14 @@ export function FilterPanel({
           <Button type="submit" size="sm">
             {copy.catalog.applyFilters}
           </Button>
-          <Link
+          <ListingLink
             href={listingHref(path, query.q ? { q: query.q } : {}, {})}
             className={buttonVariants({ variant: "ghost", size: "sm" })}
           >
             {copy.catalog.clearFilters}
-          </Link>
+          </ListingLink>
         </div>
-      </form>
+      </ListingFilterForm>
     </FilterDrawer>
   );
 }

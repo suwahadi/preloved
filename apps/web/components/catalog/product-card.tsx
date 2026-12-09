@@ -85,15 +85,17 @@ export function ProductGrid({
   products,
   signedIn,
   priorityCount = 0,
+  indexOffset = 0,
 }: {
   products: ProductCardData[];
   signedIn: boolean;
   priorityCount?: number;
+  indexOffset?: number;
 }) {
   return (
     <ul className="grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-3 lg:grid-cols-4">
       {products.map((product, index) => (
-        <li key={product.id}>
+        <li key={product.id} data-grid-index={indexOffset + index} className="animate-content-in">
           <ProductCard product={product} signedIn={signedIn} priority={index < priorityCount} />
         </li>
       ))}

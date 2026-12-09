@@ -1,0 +1,77 @@
+"use client";
+
+import { LoaderCircle } from "lucide-react";
+import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
+import { ProductGridSkeleton } from "@/components/skeletons/catalog";
+import { buttonVariants } from "@/components/ui/button";
+import { copy } from "@/lib/copy";
+import { cn } from "@/lib/utils";
+import { isPlainClick, useListingNavigation } from "./listing-navigation";
+
+export function LoadMore({
+  nextHref,
+  shown,
+  total,
+  totalPages,
+}: {
+  nextHref: string | null;
+  shown: number;
+  total: number;
+  totalPages: number;
+}) {
+  const { pendingKind, navigate } = useListingNavigation();
+  const focusFrom = useRef<number | null>(null);
+  const [announcement, setAnnouncement] = useState("");
+  const loading = pendingKind === "more";
+
+  useEffect(() => {
+    const from = focusFrom.current;
+    if (from === null || shown <= from) return;
+    focusFrom.current = null;
+    setAnnouncement(copy.catalog.moreLoaded(shown - from));
+    document.querySelector<HTMLElement>(`[data-grid-index="${from}"] a[href]`)?.focus();
+  }, [shown]);
+
+  if (totalPages <= 1) return null;
+  return (
+    <div className="mt-8 flex flex-col items-center gap-3" data-load-more="">
+      {loading ? (
+        <div className="-mt-2 mb-4 w-full">
+          <ProductGridSkeleton count={4} label={copy.catalog.loadingMore} />
+        </div>
+      ) : null}
+      <p className="text-sm text-muted-foreground">
+        {nextHref || shown < total ? copy.catalog.showing(shown, total) : copy.catalog.allShown}
+      </p>
+      {nextHref ? (
+        <Link
+          href={nextHref}
+          rel="next"
+          scroll={false}
+          aria-disabled={loading || undefined}
+          className={cn(buttonVariants({ variant: "outline" }), "min-w-40", loading && "cursor-progress")}
+          onClick={(event) => {
+            if (!isPlainClick(event)) return;
+            event.preventDefault();
+            if (loading) return;
+            focusFrom.current = shown;
+            navigate(nextHref, { kind: "more" });
+          }}
+        >
+          {loading ? (
+            <>
+              <LoaderCircle aria-hidden="true" className="size-4 animate-spin motion-reduce:animate-none" />
+              {copy.catalog.loadingMore}
+            </>
+          ) : (
+            copy.catalog.loadMore
+          )}
+        </Link>
+      ) : null}
+      <p role="status" className="sr-only">
+        {announcement}
+      </p>
+    </div>
+  );
+}

@@ -87,6 +87,15 @@ const allLinks: ReadonlyArray<AdminLink> = adminGroups.flatMap(
   (group): ReadonlyArray<AdminLink> => group.links,
 );
 
+export function adminPathFor(pathname: string): AdminPath {
+  let best: AdminPath = "/admin";
+  for (const link of allLinks) {
+    const matches = pathname === link.href || pathname.startsWith(`${link.href}/`);
+    if (matches && link.href.length > best.length) best = link.href;
+  }
+  return best;
+}
+
 function NavList({ active, onNavigate }: { active: AdminPath; onNavigate?: () => void }) {
   return (
     <div className="flex flex-col gap-5">

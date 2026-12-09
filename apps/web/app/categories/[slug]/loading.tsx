@@ -1,5 +1,5 @@
-import { ListingSkeleton } from "@/components/catalog/listing-skeleton";
+import { ListingPageSkeleton } from "@/components/skeletons/catalog";
 
 export default function Loading() {
-  return <ListingSkeleton />;
+  return <ListingPageSkeleton />;
 }

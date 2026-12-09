@@ -3,7 +3,7 @@ import { notFound, permanentRedirect } from "next/navigation";
 import { Breadcrumbs } from "@/components/catalog/breadcrumbs";
 import { ListingView } from "@/components/catalog/listing-view";
 import { JsonLd } from "@/components/seo/json-ld";
-import { loadBrand, loadFacets, lookupRedirect, searchProducts } from "@/lib/api/catalog";
+import { loadBrand, loadFacets, lookupRedirect, searchProductWindow } from "@/lib/api/catalog";
 import { getCurrentUser } from "@/lib/api/server";
 import { copy } from "@/lib/copy";
 import { publicEnv } from "@/lib/env";
@@ -54,7 +54,7 @@ export default async function BrandPage({
   const path = `/brands/${slug}`;
   const query = parseListingQuery(await searchParams, { brand: slug });
   const [outcome, facets, me] = await Promise.all([
-    searchProducts(query),
+    searchProductWindow(query),
     loadFacets(query),
     getCurrentUser(),
   ]);

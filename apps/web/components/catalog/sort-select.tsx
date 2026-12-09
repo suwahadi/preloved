@@ -1,7 +1,8 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { useState } from "react";
 import { copy } from "@/lib/copy";
+import { useListingNavigation } from "./listing-navigation";
 
 export function SortSelect({
   value,
@@ -12,15 +13,21 @@ export function SortSelect({
   options: readonly string[];
   hrefs: Record<string, string>;
 }) {
-  const router = useRouter();
+  const { navigate } = useListingNavigation();
+  const [selected, setSelected] = useState({ source: value, current: value });
+  if (selected.source !== value) setSelected({ source: value, current: value });
+  const current = selected.source === value ? selected.current : value;
   return (
     <label className="flex items-center gap-2 text-sm">
       <span className="text-muted-foreground">{copy.catalog.sortLabel}</span>
       <select
-        value={value}
+        value={current}
         onChange={(event) => {
-          const href = hrefs[event.target.value];
-          if (href) router.push(href);
+          const next = event.target.value;
+          const href = hrefs[next];
+          if (!href) return;
+          setSelected({ source: value, current: next });
+          navigate(href, { scroll: false });
         }}
         className="h-9 rounded-md border border-border bg-background px-2 text-sm"
       >

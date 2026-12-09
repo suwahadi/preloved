@@ -9,7 +9,7 @@ import { BlockButton } from "@/components/moderation/block-button";
 import { ReportButton } from "@/components/moderation/report-button";
 import { buttonVariants } from "@/components/ui/button";
 import { StatusBadge } from "@/components/ui/status-badge";
-import { loadSeller, loadSellerProducts, loadSellerReviews, lookupRedirect } from "@/lib/api/catalog";
+import { loadSeller, loadSellerReviews, lookupRedirect, sellerProductWindow } from "@/lib/api/catalog";
 import { loadBlockedUsers } from "@/lib/api/chat";
 import { getCurrentUser } from "@/lib/api/server";
 import { copy } from "@/lib/copy";
@@ -62,7 +62,7 @@ export default async function SellerPage({
   const raw = parseListingQuery(await searchParams);
   const query = { ...(raw.sort ? { sort: raw.sort } : {}), ...(raw.page ? { page: raw.page } : {}) };
   const [outcome, reviews, me] = await Promise.all([
-    loadSellerProducts(seller.username, query),
+    sellerProductWindow(seller.username, query),
     loadSellerReviews(seller.username),
     getCurrentUser(),
   ]);
