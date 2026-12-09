@@ -14,6 +14,8 @@ import {
   users,
 } from "../db/schema";
 import { hashPassword } from "../modules/auth/password-policy";
+import { runWalletReconciliation } from "../modules/wallet/reconcile";
+import { type DemoSale, seedDemoOrders } from "./seed-demo-orders";
 import {
   assertSeedAllowed,
   descriptionTemplates,
@@ -75,7 +77,7 @@ async function loadMasters() {
       .from(categories)
       .where(and(isNotNull(categories.parentId), eq(categories.isActive, true))),
     db.select({ id: brands.id, name: brands.name }).from(brands).where(eq(brands.status, "active")),
-    db.select({ id: sizes.id, sizeGroup: sizes.sizeGroup }).from(sizes),
+    db.select({ id: sizes.id, sizeGroup: sizes.sizeGroup, label: sizes.label }).from(sizes),
     db.select({ id: colors.id, name: colors.name }).from(colors),
     db.select({ id: styles.id }).from(styles),
   ]);
@@ -136,6 +138,8 @@ export async function seedDemoData(): Promise<void> {
   const masters = await loadMasters();
   const demoUsers = await seedDemoUsers();
   const sellers = demoUsers.slice(0, DEMO_SELLERS);
+  const buyers = demoUsers.slice(DEMO_SELLERS);
+  const sales: DemoSale[] = [];
   const random = createRandom(42);
   let imageIndex = 0;
   for (let index = 0; index < DEMO_PRODUCTS; index += 1) {
@@ -152,6 +156,26 @@ export async function seedDemoData(): Promise<void> {
     const publishedAt = status === "draft" ? null : new Date(Date.now() - Math.floor(random() * 60) * DAY_MS);
     const views = Math.floor(random() ** 2 * 500);
     const productId = Bun.randomUUIDv7();
+    const slug = productSlug(title, randomBase36(6));
+    const condition = pick(random, productConditions);
+    const shippingCost = random() < 0.4 ? 0 : 15_000;
+    const soldAt = status === "sold" && publishedAt ? new Date(publishedAt.getTime() + DAY_MS) : null;
+    if (soldAt) {
+      sales.push({
+        productId,
+        sellerId: seller.id,
+        sellerCityCode: seller.cityCode,
+        title,
+        slug,
+        condition,
+        size: size.label,
+        brand: brand.name,
+        category: category.name,
+        price,
+        shippingCost,
+        soldAt,
+      });
+    }
     await db.insert(products).values({
       id: productId,
       sellerId: seller.id,
@@ -161,12 +185,12 @@ export async function seedDemoData(): Promise<void> {
       colorId: color.id,
       gender: pick(random, productGenders),
       title,
-      slug: productSlug(title, randomBase36(6)),
+      slug,
       description: `${pick(random, descriptionTemplates)} Ukuran ${category.name.toLowerCase()} sesuai foto.`,
-      condition: pick(random, productConditions),
+      condition,
       price,
       originalPrice: random() < 0.3 ? price * 2 : null,
-      shippingCost: random() < 0.4 ? 0 : 15_000,
+      shippingCost,
       weightGrams: 300 + Math.floor(random() * 1200),
       isNegotiable: random() < 0.8,
       provinceCode: seller.cityCode.slice(0, 2),
@@ -175,7 +199,7 @@ export async function seedDemoData(): Promise<void> {
       viewCount: views,
       popularityScore: views,
       publishedAt,
-      soldAt: status === "sold" && publishedAt ? new Date(publishedAt.getTime() + DAY_MS) : null,
+      soldAt,
     });
     const imageCount = 1 + Math.floor(random() * 2);
     for (let position = 0; position < imageCount; position += 1) {
@@ -202,7 +226,9 @@ export async function seedDemoData(): Promise<void> {
     }
   }
   await db.execute(sql`analyze products`);
+  const orderCount = await seedDemoOrders(sales, buyers);
+  const run = await runWalletReconciliation();
   console.log(
-    `Seed demo selesai: ${DEMO_USERS} user (password ${DEMO_PASSWORD}), ${DEMO_PRODUCTS} produk, ${imageIndex} foto.`,
+    `Seed demo selesai: ${DEMO_USERS} user (password ${DEMO_PASSWORD}), ${DEMO_PRODUCTS} produk, ${imageIndex} foto, ${orderCount} pesanan. Rekonsiliasi: ${run.status}.`,
   );
 }
