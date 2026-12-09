@@ -1,4 +1,4 @@
-import { formatDateTimeWib } from "@preloved/shared";
+import { formatShortDateTimeWib } from "@preloved/shared";
 import type { Metadata } from "next";
 import { AdminAction } from "@/components/admin/admin-action";
 import { AdminPagination, AdminShell, EmptyState, StatusPill } from "@/components/admin/admin-shell";
@@ -33,7 +33,7 @@ export default async function AdminReconciliationPage({
                   {adminCopy.labels.reconciliationStatus[run.status]}
                 </StatusPill>
                 <time dateTime={run.run_at} className="text-sm">
-                  {formatDateTimeWib(run.run_at)}
+                  {formatShortDateTimeWib(run.run_at)}
                 </time>
               </div>
               <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-xs">

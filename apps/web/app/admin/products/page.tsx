@@ -1,4 +1,4 @@
-import { formatDateTimeWib, formatRupiah, productStatuses, productStatusLabels } from "@preloved/shared";
+import { formatRupiah, formatShortDateTimeWib, productStatuses, productStatusLabels } from "@preloved/shared";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { AdminAction } from "@/components/admin/admin-action";
@@ -79,7 +79,7 @@ export default async function AdminProductsPage({ searchParams }: { searchParams
                       {product.title}
                     </Link>
                     <span className="block text-xs text-muted-foreground">
-                      {formatRupiah(product.price)} · {formatDateTimeWib(product.updated_at)}
+                      {formatRupiah(product.price)} · {formatShortDateTimeWib(product.updated_at)}
                     </span>
                     {product.moderation_reason ? (
                       <span className="block text-xs text-muted-foreground">

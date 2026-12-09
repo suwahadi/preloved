@@ -2,6 +2,7 @@ import { describe, expect, test } from "bun:test";
 import {
   emailSchema,
   formatRupiah,
+  formatShortDateTimeWib,
   normalizeIndonesianPhone,
   normalizeKeyword,
   phoneSchema,
@@ -37,6 +38,12 @@ describe("formatRupiah", () => {
   test("formats without space and decimals", () => {
     expect(formatRupiah(285000)).toBe("Rp285.000");
     expect(formatRupiah(0)).toBe("Rp0");
+  });
+});
+
+describe("formatShortDateTimeWib", () => {
+  test("formats a compact WIB date and time", () => {
+    expect(formatShortDateTimeWib("2026-12-09T11:42:00Z")).toBe("9 Des 2026 18.42 WIB");
   });
 });
 

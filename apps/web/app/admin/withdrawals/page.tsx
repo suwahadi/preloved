@@ -1,6 +1,6 @@
 import {
-  formatDateTimeWib,
   formatRupiah,
+  formatShortDateTimeWib,
   withdrawalStatuses,
   withdrawalStatusLabels,
 } from "@preloved/shared";
@@ -55,8 +55,11 @@ export default async function AdminWithdrawalsPage({
           {result.data.map((withdrawal) => (
             <tr key={withdrawal.id}>
               <Cell>
-                <Link href={`/admin/withdrawals/${withdrawal.id}`} className="font-medium hover:underline">
-                  {formatDateTimeWib(withdrawal.created_at)}
+                <Link
+                  href={`/admin/withdrawals/${withdrawal.id}`}
+                  className="whitespace-nowrap font-medium hover:underline"
+                >
+                  {formatShortDateTimeWib(withdrawal.created_at)}
                 </Link>
               </Cell>
               <Cell>

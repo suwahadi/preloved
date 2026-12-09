@@ -1,4 +1,4 @@
-import { formatDateTimeWib } from "@preloved/shared";
+import { formatShortDateTimeWib } from "@preloved/shared";
 import type { Metadata } from "next";
 import { AdminPagination, AdminShell, Cell, DataTable, EmptyState } from "@/components/admin/admin-shell";
 import { Button } from "@/components/ui/button";
@@ -79,7 +79,7 @@ export default async function AdminAuditLogsPage({ searchParams }: { searchParam
             return (
               <tr key={log.id}>
                 <Cell className="whitespace-nowrap">
-                  {formatDateTimeWib(log.created_at)}
+                  {formatShortDateTimeWib(log.created_at)}
                   {log.ip_address ? (
                     <span className="block text-xs text-muted-foreground">
                       {copy.ip}: {log.ip_address}

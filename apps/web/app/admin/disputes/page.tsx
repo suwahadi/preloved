@@ -1,4 +1,4 @@
-import { disputeStatuses, disputeStatusLabels, formatDateTimeWib, formatRupiah } from "@preloved/shared";
+import { disputeStatuses, disputeStatusLabels, formatRupiah, formatShortDateTimeWib } from "@preloved/shared";
 import type { Metadata } from "next";
 import Link from "next/link";
 import {
@@ -55,10 +55,10 @@ export default async function AdminDisputesPage({ searchParams }: { searchParams
                 <span className="block text-xs text-muted-foreground">→ {dispute.seller.name}</span>
               </Cell>
               <Cell>{dispute.reason_label}</Cell>
-              <Cell>
+              <Cell className="whitespace-nowrap">
                 {dispute.seller_responded_at
-                  ? formatDateTimeWib(dispute.seller_responded_at)
-                  : formatDateTimeWib(dispute.seller_response_due_at)}
+                  ? formatShortDateTimeWib(dispute.seller_responded_at)
+                  : formatShortDateTimeWib(dispute.seller_response_due_at)}
               </Cell>
               <Cell>
                 <StatusPill

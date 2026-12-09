@@ -1,4 +1,9 @@
-import { formatDateTimeWib, formatRupiah, ledgerEntryTypeLabels, walletBucketLabels } from "@preloved/shared";
+import {
+  formatRupiah,
+  formatShortDateTimeWib,
+  ledgerEntryTypeLabels,
+  walletBucketLabels,
+} from "@preloved/shared";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -54,7 +59,7 @@ export default async function AdminOrderPage({ params }: { params: Promise<{ ord
           >
             {order.ledger.map((entry) => (
               <tr key={entry.id}>
-                <Cell>{formatDateTimeWib(entry.created_at)}</Cell>
+                <Cell className="whitespace-nowrap">{formatShortDateTimeWib(entry.created_at)}</Cell>
                 <Cell>{entry.user_name}</Cell>
                 <Cell>{walletBucketLabels[entry.bucket]}</Cell>
                 <Cell>{ledgerEntryTypeLabels[entry.entry_type]}</Cell>

@@ -1,4 +1,4 @@
-import { brandStatuses, formatDateTimeWib } from "@preloved/shared";
+import { brandStatuses, formatShortDateTimeWib } from "@preloved/shared";
 import type { Metadata } from "next";
 import { AdminAction } from "@/components/admin/admin-action";
 import {
@@ -62,7 +62,7 @@ export default async function AdminBrandsPage({ searchParams }: { searchParams: 
               <Cell>
                 <span className="font-medium">{brand.name}</span>
                 <span className="block text-xs text-muted-foreground">
-                  {brand.slug} · {formatDateTimeWib(brand.created_at)}
+                  {brand.slug} · {formatShortDateTimeWib(brand.created_at)}
                 </span>
               </Cell>
               <Cell>{brand.product_count}</Cell>

@@ -1,4 +1,4 @@
-import { formatDateTimeWib, formatRupiah, orderStatuses, orderStatusLabels } from "@preloved/shared";
+import { formatRupiah, formatShortDateTimeWib, orderStatuses, orderStatusLabels } from "@preloved/shared";
 import type { Metadata } from "next";
 import Link from "next/link";
 import {
@@ -56,8 +56,8 @@ export default async function AdminOrdersPage({ searchParams }: { searchParams: 
                 >
                   {order.order_number}
                 </Link>
-                <span className="block text-xs text-muted-foreground">
-                  {formatDateTimeWib(order.created_at)}
+                <span className="block whitespace-nowrap text-xs text-muted-foreground">
+                  {formatShortDateTimeWib(order.created_at)}
                 </span>
               </Cell>
               <Cell>{order.product.title}</Cell>

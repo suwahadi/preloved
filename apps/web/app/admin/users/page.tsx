@@ -1,4 +1,4 @@
-import { formatDateTimeWib, userRoles, userStatuses } from "@preloved/shared";
+import { formatShortDateTimeWib, userRoles, userStatuses } from "@preloved/shared";
 import type { Metadata } from "next";
 import Link from "next/link";
 import {
@@ -92,9 +92,9 @@ export default async function AdminUsersPage({ searchParams }: { searchParams: P
                   ) : null}
                 </span>
               </Cell>
-              <Cell>{formatDateTimeWib(user.created_at)}</Cell>
-              <Cell>
-                {user.last_login_at ? formatDateTimeWib(user.last_login_at) : adminCopy.common.none}
+              <Cell className="whitespace-nowrap">{formatShortDateTimeWib(user.created_at)}</Cell>
+              <Cell className="whitespace-nowrap">
+                {user.last_login_at ? formatShortDateTimeWib(user.last_login_at) : adminCopy.common.none}
               </Cell>
             </tr>
           ))}

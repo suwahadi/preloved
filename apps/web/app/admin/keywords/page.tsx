@@ -1,4 +1,4 @@
-import { formatDateTimeWib } from "@preloved/shared";
+import { formatShortDateTimeWib } from "@preloved/shared";
 import type { Metadata } from "next";
 import { AdminAction } from "@/components/admin/admin-action";
 import { AdminShell, Cell, DataTable, EmptyState, StatusPill } from "@/components/admin/admin-shell";
@@ -26,7 +26,7 @@ export default async function AdminKeywordsPage() {
                   {keyword.is_active ? common.active : common.inactive}
                 </StatusPill>
               </Cell>
-              <Cell>{formatDateTimeWib(keyword.created_at)}</Cell>
+              <Cell className="whitespace-nowrap">{formatShortDateTimeWib(keyword.created_at)}</Cell>
               <Cell>
                 <div className="flex flex-wrap gap-2">
                   {keyword.is_active ? (

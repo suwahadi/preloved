@@ -1,4 +1,9 @@
-import { formatDateTimeWib, reportReasonLabels, reportStatuses, reportTargetTypes } from "@preloved/shared";
+import {
+  formatShortDateTimeWib,
+  reportReasonLabels,
+  reportStatuses,
+  reportTargetTypes,
+} from "@preloved/shared";
 import type { Metadata } from "next";
 import Link from "next/link";
 import {
@@ -53,8 +58,8 @@ export default async function AdminReportsPage({ searchParams }: { searchParams:
                 <Link href={`/admin/reports/${report.id}`} className="font-medium hover:underline">
                   {labels.reportTarget[report.target_type]}: {report.target_label ?? report.target_id}
                 </Link>
-                <span className="block text-xs text-muted-foreground">
-                  {formatDateTimeWib(report.created_at)}
+                <span className="block whitespace-nowrap text-xs text-muted-foreground">
+                  {formatShortDateTimeWib(report.created_at)}
                 </span>
               </Cell>
               <Cell>

@@ -1,4 +1,4 @@
-import { formatDateTimeWib, reviewStatuses, reviewStatusLabels } from "@preloved/shared";
+import { formatShortDateTimeWib, reviewStatuses, reviewStatusLabels } from "@preloved/shared";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { AdminAction } from "@/components/admin/admin-action";
@@ -64,7 +64,7 @@ export default async function AdminReviewsPage({ searchParams }: { searchParams:
                 <span className="sr-only">{`${review.rating}/5`}</span>
                 {review.comment ? <p className="whitespace-pre-line">{review.comment}</p> : null}
                 <span className="block text-xs text-muted-foreground">
-                  {review.reviewer.name} → {review.seller.name} · {formatDateTimeWib(review.created_at)}
+                  {review.reviewer.name} → {review.seller.name} · {formatShortDateTimeWib(review.created_at)}
                 </span>
                 {review.hidden_reason ? (
                   <span className="block text-xs text-muted-foreground">

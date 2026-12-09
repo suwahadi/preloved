@@ -28,6 +28,17 @@ export function formatDateTimeWib(input: Date | string): string {
   return `${dateTimeFormatter.format(typeof input === "string" ? new Date(input) : input)} WIB`;
 }
 
+const shortDateTimeFormatter = new Intl.DateTimeFormat("id-ID", {
+  timeZone: WIB_TIME_ZONE,
+  dateStyle: "medium",
+  timeStyle: "short",
+});
+
+export function formatShortDateTimeWib(input: Date | string): string {
+  const formatted = shortDateTimeFormatter.format(typeof input === "string" ? new Date(input) : input);
+  return `${formatted.replace(",", "")} WIB`;
+}
+
 export function formatCityName(city: { name: string; type: "kabupaten" | "kota" }): string {
   return city.type === "kabupaten" ? `Kab. ${city.name}` : city.name;
 }

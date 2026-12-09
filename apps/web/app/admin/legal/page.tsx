@@ -1,4 +1,4 @@
-import { formatDateTimeWib, type legalDocumentTypes } from "@preloved/shared";
+import { formatShortDateTimeWib, type legalDocumentTypes } from "@preloved/shared";
 import type { Metadata } from "next";
 import { AdminShell, Cell, DataTable, Section } from "@/components/admin/admin-shell";
 import { LegalForm } from "@/components/admin/legal-form";
@@ -27,7 +27,7 @@ export default async function AdminLegalPage() {
             <tr key={document.id}>
               <Cell>{adminCopy.labels.legalType[document.type]}</Cell>
               <Cell>{copy.version(document.version)}</Cell>
-              <Cell>{formatDateTimeWib(document.published_at)}</Cell>
+              <Cell className="whitespace-nowrap">{formatShortDateTimeWib(document.published_at)}</Cell>
             </tr>
           ))}
         </DataTable>

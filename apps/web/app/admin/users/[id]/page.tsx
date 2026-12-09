@@ -1,4 +1,4 @@
-import { formatDateTimeWib, formatRupiah, orderStatusLabels } from "@preloved/shared";
+import { formatDateTimeWib, formatRupiah, formatShortDateTimeWib, orderStatusLabels } from "@preloved/shared";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -174,7 +174,7 @@ export default async function AdminUserPage({ params }: { params: Promise<{ id: 
                 </Cell>
                 <Cell>{orderStatusLabels[order.status]}</Cell>
                 <Cell>{formatRupiah(order.total_amount)}</Cell>
-                <Cell>{formatDateTimeWib(order.created_at)}</Cell>
+                <Cell className="whitespace-nowrap">{formatShortDateTimeWib(order.created_at)}</Cell>
               </tr>
             ))}
           </DataTable>
