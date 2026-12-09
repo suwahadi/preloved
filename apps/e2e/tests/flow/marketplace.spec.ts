@@ -5,6 +5,7 @@ import { admin } from "../../support/config";
 import { pngFixture, uniquePhone, uniqueSuffix } from "../../support/fixtures";
 import { settlePayment, waitForLink } from "../../support/mail";
 import { loginViaApi } from "../../support/session";
+import { confirmDialog, expectToast } from "../../support/ui";
 
 const shotDir = join(import.meta.dirname, "../../screenshots/flow");
 let shotIndex = 0;
@@ -30,9 +31,7 @@ function person(role: string, suffix: string): Person {
 }
 
 async function newPage(context: BrowserContext): Promise<Page> {
-  const page = await context.newPage();
-  page.on("dialog", (dialog) => void dialog.accept());
-  return page;
+  return context.newPage();
 }
 
 async function registerAndVerify(page: Page, user: Person, screenshotName?: string): Promise<void> {
@@ -57,7 +56,7 @@ async function completeProfile(page: Page, user: Person): Promise<void> {
   await page.getByLabel("Username").fill(user.username);
   await page.getByLabel("Nomor HP").fill(user.phone);
   await page.getByRole("button", { name: "Simpan" }).click();
-  await expect(page.getByText("Profil disimpan.")).toBeVisible();
+  await expectToast(page, "Profil disimpan.");
 }
 
 async function addAddress(page: Page, user: Person): Promise<void> {
@@ -78,7 +77,7 @@ async function addAddress(page: Page, user: Person): Promise<void> {
     .getByLabel("Alamat lengkap (jalan, nomor, RT/RW, patokan)")
     .fill("Jl. Melati No. 12, RT 01/RW 02");
   await page.getByRole("button", { name: "Simpan" }).click();
-  await expect(page.getByText("Alamat disimpan.")).toBeVisible();
+  await expectToast(page, "Alamat disimpan.");
 }
 
 test.describe.configure({ mode: "serial" });
@@ -137,7 +136,7 @@ test("alur lengkap: daftar, jual, nego, bayar, kirim, ulasan, tarik saldo, admin
       ]);
     await expect(sellerPage.locator('img[alt^="Foto"]')).toHaveCount(2, { timeout: 30_000 });
     await sellerPage.getByRole("button", { name: "Terbitkan" }).click();
-    await expect(sellerPage.getByText("Listing diterbitkan.")).toBeVisible();
+    await expectToast(sellerPage, "Listing diterbitkan.");
     const view = sellerPage.getByRole("link", { name: "Lihat", exact: true });
     productSlug = ((await view.getAttribute("href")) ?? "").replace("/products/", "");
     expect(productSlug).not.toBe("");
@@ -156,6 +155,7 @@ test("alur lengkap: daftar, jual, nego, bayar, kirim, ulasan, tarik saldo, admin
     await expect(buyerPage).toHaveURL(/\/inbox\//);
     await buyerPage.getByLabel("Nominal tawaran (Rp)").fill("200000");
     await buyerPage.getByRole("button", { name: "Kirim tawaran" }).click();
+    await expectToast(buyerPage, "Tawaran terkirim.");
     await expect(buyerPage.getByText("Menunggu", { exact: true })).toBeVisible();
     await shot(buyerPage, "tawaran-terkirim");
   });
@@ -166,7 +166,11 @@ test("alur lengkap: daftar, jual, nego, bayar, kirim, ulasan, tarik saldo, admin
       .getByRole("link", { name: new RegExp(title) })
       .first()
       .click();
-    await sellerPage.getByRole("button", { name: "Terima" }).click();
+    await sellerPage.getByRole("button", { name: "Terima", exact: true }).click();
+    await expect(sellerPage.getByRole("dialog")).toContainText("Terima tawaran ini?");
+    await shot(sellerPage, "dialog-terima-tawaran");
+    await confirmDialog(sellerPage, "Terima tawaran");
+    await expectToast(sellerPage, "Tawaran diterima.");
     await expect(sellerPage.getByText("Diterima", { exact: true }).first()).toBeVisible();
     await shot(sellerPage, "tawaran-diterima");
   });
@@ -208,6 +212,7 @@ test("alur lengkap: daftar, jual, nego, bayar, kirim, ulasan, tarik saldo, admin
   await test.step("pembeli konfirmasi terima dan memberi ulasan", async () => {
     await buyerPage.reload();
     await buyerPage.getByRole("button", { name: "Pesanan diterima" }).click();
+    await confirmDialog(buyerPage, "Ya, sudah sesuai");
     await expect(buyerPage.getByRole("heading", { name: "Beri ulasan" })).toBeVisible();
     await buyerPage.locator("label").filter({ hasText: "5 bintang" }).click();
     await expect(buyerPage.getByRole("radio", { name: "5 bintang" })).toBeChecked();
@@ -224,13 +229,17 @@ test("alur lengkap: daftar, jual, nego, bayar, kirim, ulasan, tarik saldo, admin
     await sellerPage.getByLabel("Nomor rekening").fill("1234567890");
     await sellerPage.getByLabel("Nama pemilik rekening").fill(seller.name);
     await sellerPage.getByRole("button", { name: "Simpan" }).click();
+    await expectToast(sellerPage, "Rekening tersimpan.");
     await expect(sellerPage.getByText("••7890")).toBeVisible();
     await sellerPage.goto("/account/wallet");
     await shot(sellerPage, "wallet");
     await sellerPage.goto("/account/wallet/withdrawals");
     await sellerPage.getByLabel("Nominal penarikan (Rp)").fill("100000");
     await sellerPage.getByRole("button", { name: "Ajukan penarikan" }).click();
-    await expect(sellerPage.getByText("Penarikan diajukan.")).toBeVisible();
+    await expect(sellerPage.getByRole("dialog")).toContainText("Rp100.000");
+    await shot(sellerPage, "dialog-penarikan");
+    await confirmDialog(sellerPage, "Ajukan penarikan");
+    await expectToast(sellerPage, /Penarikan diajukan\./);
     await shot(sellerPage, "penarikan-diajukan");
   });
 
@@ -242,6 +251,8 @@ test("alur lengkap: daftar, jual, nego, bayar, kirim, ulasan, tarik saldo, admin
     await expect(adminPage).toHaveURL(/\/admin\/withdrawals\/[^/]+$/);
     await adminPage.getByRole("button", { name: "Tandai diproses" }).click();
     await adminPage.getByRole("button", { name: "Tandai diproses" }).last().click();
+    await confirmDialog(adminPage, "Tandai diproses");
+    await expectToast(adminPage, "Penarikan ditandai diproses.");
     await expect(adminPage.locator("#withdrawal-proof")).toBeVisible();
     await adminPage.locator("#withdrawal-proof").setInputFiles({
       name: "bukti.png",
@@ -249,6 +260,12 @@ test("alur lengkap: daftar, jual, nego, bayar, kirim, ulasan, tarik saldo, admin
       buffer: await pngFixture(browser, "Bukti", 120),
     });
     await adminPage.getByRole("button", { name: "Selesaikan dengan bukti transfer" }).click();
+    const dialog = adminPage.getByRole("dialog");
+    await expect(dialog.getByRole("button", { name: "Selesaikan dengan bukti transfer" })).toBeDisabled();
+    await dialog.getByRole("textbox").fill("SELESAI");
+    await shot(adminPage, "dialog-ketik-konfirmasi");
+    await confirmDialog(adminPage, "Selesaikan dengan bukti transfer");
+    await expectToast(adminPage, "Penarikan ditandai selesai.");
     await expect(adminPage.getByText("Lihat bukti")).toBeVisible();
     await shot(adminPage, "admin-penarikan-selesai");
   });
