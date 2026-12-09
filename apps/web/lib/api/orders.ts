@@ -1,4 +1,5 @@
 import "server-only";
+import { loadPageWindow } from "../listing-window";
 import { isApiError, unwrap } from "./errors";
 import type { CheckoutPreview, Invoice, OrderDetail, OrderRole, OrdersPage } from "./order-types";
 import { sessionApi } from "./server";
@@ -8,6 +9,18 @@ export async function loadOrders(role: OrderRole, status: string | null, page: n
   const query: Record<string, string> = { role, page: String(page) };
   if (status) query.status = status;
   return unwrap(client.orders.$get({ query }));
+}
+
+export async function loadOrderWindow(
+  role: OrderRole,
+  status: string | null,
+  page: number,
+): Promise<{ page: OrdersPage; firstPage: number }> {
+  const outcome = await loadPageWindow(page, async (target) => ({
+    result: await loadOrders(role, status, target),
+  }));
+  if ("error" in outcome) throw new Error(outcome.error);
+  return { page: outcome.result, firstPage: outcome.firstPage };
 }
 
 export async function loadOrder(orderNumber: string): Promise<OrderDetail | null> {

@@ -1,6 +1,7 @@
 import { formatDateTimeWib, formatRupiah, type OrderStatus, orderStatusLabels } from "@preloved/shared";
 import Link from "next/link";
-import { Pagination } from "@/components/catalog/pagination";
+import { LoadMoreList } from "@/components/pagination/load-more-list";
+import { ListRowsSkeleton } from "@/components/skeletons/lists";
 import { StatusBadge } from "@/components/ui/status-badge";
 import type { OrderSummary, OrdersPage } from "@/lib/api/order-types";
 import { copy } from "@/lib/copy";
@@ -45,44 +46,44 @@ export function OrderStatusTabs({ basePath, active }: { basePath: string; active
 
 function OrderRow({ order, basePath }: { order: OrderSummary; basePath: string }) {
   return (
-    <li>
-      <Link href={`${basePath}/${order.order_number}`} className="flex gap-3 p-3 hover:bg-muted">
-        <div className="size-16 shrink-0 overflow-hidden rounded-md bg-muted">
-          {order.product.thumbnail ? (
-            <img
-              src={order.product.thumbnail.thumb}
-              alt=""
-              width={64}
-              height={64}
-              loading="lazy"
-              className="size-full object-cover"
-            />
+    <Link href={`${basePath}/${order.order_number}`} className="flex gap-3 p-3 hover:bg-muted">
+      <div className="size-16 shrink-0 overflow-hidden rounded-md bg-muted">
+        {order.product.thumbnail ? (
+          <img
+            src={order.product.thumbnail.thumb}
+            alt=""
+            width={64}
+            height={64}
+            loading="lazy"
+            className="size-full object-cover"
+          />
+        ) : null}
+      </div>
+      <div className="min-w-0 flex-1">
+        <div className="flex flex-wrap items-center gap-2">
+          <OrderStatusBadge status={order.status} />
+          {order.needs_action ? (
+            <span className="text-xs font-medium text-destructive">{copy.orders.needsAction}</span>
           ) : null}
         </div>
-        <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-2">
-            <OrderStatusBadge status={order.status} />
-            {order.needs_action ? (
-              <span className="text-xs font-medium text-destructive">{copy.orders.needsAction}</span>
-            ) : null}
-          </div>
-          <p className="mt-1 truncate text-sm font-medium">{order.product.title}</p>
-          <p className="text-xs text-muted-foreground">
-            {order.order_number} · {order.counterpart.name} · {formatDateTimeWib(order.created_at)}
-          </p>
-        </div>
-        <p className="shrink-0 text-sm font-semibold">{formatRupiah(order.total_amount)}</p>
-      </Link>
-    </li>
+        <p className="mt-1 truncate text-sm font-medium">{order.product.title}</p>
+        <p className="text-xs text-muted-foreground">
+          {order.order_number} · {order.counterpart.name} · {formatDateTimeWib(order.created_at)}
+        </p>
+      </div>
+      <p className="shrink-0 text-sm font-semibold">{formatRupiah(order.total_amount)}</p>
+    </Link>
   );
 }
 
 export function OrderList({
   page,
+  firstPage,
   basePath,
   status,
 }: {
   page: OrdersPage;
+  firstPage: number;
   basePath: string;
   status: OrderStatus | null;
 }) {
@@ -94,19 +95,17 @@ export function OrderList({
     );
   }
   return (
-    <>
-      <ul className="divide-y divide-border rounded-lg border border-border">
-        {page.data.map((order) => (
-          <OrderRow key={order.id} order={order} basePath={basePath} />
-        ))}
-      </ul>
-      <Pagination
-        path={basePath}
-        query={{}}
-        page={page.meta.page}
-        totalPages={page.meta.total_pages}
-        extraParams={status ? { status } : {}}
-      />
-    </>
+    <LoadMoreList
+      path={basePath}
+      params={status ? { status } : {}}
+      items={page.data.map((order) => ({
+        id: order.id,
+        node: <OrderRow order={order} basePath={basePath} />,
+      }))}
+      meta={page.meta}
+      firstPage={firstPage}
+      noun="orders"
+      placeholder={<ListRowsSkeleton rows={3} />}
+    />
   );
 }

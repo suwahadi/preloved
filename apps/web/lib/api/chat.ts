@@ -1,4 +1,5 @@
 import "server-only";
+import { loadPageWindow } from "../listing-window";
 import type {
   BlockedUser,
   ConversationDetail,
@@ -8,6 +9,15 @@ import type {
 } from "./chat-types";
 import { isApiError, unwrap } from "./errors";
 import { sessionApi } from "./server";
+
+export async function loadInboxWindow(
+  role: "buying" | "selling" | null,
+  page: number,
+): Promise<{ page: InboxPage; firstPage: number }> {
+  const outcome = await loadPageWindow(page, async (target) => ({ result: await loadInbox(role, target) }));
+  if ("error" in outcome) throw new Error(outcome.error);
+  return { page: outcome.result, firstPage: outcome.firstPage };
+}
 
 export async function loadInbox(role: "buying" | "selling" | null, page: number): Promise<InboxPage> {
   const client = await sessionApi();

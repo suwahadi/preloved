@@ -17,7 +17,7 @@ Pemilik memilih solusi lewat wizard:
 - Pagination: tombol "Muat lagi". URL berubah ke `?page=N`. Tautan tetap bisa di-crawl.
 - Waktu skeleton: tunda 300 ms, tanpa durasi minimal.
 - Cakupan skeleton: katalog publik, area akun dan dashboard, panel admin.
-- Muat lagi: grid produk (search, kategori, brand, toko) dan wishlist. Pesanan, listing saya, inbox, dan admin tetap memakai nomor halaman.
+- Muat lagi: grid produk (search, kategori, brand, toko) dan wishlist. Pada permintaan berikutnya, pesanan dan inbox juga memakai Muat lagi. Listing saya dan admin tetap memakai nomor halaman.
 - Tombol dialog konfirmasi: dua tombol sama lebar (50:50).
 
 ## Keputusan
@@ -48,6 +48,19 @@ Pemilik memilih solusi lewat wizard:
 - Jika jendela tidak mulai dari halaman 1, tautan "Tampilkan produk sebelumnya" muncul di atas grid.
 - Batas tetap 50 halaman (`MAX_LISTING_PAGES`).
 
+### Muat lagi untuk pesanan dan inbox
+
+Pemilik meminta tambahan: "Muat lagi" juga untuk Pesanan saya (`/account/orders`), Pesanan masuk (`/dashboard/orders`), dan inbox (`/inbox`).
+
+- `LoadMoreList` (`components/pagination/load-more-list.tsx`) menerima baris yang sudah dirender server (`{ id, node }`). Client hanya menambah dan menyusun baris.
+- `LoadMore` (`components/pagination/load-more.tsx`) dipakai bersama oleh grid produk dan daftar. Teks diambil dari `copy.loadMore.products`, `copy.loadMore.orders`, atau `copy.loadMore.conversations`.
+- Hook `useAccumulatedPages` dipakai oleh grid produk dan daftar.
+- Filter status pesanan (`status`) dan tab inbox (`role`) tetap ada di URL lewat `pagedHref`. Mengganti tab mengosongkan daftar dan mulai dari halaman 1.
+- Server memakai jendela 5 halaman yang sama: `loadOrderWindow` dan `loadInboxWindow`.
+- `LiveRefresh` tetap jalan. Refresh pada jendela yang sama mengganti daftar dengan data terbaru, jadi urutan inbox tetap benar.
+- Batasan: daftar memakai offset. Jika percakapan atau pesanan baru masuk saat pengguna memuat halaman berikutnya, item bisa bergeser. Item ganda dibuang. Satu item bisa terlewat sampai refresh berikutnya.
+- Atribut fokus diganti dari `data-grid-index` menjadi `data-list-index` untuk grid dan daftar.
+
 ### SEO
 
 - Aturan PRD tetap: listing tanpa filter dengan `page > 1` memakai canonical ke dirinya sendiri dan `index,follow`.
@@ -62,4 +75,4 @@ Pemilik memilih solusi lewat wizard:
 
 - Satu klik "Muat lagi" pada halaman N meminta sampai 5 halaman ke API. Untuk tamu, permintaan memakai cache revalidate 60 detik.
 - Test unit: `apps/web/tests/listing-window.test.ts`.
-- Test e2e: `apps/e2e/tests/flow/listing.spec.ts` (muat lagi, jendela halaman, filter dan urutan tanpa reload, skeleton saat lambat).
+- Test e2e: `apps/e2e/tests/flow/listing.spec.ts` (muat lagi produk dan inbox, jendela halaman, filter dan urutan tanpa reload, skeleton saat lambat). Data demo hanya punya 16 pesanan, jadi pesanan tidak punya test e2e Muat lagi sendiri. Pesanan memakai komponen yang sama dengan inbox.

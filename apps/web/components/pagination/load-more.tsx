@@ -2,24 +2,31 @@
 
 import { LoaderCircle } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
-import { ProductGridSkeleton } from "@/components/skeletons/catalog";
+import { type ReactNode, useEffect, useRef, useState } from "react";
+import { isPlainClick, useListingNavigation } from "@/components/catalog/listing-navigation";
 import { buttonVariants } from "@/components/ui/button";
+import { SkeletonRegion } from "@/components/ui/skeleton";
 import { copy } from "@/lib/copy";
 import { cn } from "@/lib/utils";
-import { isPlainClick, useListingNavigation } from "./listing-navigation";
+
+export type LoadMoreNoun = Exclude<keyof typeof copy.loadMore, "action">;
 
 export function LoadMore({
   nextHref,
   shown,
   total,
   totalPages,
+  noun,
+  placeholder,
 }: {
   nextHref: string | null;
   shown: number;
   total: number;
   totalPages: number;
+  noun: LoadMoreNoun;
+  placeholder: ReactNode;
 }) {
+  const text = copy.loadMore[noun];
   const { pendingKind, navigate } = useListingNavigation();
   const focusFrom = useRef<number | null>(null);
   const [announcement, setAnnouncement] = useState("");
@@ -29,20 +36,20 @@ export function LoadMore({
     const from = focusFrom.current;
     if (from === null || shown <= from) return;
     focusFrom.current = null;
-    setAnnouncement(copy.catalog.moreLoaded(shown - from));
-    document.querySelector<HTMLElement>(`[data-grid-index="${from}"] a[href]`)?.focus();
-  }, [shown]);
+    setAnnouncement(text.loaded(shown - from));
+    document.querySelector<HTMLElement>(`[data-list-index="${from}"] a[href]`)?.focus();
+  }, [shown, text]);
 
   if (totalPages <= 1) return null;
   return (
     <div className="mt-8 flex flex-col items-center gap-3" data-load-more="">
       {loading ? (
-        <div className="-mt-2 mb-4 w-full">
-          <ProductGridSkeleton count={4} label={copy.catalog.loadingMore} />
-        </div>
+        <SkeletonRegion label={text.loading} className="-mt-2 mb-4 w-full">
+          {placeholder}
+        </SkeletonRegion>
       ) : null}
       <p className="text-sm text-muted-foreground">
-        {nextHref || shown < total ? copy.catalog.showing(shown, total) : copy.catalog.allShown}
+        {nextHref || shown < total ? text.showing(shown, total) : text.allShown}
       </p>
       {nextHref ? (
         <Link
@@ -62,10 +69,10 @@ export function LoadMore({
           {loading ? (
             <>
               <LoaderCircle aria-hidden="true" className="size-4 animate-spin motion-reduce:animate-none" />
-              {copy.catalog.loadingMore}
+              {text.loading}
             </>
           ) : (
-            copy.catalog.loadMore
+            copy.loadMore.action
           )}
         </Link>
       ) : null}

@@ -5,6 +5,7 @@ import {
   loadPageWindow,
   mergePages,
   type PageOutcome,
+  pagedHref,
   windowPages,
 } from "../lib/listing-window";
 
@@ -96,6 +97,16 @@ describe("accumulatePages", () => {
   test("replaces the list on a refresh of the same window", () => {
     const refreshed = { key: "/search", firstPage: 1, lastPage: 1, items: [{ id: "b" }] };
     expect(accumulatePages(start, refreshed)).toEqual(refreshed);
+  });
+});
+
+describe("pagedHref", () => {
+  test("keeps filters and drops page 1", () => {
+    expect(pagedHref("/inbox", {}, 1)).toBe("/inbox");
+    expect(pagedHref("/inbox", { role: "buying" }, 1)).toBe("/inbox?role=buying");
+    expect(pagedHref("/account/orders", { status: "paid", page: "4" }, 3)).toBe(
+      "/account/orders?status=paid&page=3",
+    );
   });
 });
 

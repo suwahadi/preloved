@@ -68,6 +68,14 @@ export function accumulatePages<T extends { id: string }>(
   };
 }
 
+export function pagedHref(path: string, params: Readonly<Record<string, string>>, page: number): string {
+  const search = new URLSearchParams(params);
+  search.delete("page");
+  if (page > 1) search.set("page", String(page));
+  const text = search.toString();
+  return text ? `${path}?${text}` : path;
+}
+
 export function hasMorePages(page: number, totalPages: number): boolean {
   return page < Math.min(totalPages, MAX_LISTING_PAGES);
 }

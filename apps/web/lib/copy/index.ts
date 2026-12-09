@@ -1,4 +1,21 @@
+function loadMoreText(noun: string) {
+  return {
+    loading: `Memuat ${noun}...`,
+    showing: (shown: number, total: number) =>
+      `Menampilkan ${shown.toLocaleString("id-ID")} dari ${total.toLocaleString("id-ID")} ${noun}`,
+    allShown: `Semua ${noun} sudah ditampilkan.`,
+    previous: `Tampilkan ${noun} sebelumnya`,
+    loaded: (count: number) => `${count.toLocaleString("id-ID")} ${noun} lagi dimuat.`,
+  };
+}
+
 export const copy = {
+  loadMore: {
+    action: "Muat lagi",
+    products: loadMoreText("produk"),
+    orders: loadMoreText("pesanan"),
+    conversations: loadMoreText("percakapan"),
+  },
   common: {
     appName: "Marketplace Preloved",
     tagline: "Jual beli fashion preloved dengan aman.",
@@ -193,13 +210,6 @@ export const copy = {
     pageOf: (page: number, total: number) => `Halaman ${page} dari ${total}`,
     paginationLabel: "Navigasi halaman",
     resultsLabel: "Hasil produk",
-    loadMore: "Muat lagi",
-    loadingMore: "Memuat produk...",
-    showing: (shown: number, total: number) =>
-      `Menampilkan ${shown.toLocaleString("id-ID")} dari ${total.toLocaleString("id-ID")} produk`,
-    allShown: "Semua produk sudah ditampilkan.",
-    showPrevious: "Tampilkan produk sebelumnya",
-    moreLoaded: (count: number) => `${count} produk lagi dimuat.`,
     updatingResults: "Memperbarui hasil...",
     reserved: "Dalam transaksi",
     sold: "Terjual",
