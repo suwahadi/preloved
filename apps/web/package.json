@@ -13,6 +13,7 @@
   },
   "dependencies": {
     "@preloved/shared": "workspace:*",
+    "@sentry/nextjs": "11.24.0",
     "class-variance-authority": "0.7.1",
     "clsx": "2.1.1",
     "hono": "4.13.24",
