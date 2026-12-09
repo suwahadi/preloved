@@ -25,8 +25,11 @@ export function pgConstraintName(error: unknown): string | null {
   return null;
 }
 
+const foreignKeyViolationCodes = new Set(["23503", "23001"]);
+
 export function isForeignKeyViolation(error: unknown): boolean {
-  return pgErrorCode(error) === "23503";
+  const code = pgErrorCode(error);
+  return code !== null && foreignKeyViolationCodes.has(code);
 }
 
 export function isUniqueViolation(error: unknown, constraint?: string): boolean {
