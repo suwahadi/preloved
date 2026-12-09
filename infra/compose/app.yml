@@ -1,0 +1,250 @@
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "50m"
+    max-file: "5"
+
+x-hardening: &hardening
+  cap_drop:
+    - ALL
+  security_opt:
+    - no-new-privileges:true
+
+x-api-image: &api-image
+  image: preloved-api:${IMAGE_TAG:?IMAGE_TAG is required}
+  build:
+    context: ../..
+    dockerfile: infra/docker/api.Dockerfile
+    args:
+      GIT_SHA: ${IMAGE_TAG}
+
+services:
+  postgres:
+    image: postgres:18.7-alpine
+    restart: unless-stopped
+    environment:
+      TZ: Asia/Jakarta
+      PGTZ: Asia/Jakarta
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
+      MIGRATOR_PASSWORD: ${MIGRATOR_PASSWORD:?MIGRATOR_PASSWORD is required}
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:?APP_DB_PASSWORD is required}
+      UMAMI_DB_PASSWORD: ${UMAMI_DB_PASSWORD:-}
+      APP_DB_NAME: marketplace
+    command: ["postgres", "-c", "timezone=Asia/Jakarta", "-c", "log_timezone=Asia/Jakarta"]
+    volumes:
+      - postgres-data:/var/lib/postgresql
+      - ../postgres/init:/docker-entrypoint-initdb.d:ro
+    networks:
+      - backend
+    security_opt:
+      - no-new-privileges:true
+    shm_size: 256mb
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d marketplace"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+    logging: *logging
+
+  seaweedfs:
+    image: chrislusf/seaweedfs:4.57
+    restart: unless-stopped
+    environment:
+      TZ: Asia/Jakarta
+    command:
+      - server
+      - -dir=/data
+      - -ip=seaweedfs
+      - -ip.bind=0.0.0.0
+      - -master.volumeSizeLimitMB=1024
+      - -volume.max=0
+      - -s3
+      - -s3.port=8333
+      - -s3.config=/etc/seaweedfs/s3.json
+    volumes:
+      - seaweedfs-data:/data
+      - ${SEAWEED_S3_CONFIG:?SEAWEED_S3_CONFIG is required}:/etc/seaweedfs/s3.json:ro
+    networks:
+      backend:
+      edge:
+        aliases:
+          - ${DEPLOY_ENV:?DEPLOY_ENV is required}-seaweedfs
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:9333/cluster/status || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+    logging: *logging
+
+  seaweedfs-init:
+    image: chrislusf/seaweedfs:4.57
+    depends_on:
+      seaweedfs:
+        condition: service_healthy
+    environment:
+      TZ: Asia/Jakarta
+    entrypoint: ["/bin/sh", "/init/create-buckets.sh"]
+    volumes:
+      - ../seaweedfs/create-buckets.sh:/init/create-buckets.sh:ro
+    networks:
+      - backend
+    restart: "no"
+    logging: *logging
+
+  api:
+    <<: [*api-image, *hardening]
+    restart: unless-stopped
+    env_file:
+      - path: ${ENV_FILE:?ENV_FILE is required}
+        format: raw
+    environment:
+      TZ: Asia/Jakarta
+      PORT: "3001"
+      GIT_SHA: ${IMAGE_TAG}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      seaweedfs:
+        condition: service_healthy
+    read_only: true
+    tmpfs:
+      - /tmp:size=256m,uid=1000,gid=1000
+    networks:
+      backend:
+      edge:
+        aliases:
+          - ${DEPLOY_ENV}-api
+    stop_grace_period: 30s
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "bun",
+          "-e",
+          "fetch('http://127.0.0.1:3001/api/v1/ready').then((r) => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))",
+        ]
+      interval: 15s
+      timeout: 10s
+      start_period: 40s
+      retries: 5
+    logging: *logging
+
+  web:
+    <<: *hardening
+    image: preloved-web-${DEPLOY_ENV}:${IMAGE_TAG}
+    build:
+      context: ../..
+      dockerfile: infra/docker/web.Dockerfile
+      args:
+        GIT_SHA: ${IMAGE_TAG}
+        APP_ENV: ${APP_ENV:?APP_ENV is required}
+        NEXT_PUBLIC_APP_URL: ${NEXT_PUBLIC_APP_URL:?NEXT_PUBLIC_APP_URL is required}
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:?NEXT_PUBLIC_API_URL is required}
+        NEXT_PUBLIC_MEDIA_BASE_URL: ${NEXT_PUBLIC_MEDIA_BASE_URL:?NEXT_PUBLIC_MEDIA_BASE_URL is required}
+        NEXT_PUBLIC_MIDTRANS_CLIENT_KEY: ${NEXT_PUBLIC_MIDTRANS_CLIENT_KEY:-}
+        NEXT_PUBLIC_MIDTRANS_IS_PRODUCTION: ${NEXT_PUBLIC_MIDTRANS_IS_PRODUCTION:-false}
+        NEXT_PUBLIC_TURNSTILE_SITE_KEY: ${NEXT_PUBLIC_TURNSTILE_SITE_KEY:-}
+        NEXT_PUBLIC_UMAMI_WEBSITE_ID: ${NEXT_PUBLIC_UMAMI_WEBSITE_ID:-}
+        NEXT_PUBLIC_ANALYTICS_ORIGIN: ${NEXT_PUBLIC_ANALYTICS_ORIGIN:-}
+        NEXT_PUBLIC_SENTRY_DSN: ${NEXT_PUBLIC_SENTRY_DSN:-}
+    restart: unless-stopped
+    environment:
+      TZ: Asia/Jakarta
+      PORT: "3000"
+      HOSTNAME: 0.0.0.0
+      APP_ENV: ${APP_ENV}
+      API_INTERNAL_URL: http://api:3001
+      PRODUCT_MAX_IMAGES: ${PRODUCT_MAX_IMAGES:-10}
+      SENTRY_DSN_WEB: ${SENTRY_DSN_WEB:-}
+      SENTRY_ENVIRONMENT: ${SENTRY_ENVIRONMENT:-}
+      GIT_SHA: ${IMAGE_TAG}
+    depends_on:
+      api:
+        condition: service_healthy
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m,uid=1000,gid=1000
+      - /app/apps/web/.next/cache:size=256m,uid=1000,gid=1000
+    networks:
+      edge:
+        aliases:
+          - ${DEPLOY_ENV}-web
+    stop_grace_period: 20s
+    logging: *logging
+
+  umami:
+    image: umamisoftware/umami:3.5.1
+    profiles: ["analytics"]
+    restart: unless-stopped
+    environment:
+      TZ: Asia/Jakarta
+      DATABASE_URL: postgresql://umami:${UMAMI_DB_PASSWORD:-}@postgres:5432/umami
+      APP_SECRET: ${UMAMI_APP_SECRET:-}
+      DISABLE_TELEMETRY: "1"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      backend:
+      edge:
+        aliases:
+          - ${DEPLOY_ENV}-umami
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:3000/api/heartbeat || exit 1"]
+      interval: 15s
+      timeout: 5s
+      start_period: 60s
+      retries: 5
+    logging: *logging
+
+  migrate:
+    <<: [*api-image, *hardening]
+    profiles: ["tools"]
+    env_file:
+      - path: ${ENV_FILE}
+        format: raw
+    environment:
+      TZ: Asia/Jakarta
+    command: ["bun", "src/cli/migrate.ts"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    read_only: true
+    networks:
+      - backend
+    restart: "no"
+    logging: *logging
+
+  storage-health:
+    <<: [*api-image, *hardening]
+    profiles: ["tools"]
+    env_file:
+      - path: ${ENV_FILE}
+        format: raw
+    environment:
+      TZ: Asia/Jakarta
+    command: ["bun", "src/cli/storage-health.ts"]
+    depends_on:
+      seaweedfs-init:
+        condition: service_completed_successfully
+    read_only: true
+    networks:
+      - backend
+    restart: "no"
+    logging: *logging
+
+volumes:
+  postgres-data:
+  seaweedfs-data:
+
+networks:
+  backend:
+    internal: true
+  edge:
+    external: true
+    name: preloved-${DEPLOY_ENV}-edge

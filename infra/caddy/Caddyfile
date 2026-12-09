@@ -1,0 +1,130 @@
+{
+	email {$ACME_EMAIL}
+	admin localhost:2019
+}
+
+(base) {
+	encode zstd gzip
+	header -Server
+	log {
+		output stdout
+		format json
+	}
+}
+
+(body_limits) {
+	@upload {
+		path_regexp upload ^/api/v1/.*/(images(/[^/]+)?|avatar|dispute|complete|messages/images|disputes/[^/]+/messages)$
+		header Content-Type multipart/*
+	}
+	@regular not {
+		path_regexp regular_upload ^/api/v1/.*/(images(/[^/]+)?|avatar|dispute|complete|messages/images|disputes/[^/]+/messages)$
+		header Content-Type multipart/*
+	}
+	request_body @upload {
+		max_size {$UPLOAD_MAX_BODY:81MB}
+	}
+	request_body @regular {
+		max_size 1MB
+	}
+}
+
+(web) {
+	import base
+	request_body {
+		max_size 2MB
+	}
+	reverse_proxy {args[0]}:3000
+}
+
+(api) {
+	import base
+	import body_limits
+	reverse_proxy {args[0]}:3001 {
+		flush_interval -1
+	}
+}
+
+(cdn) {
+	import base
+	@disallowed not method GET HEAD
+	respond @disallowed 405
+	@traversal path_regexp traversal \.\.
+	respond @traversal 400
+	header {
+		X-Content-Type-Options nosniff
+		Content-Security-Policy "default-src 'none'"
+		Content-Disposition inline
+	}
+	handle /health.txt {
+		header Cache-Control "no-store"
+		rewrite * /public-media/health.txt
+		reverse_proxy {args[0]}:8333 {
+			header_down -Server
+			header_down -X-Amz-*
+		}
+	}
+	handle {
+		header Cache-Control "public, max-age=31536000, immutable"
+		rewrite * /public-media{path}
+		reverse_proxy {args[0]}:8333 {
+			header_down -Server
+			header_down -X-Amz-*
+			header_down -Cache-Control
+		}
+	}
+}
+
+(staging_guard) {
+	header X-Robots-Tag "noindex, nofollow"
+	@locked {
+		not method OPTIONS
+		not {
+			method POST
+			path /api/v1/webhooks/midtrans
+		}
+	}
+	basic_auth @locked {
+		{$STAGING_BASIC_AUTH_USER} {$STAGING_BASIC_AUTH_HASH}
+	}
+}
+
+{$PROD_DOMAIN_APEX} {
+	import base
+	redir https://{$PROD_DOMAIN_WWW}{uri} permanent
+}
+
+{$PROD_DOMAIN_WWW} {
+	import web prod-web
+}
+
+{$PROD_DOMAIN_API} {
+	import api prod-api
+}
+
+{$PROD_DOMAIN_ANALYTICS} {
+	import base
+	request_body {
+		max_size 1MB
+	}
+	reverse_proxy prod-umami:3000
+}
+
+{$PROD_DOMAIN_CDN} {
+	import cdn prod-seaweedfs
+}
+
+{$STAGING_DOMAIN_WWW} {
+	import staging_guard
+	import web staging-web
+}
+
+{$STAGING_DOMAIN_API} {
+	import staging_guard
+	import api staging-api
+}
+
+{$STAGING_DOMAIN_CDN} {
+	import staging_guard
+	import cdn staging-seaweedfs
+}

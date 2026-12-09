@@ -1,0 +1,17 @@
+**/node_modules
+**/.next
+**/coverage
+**/dist
+**/build
+**/*.tsbuildinfo
+**/.env
+**/.env.*
+!.env.example
+.git
+.github
+.playwright
+playwright-report
+test-results
+infra/.deployed-*
+docs
+**/tests

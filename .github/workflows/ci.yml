@@ -67,3 +67,34 @@ jobs:
 
       - name: Dependency audit
         run: bun run audit
+
+  images:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    needs: check
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Validate compose files
+        env:
+          ENV_FILE: ${{ github.workspace }}/infra/env/production.env.example
+          EDGE_ENV_FILE: ${{ github.workspace }}/infra/env/edge.env.example
+          SEAWEED_S3_CONFIG: ${{ github.workspace }}/infra/seaweedfs/s3.template.json
+          IMAGE_TAG: ci
+          DEPLOY_ENV: prod
+        run: |
+          docker compose -p prod --env-file infra/env/production.env.example -f infra/compose/app.yml --profile analytics --profile tools config -q
+          docker compose -f infra/compose/edge.yml config -q
+
+      - name: Build api image
+        run: docker build -f infra/docker/api.Dockerfile --build-arg GIT_SHA=${{ github.sha }} -t preloved-api:ci .
+
+      - name: Build web image
+        run: >-
+          docker build -f infra/docker/web.Dockerfile
+          --build-arg GIT_SHA=${{ github.sha }}
+          --build-arg APP_ENV=production
+          --build-arg NEXT_PUBLIC_APP_URL=https://www.example.com
+          --build-arg NEXT_PUBLIC_API_URL=https://api.example.com
+          --build-arg NEXT_PUBLIC_MEDIA_BASE_URL=https://cdn.example.com
+          -t preloved-web:ci .
