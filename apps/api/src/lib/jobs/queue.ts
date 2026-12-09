@@ -77,7 +77,12 @@ export class PgBossQueue implements JobQueue {
   #started = false;
 
   constructor(connectionString: string) {
-    this.#boss = new PgBoss({ connectionString, schema: "pgboss", application_name: "preloved-api" });
+    this.#boss = new PgBoss({
+      connectionString,
+      schema: "pgboss",
+      createSchema: false,
+      application_name: "preloved-api",
+    });
     this.#boss.on("error", (error) => {
       logger.error("pgboss_error", { error: error.message });
       captureException(error);
