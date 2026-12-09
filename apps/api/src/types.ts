@@ -28,6 +28,7 @@ export type CurrentSession = {
 export type AppVariables = {
   requestId: string;
   clientIp: string;
+  internalRequest: boolean;
   user: SessionUser | null;
   session: CurrentSession | null;
 };

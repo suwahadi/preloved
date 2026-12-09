@@ -31,6 +31,7 @@ export const requestContext = createMiddleware<AppEnv>(async (c, next) => {
     remote === undefined ? env.NODE_ENV === "test" : isTrustedProxy(remote, env.TRUSTED_PROXY_CIDRS);
   const candidate = trustForwarded && forwarded ? forwarded : (remote ?? "127.0.0.1");
   c.set("clientIp", isValidIp(candidate) ? candidate : "127.0.0.1");
+  c.set("internalRequest", trustForwarded && forwarded === undefined && remote !== undefined);
 
   await next();
 
