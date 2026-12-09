@@ -1,14 +1,27 @@
 import { createRoute, z } from "@hono/zod-openapi";
 import { PUBLIC_LONG_CACHE, setPublicCache } from "../../lib/cache";
-import { createRouter, errorResponses, jsonContent } from "../../lib/openapi";
 import {
+  cookieAuth,
+  createRouter,
+  dataEnvelope,
+  errorResponses,
+  jsonContent,
+  jsonRequestBody,
+} from "../../lib/openapi";
+import { requireVerified } from "../../middleware/auth";
+import {
+  BrandDetailSchema,
   BrandQuerySchema,
   BrandSchema,
+  BrandSlugParamSchema,
+  BrandSuggestBodySchema,
   CategoryNodeSchema,
   CitySchema,
   ColorSchema,
   ProvinceParamSchema,
   ProvinceSchema,
+  RedirectQuerySchema,
+  RedirectSchema,
   SizeQuerySchema,
   SizeSchema,
   StyleSchema,
@@ -108,6 +121,53 @@ export const catalogRoutes = createRouter()
     async (c) => {
       const data = await catalogService.listCities(c.req.valid("param").code);
       setPublicCache(c, PUBLIC_LONG_CACHE);
+      return c.json({ data }, 200);
+    },
+  )
+  .openapi(
+    createRoute({
+      method: "get",
+      path: "/brands/{slug}",
+      tags,
+      request: { params: BrandSlugParamSchema },
+      responses: {
+        200: jsonContent(dataEnvelope(BrandDetailSchema), "Detail brand aktif"),
+        ...errorResponses,
+      },
+    }),
+    async (c) => {
+      const data = await catalogService.getBrandBySlug(c.req.valid("param").slug);
+      setPublicCache(c);
+      return c.json({ data }, 200);
+    },
+  )
+  .openapi(
+    createRoute({
+      method: "post",
+      path: "/brands/suggest",
+      tags,
+      security: cookieAuth,
+      middleware: [requireVerified] as const,
+      request: jsonRequestBody(BrandSuggestBodySchema),
+      responses: {
+        200: jsonContent(dataEnvelope(BrandDetailSchema), "Brand yang ada atau usulan brand baru"),
+        ...errorResponses,
+      },
+    }),
+    async (c) =>
+      c.json({ data: await catalogService.suggestBrand(c.req.valid("json").name, c.var.user.id) }, 200),
+  )
+  .openapi(
+    createRoute({
+      method: "get",
+      path: "/seo/redirect",
+      tags,
+      request: { query: RedirectQuerySchema },
+      responses: { 200: jsonContent(dataEnvelope(RedirectSchema), "Redirect permanen"), ...errorResponses },
+    }),
+    async (c) => {
+      const data = await catalogService.findRedirect(c.req.valid("query").path);
+      setPublicCache(c);
       return c.json({ data }, 200);
     },
   );

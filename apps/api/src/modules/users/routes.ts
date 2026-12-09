@@ -6,10 +6,13 @@ import {
   dataEnvelope,
   errorResponses,
   jsonContent,
+  multipartRequestBody,
   OkSchema,
+  uploadErrorResponses,
 } from "../../lib/openapi";
-import { requireUser } from "../../middleware/auth";
+import { requireUser, requireVerified } from "../../middleware/auth";
 import { TokenBodySchema } from "../auth/schemas";
+import { readUploadFiles } from "../media/service";
 import { buildMe, MeSchema } from "./presenter";
 import {
   ChangePasswordBodySchema,
@@ -20,6 +23,7 @@ import {
   SessionIdParamSchema,
   SessionItemSchema,
   UpdateProfileBodySchema,
+  VacationBodySchema,
 } from "./schemas";
 import * as usersService from "./service";
 
@@ -186,5 +190,53 @@ export const userRoutes = createRouter()
     async (c) => {
       const user = await usersService.acceptConsents(c.var.user, c.req.valid("json"), c.var.clientIp);
       return c.json({ data: await buildMe(user) }, 200);
+    },
+  )
+  .openapi(
+    createRoute({
+      method: "put",
+      path: "/users/me/avatar",
+      tags,
+      security: cookieAuth,
+      middleware: [requireVerified] as const,
+      request: multipartRequestBody,
+      responses: {
+        200: jsonContent(ProfileEnvelope, "Avatar diperbarui"),
+        ...errorResponses,
+        ...uploadErrorResponses,
+      },
+    }),
+    async (c) => {
+      const [file] = await readUploadFiles(c, 1);
+      if (!file) throw new Error("upload missing");
+      return c.json({ data: await usersService.setAvatar(c.var.user.id, file) }, 200);
+    },
+  )
+  .openapi(
+    createRoute({
+      method: "delete",
+      path: "/users/me/avatar",
+      tags,
+      security: cookieAuth,
+      middleware: [requireUser] as const,
+      responses: { 200: jsonContent(ProfileEnvelope, "Avatar dihapus"), ...errorResponses },
+    }),
+    async (c) => c.json({ data: await usersService.removeAvatar(c.var.user.id) }, 200),
+  )
+  .openapi(
+    createRoute({
+      method: "patch",
+      path: "/users/me/vacation",
+      tags,
+      security: cookieAuth,
+      middleware: [requireVerified] as const,
+      request: jsonBody(VacationBodySchema),
+      responses: { 200: jsonContent(ProfileEnvelope, "Mode libur disimpan"), ...errorResponses },
+    }),
+    async (c) => {
+      const body = c.req.valid("json");
+      const input =
+        body.starts_at && body.ends_at ? { starts_at: body.starts_at, ends_at: body.ends_at } : null;
+      return c.json({ data: await usersService.setVacation(c.var.user.id, input) }, 200);
     },
   );

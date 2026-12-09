@@ -49,6 +49,33 @@ export function jsonContent<T extends z.ZodType>(schema: T, description: string)
   return { description, content: { "application/json": { schema } } };
 }
 
+export function jsonRequestBody<T extends z.ZodType>(schema: T) {
+  return { body: { content: { "application/json": { schema } }, required: true } };
+}
+
+const isFile = (value: unknown): value is File => value instanceof File;
+
+export const uploadFileField = z
+  .custom<File | File[]>((value) => isFile(value) || (Array.isArray(value) && value.every(isFile)), {
+    error: "File wajib diunggah.",
+  })
+  .openapi({ type: "string", format: "binary" });
+
+export const UploadFileSchema = z.object({ file: uploadFileField }).openapi("UploadFile");
+
+export const multipartRequestBody = {
+  body: { content: { "multipart/form-data": { schema: UploadFileSchema } }, required: true },
+};
+
+export const uploadErrorResponses = {
+  413: { description: "File terlalu besar", content: { "application/json": { schema: ErrorSchema } } },
+  415: {
+    description: "Format file tidak didukung",
+    content: { "application/json": { schema: ErrorSchema } },
+  },
+  503: { description: "Server sibuk", content: { "application/json": { schema: ErrorSchema } } },
+} as const;
+
 export function dataEnvelope<T extends z.ZodType>(schema: T) {
   return z.object({ data: schema });
 }

@@ -14,7 +14,8 @@ import { apiRoutes } from "./routes";
 
 const API_PREFIX = "/api/v1";
 const DEFAULT_BODY_LIMIT_BYTES = 1024 * 1024;
-const uploadPathPattern = /\/(images|avatar|dispute|complete|messages\/images|disputes\/[^/]+\/messages)$/;
+const uploadPathPattern =
+  /\/(images(\/[^/]+)?|avatar|dispute|complete|messages\/images|disputes\/[^/]+\/messages)$/;
 
 export function createApp() {
   const env = getEnv();

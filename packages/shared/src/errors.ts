@@ -23,6 +23,7 @@ export const errorMessages = {
   PRODUCT_RESERVED: "Produk sedang dalam transaksi.",
   PRODUCT_NOT_EDITABLE: "Produk tidak bisa diubah pada status ini.",
   PRODUCT_HAS_ORDERS: "Produk yang pernah punya pesanan hanya bisa diarsipkan.",
+  PRODUCT_HAS_CONVERSATIONS: "Produk yang sudah punya percakapan hanya bisa diarsipkan.",
   PRODUCT_IMAGE_REQUIRED: "Listing aktif minimal punya satu foto.",
   PRODUCT_IMAGE_LIMIT: "Jumlah foto sudah mencapai batas.",
   CANNOT_BUY_OWN_PRODUCT: "Kamu tidak bisa membeli produk sendiri.",

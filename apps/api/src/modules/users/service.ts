@@ -1,11 +1,13 @@
 import type { z } from "@hono/zod-openapi";
-import { toWibIso } from "@preloved/shared";
+import { toWibIso, VACATION_MAX_DAYS } from "@preloved/shared";
 import { db } from "../../db/client";
 import { isUniqueViolation } from "../../db/errors";
+import { mediaObjects } from "../../db/schema";
 import { appLink } from "../../lib/app-url";
 import { queueEmail } from "../../lib/email/service";
 import { AppError, conflict, fieldError, notFound } from "../../lib/errors";
 import { logger } from "../../lib/logger";
+import { avatarKeyPrefix } from "../../lib/media/urls";
 import { enforceRateLimit, HOUR } from "../../lib/rate-limit";
 import { now } from "../../lib/time/clock";
 import type { SessionUser } from "../../types";
@@ -13,6 +15,13 @@ import { assertPasswordAllowed, hashPassword, verifyPassword } from "../auth/pas
 import { revokeAllSessions, toSessionUser } from "../auth/session-store";
 import { consumeUserToken, invalidateUserTokens, issueUserToken } from "../auth/tokens";
 import { pendingConsentDocuments, recordConsents } from "../legal/service";
+import {
+  deleteMediaAfterCommit,
+  enforceUploadRate,
+  markMediaForDeletion,
+  storeImage,
+  withStoredMedia,
+} from "../media/service";
 import { toMeUser } from "./presenter";
 import {
   findUserById,
@@ -246,4 +255,64 @@ export async function acceptConsents(
     return updateUser(user.id, { ageConfirmedAt: now() }, tx);
   });
   return updated ? toSessionUser(updated) : user;
+}
+
+export async function setAvatar(userId: string, bytes: Uint8Array): Promise<Profile> {
+  enforceUploadRate(userId);
+  const media = await storeImage({
+    bytes,
+    bucket: "public",
+    purpose: "avatar",
+    uploadedBy: userId,
+    keyPrefix: (mediaId) => avatarKeyPrefix(userId, mediaId),
+  });
+  const { row, previous } = await withStoredMedia(media, () =>
+    db.transaction(async (tx) => {
+      const current = await findUserById(userId, tx);
+      if (!current) throw notFound();
+      await tx.insert(mediaObjects).values(media);
+      const updated = await updateUser(userId, { avatarMediaId: media.id }, tx);
+      const previousId = current.avatarMediaId;
+      if (previousId) await markMediaForDeletion(tx, [previousId]);
+      return { row: updated, previous: previousId };
+    }),
+  );
+  if (previous) await deleteMediaAfterCommit([previous]);
+  return toProfile(row);
+}
+
+export async function removeAvatar(userId: string): Promise<Profile> {
+  const { row, previous } = await db.transaction(async (tx) => {
+    const current = await findUserById(userId, tx);
+    if (!current) throw notFound();
+    const updated = await updateUser(userId, { avatarMediaId: null }, tx);
+    if (current.avatarMediaId) await markMediaForDeletion(tx, [current.avatarMediaId]);
+    return { row: updated, previous: current.avatarMediaId };
+  });
+  if (previous) await deleteMediaAfterCommit([previous]);
+  return toProfile(row);
+}
+
+const DAY_MS = 24 * HOUR;
+
+export async function setVacation(
+  userId: string,
+  input: { starts_at: Date; ends_at: Date } | null,
+): Promise<Profile> {
+  if (!input) {
+    return toProfile(await updateUser(userId, { vacationStartsAt: null, vacationEndsAt: null }));
+  }
+  const current = now();
+  if (input.ends_at.getTime() <= input.starts_at.getTime()) {
+    throw fieldError("ends_at", "Tanggal selesai harus setelah tanggal mulai.");
+  }
+  if (input.ends_at.getTime() <= current.getTime()) {
+    throw fieldError("ends_at", "Tanggal selesai harus di masa depan.");
+  }
+  if (input.ends_at.getTime() - input.starts_at.getTime() > VACATION_MAX_DAYS * DAY_MS) {
+    throw fieldError("ends_at", `Mode libur maksimal ${VACATION_MAX_DAYS} hari.`);
+  }
+  return toProfile(
+    await updateUser(userId, { vacationStartsAt: input.starts_at, vacationEndsAt: input.ends_at }),
+  );
 }

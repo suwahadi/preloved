@@ -23,6 +23,31 @@ export const CategoryNodeSchema: z.ZodType<CategoryNode> = z
 
 export const BrandSchema = z.object({ id: z.uuid(), name: z.string(), slug: z.string() }).openapi("Brand");
 
+export const BrandDetailSchema = z
+  .object({
+    id: z.uuid(),
+    name: z.string(),
+    slug: z.string(),
+    status: z.enum(["active", "pending", "merged"]),
+  })
+  .openapi("BrandDetail");
+
+export const BrandSuggestBodySchema = z
+  .object({
+    name: z
+      .string({ error: "Nama brand wajib diisi." })
+      .trim()
+      .min(2, { error: "Nama brand minimal 2 karakter." })
+      .max(100, { error: "Nama brand maksimal 100 karakter." }),
+  })
+  .openapi("BrandSuggestBody");
+
+export const BrandSlugParamSchema = z.object({ slug: z.string().min(1).max(120) });
+
+export const RedirectQuerySchema = z.object({ path: z.string().min(1).max(300) });
+
+export const RedirectSchema = z.object({ to_path: z.string() }).openapi("Redirect");
+
 export const BrandQuerySchema = z.object({
   q: z.string().trim().max(100).optional(),
   limit: z.coerce.number().int().min(1).max(100).default(20),

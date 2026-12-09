@@ -1,8 +1,49 @@
 import type { SizeGroup } from "@preloved/shared";
 import { normalizeName } from "@preloved/shared";
 import { and, asc, eq, like, sql } from "drizzle-orm";
-import { db } from "../../db/client";
-import { brands, categories, cities, colors, provinces, sizes, styles } from "../../db/schema";
+import { type DbExecutor, db } from "../../db/client";
+import { brands, categories, cities, colors, provinces, sizes, styles, urlRedirects } from "../../db/schema";
+
+export async function findBrandBySlug(slug: string) {
+  const [row] = await db.select().from(brands).where(eq(brands.slug, slug)).limit(1);
+  return row;
+}
+
+export async function findBrandByNormalizedName(normalizedName: string, executor: DbExecutor = db) {
+  const [row] = await executor
+    .select()
+    .from(brands)
+    .where(eq(brands.normalizedName, normalizedName))
+    .limit(1);
+  return row;
+}
+
+export async function findBrandById(id: string, executor: DbExecutor = db) {
+  const [row] = await executor.select().from(brands).where(eq(brands.id, id)).limit(1);
+  return row;
+}
+
+export async function brandSlugExists(slug: string, executor: DbExecutor = db): Promise<boolean> {
+  const [row] = await executor.select({ id: brands.id }).from(brands).where(eq(brands.slug, slug)).limit(1);
+  return Boolean(row);
+}
+
+export async function insertPendingBrand(
+  values: { name: string; normalizedName: string; slug: string; createdBy: string },
+  executor: DbExecutor = db,
+) {
+  const [row] = await executor
+    .insert(brands)
+    .values({ ...values, status: "pending" })
+    .onConflictDoNothing()
+    .returning();
+  return row;
+}
+
+export async function findRedirect(path: string) {
+  const [row] = await db.select().from(urlRedirects).where(eq(urlRedirects.fromPath, path)).limit(1);
+  return row;
+}
 
 export async function listActiveCategories() {
   return db

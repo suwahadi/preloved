@@ -9,6 +9,11 @@ export function slugify(input: string, maxLength = 80): string {
   return normalized.slice(0, maxLength).replace(/-+$/g, "");
 }
 
+export function productSlug(title: string, suffix: string): string {
+  const base = slugify(title, 80) || "produk";
+  return `${base}-${suffix}`;
+}
+
 export function normalizeName(input: string): string {
   return input
     .normalize("NFKD")

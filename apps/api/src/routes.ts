@@ -1,17 +1,29 @@
 import { createRouter } from "./lib/openapi";
+import { addressRoutes } from "./modules/addresses/routes";
 import { adminRoutes } from "./modules/admin/routes";
 import { authRoutes } from "./modules/auth/routes";
 import { catalogRoutes } from "./modules/catalog/routes";
 import { healthRoutes } from "./modules/health/routes";
 import { legalRoutes } from "./modules/legal/routes";
+import { moderationRoutes } from "./modules/moderation/routes";
+import { productRoutes } from "./modules/products/routes";
+import { searchRoutes } from "./modules/search/routes";
+import { sellerRoutes } from "./modules/sellers/routes";
 import { userRoutes } from "./modules/users/routes";
+import { wishlistRoutes } from "./modules/wishlist/routes";
 
 export const apiRoutes = createRouter()
   .route("/", healthRoutes)
   .route("/", authRoutes)
   .route("/", userRoutes)
+  .route("/", addressRoutes)
+  .route("/", wishlistRoutes)
+  .route("/", productRoutes)
   .route("/", catalogRoutes)
+  .route("/", searchRoutes)
+  .route("/", sellerRoutes)
   .route("/", legalRoutes)
-  .route("/", adminRoutes);
+  .route("/", adminRoutes)
+  .route("/", moderationRoutes);
 
 export type ApiRoutes = typeof apiRoutes;

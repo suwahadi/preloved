@@ -31,8 +31,12 @@ export function handleError(error: Error, c: Context<AppEnv>): Response {
       appError = new AppError("FILE_TOO_LARGE", 413);
     } else if (error.status === 401) {
       appError = new AppError("UNAUTHENTICATED", 401);
-    } else if (error.status === 400) {
-      appError = new AppError("VALIDATION_ERROR", 400, { message: errorMessages.VALIDATION_ERROR });
+    } else if (error.status === 415) {
+      appError = new AppError("UNSUPPORTED_FILE_TYPE", 415);
+    } else if (error.status >= 400 && error.status < 500) {
+      appError = new AppError("VALIDATION_ERROR", error.status === 400 ? 400 : 422, {
+        message: errorMessages.VALIDATION_ERROR,
+      });
     } else {
       appError = new AppError("INTERNAL_ERROR", 500);
     }

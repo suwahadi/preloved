@@ -56,3 +56,18 @@ export const ConsentBodySchema = z
   .openapi("ConsentBody");
 
 export const SessionIdParamSchema = z.object({ id: z.uuid() });
+
+const isoDate = z.iso
+  .datetime({ offset: true, error: "Format tanggal tidak valid." })
+  .transform((value) => new Date(value));
+
+export const VacationBodySchema = z
+  .object({
+    starts_at: isoDate.nullable(),
+    ends_at: isoDate.nullable(),
+  })
+  .refine((value) => (value.starts_at === null) === (value.ends_at === null), {
+    error: "Isi tanggal mulai dan selesai, atau kosongkan keduanya.",
+    path: ["ends_at"],
+  })
+  .openapi("VacationBody");
