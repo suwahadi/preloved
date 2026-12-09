@@ -1,0 +1,64 @@
+import type { SizeGroup } from "@preloved/shared";
+import { normalizeName } from "@preloved/shared";
+import { and, asc, eq, like, sql } from "drizzle-orm";
+import { db } from "../../db/client";
+import { brands, categories, cities, colors, provinces, sizes, styles } from "../../db/schema";
+
+export async function listActiveCategories() {
+  return db
+    .select()
+    .from(categories)
+    .where(eq(categories.isActive, true))
+    .orderBy(asc(categories.sortOrder), asc(categories.name));
+}
+
+export async function searchActiveBrands(query: string | undefined, limit: number) {
+  const normalized = query ? normalizeName(query) : "";
+  const conditions = [eq(brands.status, "active")];
+  if (normalized.length > 0) conditions.push(like(brands.normalizedName, `%${normalized}%`));
+  return db
+    .select({ id: brands.id, name: brands.name, slug: brands.slug })
+    .from(brands)
+    .where(and(...conditions))
+    .orderBy(
+      normalized.length > 0 ? sql`position(${normalized} in ${brands.normalizedName})` : asc(brands.name),
+      asc(brands.name),
+    )
+    .limit(limit);
+}
+
+export async function listActiveStyles() {
+  return db
+    .select({ id: styles.id, name: styles.name, slug: styles.slug })
+    .from(styles)
+    .where(eq(styles.isActive, true))
+    .orderBy(asc(styles.sortOrder), asc(styles.name));
+}
+
+export async function listSizes(group: SizeGroup | undefined) {
+  return db
+    .select({ id: sizes.id, size_group: sizes.sizeGroup, label: sizes.label, slug: sizes.slug })
+    .from(sizes)
+    .where(group ? eq(sizes.sizeGroup, group) : undefined)
+    .orderBy(asc(sizes.sizeGroup), asc(sizes.sortOrder));
+}
+
+export async function listColors() {
+  return db
+    .select({ id: colors.id, name: colors.name, slug: colors.slug, hex: colors.hex })
+    .from(colors)
+    .orderBy(asc(colors.sortOrder), asc(colors.name));
+}
+
+export async function listProvinces() {
+  return db.select().from(provinces).orderBy(asc(provinces.name));
+}
+
+export async function findProvince(code: string) {
+  const [row] = await db.select().from(provinces).where(eq(provinces.code, code)).limit(1);
+  return row ?? null;
+}
+
+export async function listCities(provinceCode: string) {
+  return db.select().from(cities).where(eq(cities.provinceCode, provinceCode)).orderBy(asc(cities.name));
+}

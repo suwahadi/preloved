@@ -1,0 +1,32 @@
+{
+  "name": "preloved",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev:api": "bun run --cwd apps/api dev",
+    "dev:web": "bun run --cwd apps/web dev",
+    "build:web": "bun run --cwd apps/web build",
+    "lint": "biome check .",
+    "lint:fix": "biome check --write .",
+    "format": "biome format --write .",
+    "typecheck": "bun run --filter './packages/*' --filter './apps/*' typecheck",
+    "check:no-comments": "bun scripts/check-no-comments.ts",
+    "test": "bun run --filter './packages/*' --filter './apps/*' test",
+    "test:unit": "bun run --filter './packages/*' --filter './apps/*' test:unit",
+    "db:generate": "bun run --cwd apps/api db:generate",
+    "db:migrate": "bun run --cwd apps/api db:migrate",
+    "db:seed": "bun run --cwd apps/api db:seed",
+    "db:seed:perf": "bun run --cwd apps/api db:seed:perf",
+    "admin:create": "bun run --cwd apps/api admin:create",
+    "audit": "bun audit --audit-level=high"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.10",
+    "@types/bun": "1.4.5",
+    "typescript": "6.0.3"
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "name": "@preloved/api",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./app-type": "./src/app-type.ts"
+  },
+  "scripts": {
+    "dev": "bun --env-file=../../.env --watch src/index.ts",
+    "start": "bun src/index.ts",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "bun test --timeout 30000",
+    "test:unit": "bun test tests/unit",
+    "db:generate": "bun --env-file=../../.env --bun drizzle-kit generate",
+    "db:migrate": "bun --env-file=../../.env src/cli/migrate.ts",
+    "db:seed": "bun --env-file=../../.env src/cli/seed.ts",
+    "db:seed:perf": "bun --env-file=../../.env src/cli/seed-perf.ts",
+    "admin:create": "bun --env-file=../../.env src/cli/admin-create.ts"
+  },
+  "dependencies": {
+    "@hono/zod-openapi": "1.6.4",
+    "@preloved/shared": "workspace:*",
+    "@scalar/hono-api-reference": "0.12.30",
+    "@sentry/bun": "11.24.0",
+    "drizzle-orm": "0.45.4",
+    "hono": "4.13.24",
+    "jose": "6.3.1",
+    "pg-boss": "12.41.0",
+    "postgres": "3.4.11",
+    "sharp": "0.35.6",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "drizzle-kit": "0.31.11"
+  }
+}

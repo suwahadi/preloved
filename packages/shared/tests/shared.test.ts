@@ -1,0 +1,72 @@
+import { describe, expect, test } from "bun:test";
+import {
+  emailSchema,
+  formatRupiah,
+  normalizeIndonesianPhone,
+  normalizeKeyword,
+  phoneSchema,
+  slugify,
+  startOfWibDay,
+  toWibIso,
+  wibDayKey,
+} from "../src";
+
+describe("toWibIso", () => {
+  test("serializes UTC instant with +07:00 offset", () => {
+    expect(toWibIso(new Date("2026-12-08T17:46:00Z"))).toBe("2026-12-09T00:46:00+07:00");
+  });
+
+  test("handles day rollover and string input", () => {
+    expect(toWibIso("2026-12-31T18:00:05.123Z")).toBe("2027-01-01T01:00:05+07:00");
+  });
+
+  test("rejects invalid dates", () => {
+    expect(() => toWibIso("not-a-date")).toThrow();
+  });
+});
+
+describe("WIB day helpers", () => {
+  test("computes start of WIB day", () => {
+    const start = startOfWibDay(new Date("2026-12-08T18:30:00Z"));
+    expect(start.toISOString()).toBe("2026-12-08T17:00:00.000Z");
+    expect(wibDayKey(new Date("2026-12-08T18:30:00Z"))).toBe("2026-12-09");
+  });
+});
+
+describe("formatRupiah", () => {
+  test("formats without space and decimals", () => {
+    expect(formatRupiah(285000)).toBe("Rp285.000");
+    expect(formatRupiah(0)).toBe("Rp0");
+  });
+});
+
+describe("slugify", () => {
+  test("lowercases, removes accents, and joins with dashes", () => {
+    expect(slugify("Celana Jorts Y2K")).toBe("celana-jorts-y2k");
+    expect(slugify("Crème Brûlée -- Édition!")).toBe("creme-brulee-edition");
+    expect(slugify("Levi's")).toBe("levis");
+  });
+
+  test("respects max length without trailing dash", () => {
+    const slug = slugify("a ".repeat(100), 10);
+    expect(slug.length).toBeLessThanOrEqual(10);
+    expect(slug.endsWith("-")).toBe(false);
+  });
+
+  test("normalizes keywords", () => {
+    expect(normalizeKeyword("  Réplica   KW ")).toBe("replica kw");
+  });
+});
+
+describe("validation", () => {
+  test("normalizes email", () => {
+    expect(emailSchema.parse("  User@Example.COM ")).toBe("user@example.com");
+    expect(emailSchema.safeParse("bad").success).toBe(false);
+  });
+
+  test("normalizes Indonesian phone numbers", () => {
+    expect(normalizeIndonesianPhone("0812-3456-7890")).toBe("+6281234567890");
+    expect(phoneSchema.parse("6281234567890")).toBe("+6281234567890");
+    expect(phoneSchema.safeParse("021123").success).toBe(false);
+  });
+});

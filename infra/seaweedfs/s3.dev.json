@@ -1,0 +1,22 @@
+{
+  "identities": [
+    {
+      "name": "app",
+      "credentials": [{ "accessKey": "dev_access_key", "secretKey": "dev_secret_key" }],
+      "actions": [
+        "Read:public-media",
+        "Write:public-media",
+        "List:public-media",
+        "Tagging:public-media",
+        "Read:private-media",
+        "Write:private-media",
+        "List:private-media",
+        "Tagging:private-media"
+      ]
+    },
+    {
+      "name": "anonymous",
+      "actions": ["Read:public-media"]
+    }
+  ]
+}

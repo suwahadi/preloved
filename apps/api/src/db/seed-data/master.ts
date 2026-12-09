@@ -1,0 +1,223 @@
+import type { SizeGroup } from "@preloved/shared";
+
+export const categoryTree: Array<{
+  name: string;
+  children: Array<{ name: string; sizeGroup: SizeGroup }>;
+}> = [
+  {
+    name: "Atasan",
+    children: [
+      { name: "Kaos", sizeGroup: "clothing" },
+      { name: "Kemeja", sizeGroup: "clothing" },
+      { name: "Blouse", sizeGroup: "clothing" },
+      { name: "Sweater & Hoodie", sizeGroup: "clothing" },
+      { name: "Tank Top", sizeGroup: "clothing" },
+    ],
+  },
+  {
+    name: "Bawahan",
+    children: [
+      { name: "Celana Panjang", sizeGroup: "bottoms" },
+      { name: "Jeans", sizeGroup: "bottoms" },
+      { name: "Celana Pendek", sizeGroup: "bottoms" },
+      { name: "Rok", sizeGroup: "bottoms" },
+    ],
+  },
+  {
+    name: "Dress & Jumpsuit",
+    children: [
+      { name: "Dress", sizeGroup: "clothing" },
+      { name: "Jumpsuit", sizeGroup: "clothing" },
+    ],
+  },
+  {
+    name: "Outerwear",
+    children: [
+      { name: "Jaket", sizeGroup: "clothing" },
+      { name: "Blazer", sizeGroup: "clothing" },
+      { name: "Cardigan", sizeGroup: "clothing" },
+      { name: "Coat", sizeGroup: "clothing" },
+    ],
+  },
+  {
+    name: "Busana Muslim",
+    children: [
+      { name: "Gamis", sizeGroup: "clothing" },
+      { name: "Tunik", sizeGroup: "clothing" },
+      { name: "Hijab", sizeGroup: "one_size" },
+      { name: "Outer Muslim", sizeGroup: "clothing" },
+    ],
+  },
+  {
+    name: "Sepatu",
+    children: [
+      { name: "Sneakers", sizeGroup: "shoes" },
+      { name: "Sepatu Formal", sizeGroup: "shoes" },
+      { name: "Sandal", sizeGroup: "shoes" },
+      { name: "Boots", sizeGroup: "shoes" },
+      { name: "Heels", sizeGroup: "shoes" },
+    ],
+  },
+  {
+    name: "Tas",
+    children: [
+      { name: "Tas Selempang", sizeGroup: "one_size" },
+      { name: "Tas Tangan", sizeGroup: "one_size" },
+      { name: "Ransel", sizeGroup: "one_size" },
+      { name: "Dompet", sizeGroup: "one_size" },
+    ],
+  },
+  {
+    name: "Aksesori",
+    children: [
+      { name: "Topi", sizeGroup: "one_size" },
+      { name: "Ikat Pinggang", sizeGroup: "one_size" },
+      { name: "Kacamata", sizeGroup: "one_size" },
+      { name: "Jam Tangan", sizeGroup: "one_size" },
+      { name: "Perhiasan", sizeGroup: "one_size" },
+    ],
+  },
+];
+
+export const sizeSeed: Record<SizeGroup, string[]> = {
+  clothing: ["XXS", "XS", "S", "M", "L", "XL", "XXL", "XXXL", "All Size"],
+  bottoms: [
+    "26",
+    "27",
+    "28",
+    "29",
+    "30",
+    "31",
+    "32",
+    "33",
+    "34",
+    "35",
+    "36",
+    "37",
+    "38",
+    "39",
+    "40",
+    "XS",
+    "S",
+    "M",
+    "L",
+    "XL",
+    "XXL",
+    "All Size",
+  ],
+  shoes: [
+    "EU 35",
+    "EU 36",
+    "EU 37",
+    "EU 38",
+    "EU 39",
+    "EU 40",
+    "EU 41",
+    "EU 42",
+    "EU 43",
+    "EU 44",
+    "EU 45",
+    "EU 46",
+  ],
+  one_size: ["One Size"],
+};
+
+export const colorSeed: Array<{ name: string; hex: string }> = [
+  { name: "Hitam", hex: "#111111" },
+  { name: "Putih", hex: "#FFFFFF" },
+  { name: "Abu-abu", hex: "#9CA3AF" },
+  { name: "Navy", hex: "#1E3A8A" },
+  { name: "Biru", hex: "#3B82F6" },
+  { name: "Merah", hex: "#DC2626" },
+  { name: "Pink", hex: "#EC4899" },
+  { name: "Hijau", hex: "#16A34A" },
+  { name: "Kuning", hex: "#FACC15" },
+  { name: "Cokelat", hex: "#7C4A21" },
+  { name: "Krem", hex: "#F5E6C8" },
+  { name: "Ungu", hex: "#7C3AED" },
+  { name: "Oranye", hex: "#F97316" },
+  { name: "Multiwarna", hex: "#000000" },
+];
+
+export const styleSeed = [
+  "Casual",
+  "Formal",
+  "Luxury",
+  "Moslem",
+  "Streetwear",
+  "Vintage",
+  "Sporty",
+  "Y2K",
+  "Korean",
+  "Minimalist",
+];
+
+export const brandSeed = [
+  "Unbranded",
+  "Uniqlo",
+  "Zara",
+  "H&M",
+  "Nike",
+  "Adidas",
+  "Levi's",
+  "Pull&Bear",
+  "Bershka",
+  "Stradivarius",
+  "Mango",
+  "Cotton On",
+  "GAP",
+  "Converse",
+  "Vans",
+  "New Balance",
+  "Puma",
+  "Reebok",
+  "Dickies",
+  "Carhartt",
+  "The North Face",
+  "Champion",
+  "Polo Ralph Lauren",
+  "Tommy Hilfiger",
+  "Lacoste",
+  "Calvin Klein",
+  "Guess",
+  "Coach",
+  "Michael Kors",
+  "Kate Spade",
+  "Charles & Keith",
+  "Pedro",
+  "Gucci",
+  "Prada",
+  "Louis Vuitton",
+  "Chanel",
+  "Hermès",
+  "Balenciaga",
+  "Dior",
+  "Burberry",
+  "Supreme",
+  "Stüssy",
+  "Erigo",
+  "Roughneck 1991",
+  "Eiger",
+  "Cottonink",
+  "Buttonscarves",
+  "Zoya",
+  "Elzatta",
+  "Rabbani",
+  "The Executive",
+  "Hammer",
+  "Skechers",
+  "Asics",
+  "Onitsuka Tiger",
+  "Dr. Martens",
+  "Fila",
+  "Muji",
+];
+
+export const legalPlaceholders = {
+  terms:
+    "# Syarat & Ketentuan\n\nDokumen ini adalah placeholder. Isi final disediakan pemilik proyek.\n\n1. Pengguna wajib berusia 17 tahun ke atas.\n2. Transaksi wajib dilakukan di dalam platform agar dilindungi escrow.\n",
+  privacy:
+    "# Kebijakan Privasi\n\nDokumen ini adalah placeholder. Isi final disediakan pemilik proyek.\n\nKami hanya memproses data pribadi yang diperlukan untuk menjalankan layanan.\n",
+  prohibited_items:
+    "# Barang Terlarang\n\nDokumen ini adalah placeholder. Isi final disediakan pemilik proyek.\n\n- Barang palsu atau tiruan merek\n- Barang hasil curian\n- Pakaian dalam bekas\n",
+} as const;
