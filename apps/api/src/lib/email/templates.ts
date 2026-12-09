@@ -1,3 +1,6 @@
+import { wibDayKey } from "@preloved/shared";
+import { now } from "../time/clock";
+
 export type EmailCategory = "account" | "order" | "offer" | "chat" | "admin";
 
 export type EmailContent = {
@@ -283,7 +286,7 @@ export const emailTemplates = {
       heading: text(data.subject),
       paragraphs: [text(data.body)],
       cta: { label: "Buka Chat", url: text(data.url) },
-      footerNote: "Atur notifikasi nego di halaman pengaturan notifikasi.",
+      footerNote: "Email ini dikirim karena notifikasi nego kamu aktif.",
     }),
   },
   chat_digest: {
@@ -293,7 +296,7 @@ export const emailTemplates = {
       heading: "Kamu punya pesan yang belum dibaca",
       paragraphs: [`${text(data.count)} pesan belum dibaca dari ${text(data.sender_name)}.`],
       cta: { label: "Buka Chat", url: text(data.url) },
-      footerNote: "Atur notifikasi chat di halaman pengaturan notifikasi.",
+      footerNote: "Email ini dikirim karena notifikasi chat kamu aktif.",
     }),
   },
   admin_alert: {
@@ -308,6 +311,17 @@ export const emailTemplates = {
 } satisfies Record<string, TemplateDefinition>;
 
 export type EmailTemplateName = keyof typeof emailTemplates;
+
+const BRAND_COLOR = "#00683d";
+const MUTED_COLOR = "#6b7280";
+
+const footerReasons: Record<EmailCategory, string> = {
+  account: "Email ini dikirim karena ada aktivitas penting di akun kamu.",
+  order: "Email ini dikirim karena ada pembaruan pesanan atau saldo kamu.",
+  offer: "",
+  chat: "",
+  admin: "Email ini dikirim ke tim admin.",
+};
 
 function escapeHtml(value: string): string {
   return value
@@ -326,20 +340,37 @@ export function renderEmail(
   const definition: TemplateDefinition = emailTemplates[template];
   const content = definition.render(data);
   const preferenceLink = `${context.appUrl}/account/notifications`;
-  const footer =
-    definition.category === "offer" || definition.category === "chat"
-      ? `<p style="font-size:12px;color:#6b7280">${escapeHtml(content.footerNote ?? "")} <a href="${escapeHtml(preferenceLink)}">Atur notifikasi</a></p>`
-      : "";
-  const button = content.cta
-    ? `<p><a href="${escapeHtml(content.cta.url)}" style="display:inline-block;background:#111827;color:#ffffff;padding:12px 20px;border-radius:8px;text-decoration:none">${escapeHtml(content.cta.label)}</a></p>`
+  const hasPreferenceLink = definition.category === "offer" || definition.category === "chat";
+  const reason = hasPreferenceLink ? (content.footerNote ?? "") : footerReasons[definition.category];
+  const copyright = `© ${wibDayKey(now()).slice(0, 4)} ${context.appName}`;
+  const preheader = content.paragraphs[0] ?? content.heading;
+
+  const paragraphsHtml = content.paragraphs
+    .map(
+      (paragraph) =>
+        `<p style="margin:0 0 12px;font-size:15px;line-height:1.6;color:#374151">${escapeHtml(paragraph)}</p>`,
+    )
+    .join("");
+  const ctaHtml = content.cta
+    ? `<p style="margin:24px 0 0"><a href="${escapeHtml(content.cta.url)}" style="display:inline-block;background:${BRAND_COLOR};color:#ffffff;padding:12px 24px;border-radius:8px;font-size:15px;font-weight:600;text-decoration:none">${escapeHtml(content.cta.label)}</a></p><p style="margin:20px 0 0;font-size:13px;line-height:1.5;color:${MUTED_COLOR}">Tombol tidak bisa diklik? Salin tautan ini ke browser:<br><a href="${escapeHtml(content.cta.url)}" style="color:${BRAND_COLOR};word-break:break-all">${escapeHtml(content.cta.url)}</a></p>`
     : "";
-  const html = `<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escapeHtml(content.subject)}</title></head><body style="margin:0;background:#f3f4f6;font-family:Arial,Helvetica,sans-serif;color:#111827"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:24px"><table role="presentation" width="100%" style="max-width:560px;background:#ffffff;border-radius:12px;padding:24px"><tr><td><p style="font-weight:bold;font-size:18px">${escapeHtml(context.appName)}</p><h1 style="font-size:20px">${escapeHtml(content.heading)}</h1>${content.paragraphs.map((paragraph) => `<p style="line-height:1.5">${escapeHtml(paragraph)}</p>`).join("")}${button}${footer}</td></tr></table></td></tr></table></body></html>`;
+  const preferenceHtml = hasPreferenceLink
+    ? ` <a href="${escapeHtml(preferenceLink)}" style="color:${MUTED_COLOR};text-decoration:underline">Atur notifikasi</a>`
+    : "";
+  const footerHtml = `<tr><td align="center" style="padding:20px 24px 0;font-size:12px;line-height:1.6;color:${MUTED_COLOR};text-align:center">${reason ? `<p style="margin:0 0 4px">${escapeHtml(reason)}${preferenceHtml}</p>` : ""}<p style="margin:0">${escapeHtml(copyright)}</p></td></tr>`;
+
+  const html = `<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escapeHtml(content.subject)}</title></head><body style="margin:0;padding:0;background:#f4f4f0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#111827"><div style="display:none;max-height:0;overflow:hidden;opacity:0">${escapeHtml(preheader)}</div><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f4f4f0"><tr><td align="center" style="padding:32px 12px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px"><tr><td style="background:#ffffff;border:1px solid #e5e5df;border-radius:12px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td style="padding:20px 28px;border-bottom:1px solid #eeeee8"><a href="${escapeHtml(context.appUrl)}" style="font-size:18px;font-weight:700;color:${BRAND_COLOR};text-decoration:none">${escapeHtml(context.appName)}</a></td></tr><tr><td style="padding:28px"><h1 style="margin:0 0 16px;font-size:20px;line-height:1.3;color:#111827">${escapeHtml(content.heading)}</h1>${paragraphsHtml}${ctaHtml}</td></tr></table></td></tr>${footerHtml}</table></td></tr></table></body></html>`;
+
   const textBody = [
     content.heading,
     "",
     ...content.paragraphs,
     ...(content.cta ? ["", `${content.cta.label}: ${content.cta.url}`] : []),
-    ...(footer ? ["", `Atur notifikasi: ${preferenceLink}`] : []),
+    "",
+    "---",
+    ...(reason ? [reason] : []),
+    ...(hasPreferenceLink ? [`Atur notifikasi: ${preferenceLink}`] : []),
+    copyright,
   ].join("\n");
   return { subject: content.subject, html, text: textBody };
 }
