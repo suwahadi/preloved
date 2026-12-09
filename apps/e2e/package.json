@@ -1,0 +1,16 @@
+{
+  "name": "@preloved/e2e",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "e2e": "playwright test --project=flow",
+    "e2e:audit": "playwright test --project=audit",
+    "e2e:stack": "bun support/stack.ts",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0",
+    "postgres": "3.4.11"
+  }
+}

@@ -11,6 +11,7 @@ Marketplace fashion preloved: modular monolith dengan Bun + Hono (API) dan Next.
 ```
 apps/api         Hono API /api/v1 (OpenAPI 3.1, Drizzle, pg-boss)
 apps/web         Next.js App Router (client + presentation)
+apps/e2e         Playwright e2e, audit UI, server mock S3/Midtrans/Brevo
 packages/shared  Enum, kode error, format tanggal/uang, validasi bersama
 infra/           Compose dev/prod/staging, Dockerfile, Caddy, deploy.sh
 scripts/         check-no-comments
@@ -71,6 +72,15 @@ bun run audit
 ```
 
 Test API memakai database `marketplace_test` (dibuat otomatis oleh init Compose). Override dengan `TEST_DATABASE_URL` dan `TEST_DATABASE_MIGRATOR_URL`.
+
+## Test e2e (Playwright)
+
+```bash
+bun run --cwd apps/e2e e2e        # alur PRD 24.5: daftar sampai admin memproses penarikan
+bun run --cwd apps/e2e e2e:audit  # alur di atas, lalu screenshot semua halaman desktop dan mobile
+```
+
+Playwright menyalakan stack sendiri (`apps/e2e/support/stack.ts`): build web, reset database `preloved_e2e`, migration, seed, lalu API di port 3101, web di port 3100, dan mock S3/Midtrans/Brevo di port 8433–8434. Perlu Postgres lokal dengan role `migrator` dan `app_user`. Superuser default adalah `postgresql://postgres:postgres@localhost:5432/postgres`; ganti dengan `E2E_DATABASE_ADMIN_URL`. Screenshot tersimpan di `apps/e2e/screenshots/`. Detail ada di ADR 0019.
 
 ## Database
 

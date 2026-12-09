@@ -17,3 +17,5 @@ infra/.deployed-*
 .playwright/
 playwright-report/
 test-results/
+apps/e2e/.logs/
+apps/e2e/screenshots/

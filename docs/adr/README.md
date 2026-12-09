@@ -20,5 +20,6 @@
 | [0016](0016-container-compose-dan-caddy.md) | Image container, compose produksi/staging, dan Caddy edge |
 | [0017](0017-sentry-web.md) | Sentry untuk web Next.js |
 | [0018](0018-hasil-review-keamanan.md) | Keputusan dari review keamanan Rilis 1 |
+| [0019](0019-e2e-playwright.md) | Test e2e Playwright dengan server mock |
 
 Format: konteks singkat, keputusan, konsekuensi. Tambahkan file baru dengan nomor berikutnya.
