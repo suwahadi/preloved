@@ -19,5 +19,6 @@
 | [0015](0015-panel-admin-web-dan-seed-pesanan-demo.md) | Panel admin web dan seed pesanan demo |
 | [0016](0016-container-compose-dan-caddy.md) | Image container, compose produksi/staging, dan Caddy edge |
 | [0017](0017-sentry-web.md) | Sentry untuk web Next.js |
+| [0018](0018-hasil-review-keamanan.md) | Keputusan dari review keamanan Rilis 1 |
 
 Format: konteks singkat, keputusan, konsekuensi. Tambahkan file baru dengan nomor berikutnya.

@@ -17,7 +17,7 @@ scripts/         check-no-comments
 docs/            PRD, ADR, deployment, runbook
 ```
 
-Deploy ke VPS: [`docs/deployment.md`](docs/deployment.md). Operasi harian dan restore: [`docs/runbook.md`](docs/runbook.md).
+Deploy ke VPS: [`docs/deployment.md`](docs/deployment.md). Operasi harian dan restore: [`docs/runbook.md`](docs/runbook.md). Hasil review keamanan: [`docs/security-review.md`](docs/security-review.md).
 
 ## Kebutuhan
 

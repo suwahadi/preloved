@@ -163,6 +163,6 @@ Jadwal: Januari, April, Juli, Oktober. Catat hasil di tabel bagian 6.3.
 |---|---|
 | Password DB | `ALTER ROLE app_user PASSWORD '...'` di psql, ubah `APP_DB_PASSWORD` dan `DATABASE_URL`, lalu `infra/deploy.sh`. |
 | `S3_*` | Ubah di file env, lalu `infra/deploy.sh` (config SeaweedFS dibuat ulang). Restart `seaweedfs` jika perlu. |
-| Kunci enkripsi rekening | Tambah versi baru di `BANK_ENCRYPTION_KEYS` (jangan hapus versi lama), ubah `BANK_ENCRYPTION_ACTIVE_VERSION`, deploy. Data lama tetap terbaca dengan versi lama. |
+| Kunci enkripsi rekening | Tambah versi baru di `BANK_ENCRYPTION_KEYS` (jangan hapus versi lama), ubah `BANK_ENCRYPTION_ACTIVE_VERSION`, deploy. Lalu jalankan `infra/compose.sh prod run --rm api bun src/cli/bank-reencrypt.ts` (job `bank.reencrypt` juga berjalan setiap hari 04:45). Setelah output menunjukkan 0 rekening dan 0 snapshot pada jalan berikutnya, versi lama boleh dihapus dari file env. |
 | `OAUTH_STATE_SECRET` | Ganti dan deploy. Login Google yang sedang berjalan harus diulang. |
 | Midtrans, Brevo, Google, Turnstile, Sentry | Ganti di dashboard penyedia, ubah file env, deploy. |
