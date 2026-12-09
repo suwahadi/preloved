@@ -61,6 +61,15 @@ describe("demo order seed", () => {
       Array<{ count: number }>
     >`select count(*)::int as count from reviews`;
     expect(reviewCount?.count).toBe(1);
+    const ledgerTimes = await harness.sql<
+      Array<{ entry_type: string; created_at: Date }>
+    >`select entry_type, created_at from wallet_ledger_entries where user_id = ${seller.userId} order by created_at, id`;
+    const holdTimes = ledgerTimes
+      .filter((row) => row.entry_type === "escrow_hold")
+      .map((row) => row.created_at.getTime());
+    expect(holdTimes).toEqual([soldAt.getTime(), soldAt.getTime()]);
+    const releaseTime = ledgerTimes.find((row) => row.entry_type === "escrow_release")?.created_at.getTime();
+    expect(releaseTime).toBe(soldAt.getTime() + 4 * 24 * 60 * 60 * 1000);
 
     const run = await runWalletReconciliation();
     expect(run.status).toBe("ok");

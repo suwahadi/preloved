@@ -120,6 +120,7 @@ export async function seedDemoOrders(sales: DemoSale[], buyers: DemoBuyer[]): Pr
   ];
   const { cityNames, provinceNames } = await regionNames(codes);
   let created = 0;
+  const postings: Array<{ at: Date; entries: LedgerEntryInput[] }> = [];
   for (const [index, sale] of sales.entries()) {
     const buyer = buyers[index % buyers.length];
     if (!buyer || buyer.id === sale.sellerId) continue;
@@ -212,10 +213,7 @@ export async function seedDemoOrders(sales: DemoSale[], buyers: DemoBuyer[]): Pr
           createdAt: step.at,
         })),
       );
-      const ledgerOrder = { id: orderId, sellerId: sale.sellerId, totalAmount, orderNumber, fee };
-      await postLedgerEntries(tx, [escrowHold(ledgerOrder)]);
       if (completedAt) {
-        await postLedgerEntries(tx, escrowRelease(ledgerOrder));
         const comment = reviewComments[index % reviewComments.length] ?? null;
         await tx.insert(reviews).values({
           id: Bun.randomUUIDv7(),
@@ -228,7 +226,16 @@ export async function seedDemoOrders(sales: DemoSale[], buyers: DemoBuyer[]): Pr
         });
       }
     });
+    const ledgerOrder = { id: orderId, sellerId: sale.sellerId, totalAmount, orderNumber, fee };
+    postings.push({ at: paidAt, entries: [escrowHold(ledgerOrder)] });
+    if (completedAt) postings.push({ at: completedAt, entries: escrowRelease(ledgerOrder) });
     created += 1;
+  }
+  postings.sort((left, right) => left.at.getTime() - right.at.getTime());
+  for (const posting of postings) {
+    await db.transaction(async (tx) => {
+      await postLedgerEntries(tx, posting.entries, { at: posting.at });
+    });
   }
   return created;
 }

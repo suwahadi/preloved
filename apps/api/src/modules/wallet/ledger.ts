@@ -35,7 +35,11 @@ export function applyEntry(balances: Balances, entry: LedgerEntryInput): Balance
   return { ...balances, [entry.bucket]: balances[entry.bucket] + delta };
 }
 
-export async function postLedgerEntries(tx: Transaction, entries: LedgerEntryInput[]): Promise<number> {
+export async function postLedgerEntries(
+  tx: Transaction,
+  entries: LedgerEntryInput[],
+  options: { at?: Date } = {},
+): Promise<number> {
   const effective = entries.filter((entry) => entry.amount > 0);
   for (const entry of effective) {
     if (!Number.isSafeInteger(entry.amount)) throw new Error("ledger amount must be a safe integer");
@@ -69,7 +73,7 @@ export async function postLedgerEntries(tx: Transaction, entries: LedgerEntryInp
     ]),
   );
 
-  const at = now();
+  const at = options.at ?? now();
   const rows: Array<typeof walletLedgerEntries.$inferInsert> = [];
   for (const entry of pending) {
     const current = balances.get(entry.userId);
