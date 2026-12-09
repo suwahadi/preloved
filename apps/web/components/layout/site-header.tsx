@@ -1,7 +1,7 @@
 import Link from "next/link";
-import { buttonVariants } from "@/components/ui/button";
 import type { CurrentUser } from "@/lib/api/server";
 import { copy } from "@/lib/copy";
+import { GuestAuthLinks } from "./guest-auth-links";
 import { HeaderNav } from "./header-nav";
 import { SearchBar } from "./search-bar";
 
@@ -21,17 +21,7 @@ export function SiteHeader({ me }: { me: CurrentUser | null }) {
               user={{ name: me.user.name, email: me.user.email, isAdmin: me.user.role === "admin" }}
             />
           ) : (
-            <>
-              <Link
-                href="/login"
-                className={buttonVariants({ variant: "ghost", className: "h-9 rounded-full px-4" })}
-              >
-                {copy.common.login}
-              </Link>
-              <Link href="/register" className={buttonVariants({ className: "h-9 rounded-full px-4" })}>
-                {copy.common.register}
-              </Link>
-            </>
+            <GuestAuthLinks />
           )}
         </nav>
       </div>

@@ -7,6 +7,7 @@ import { track } from "@/lib/analytics";
 import { api } from "@/lib/api/client";
 import { unwrap } from "@/lib/api/errors";
 import { copy } from "@/lib/copy";
+import { loginHref, returnPathFor, withIntent } from "@/lib/navigation";
 import { cn } from "@/lib/utils";
 
 type FavoriteButtonProps = {
@@ -31,10 +32,18 @@ export function FavoriteButton({
   const [favorited, setFavorited] = useState(initialFavorited);
   const [count, setCount] = useState(initialCount);
   const [pending, setPending] = useState(false);
+  const [server, setServer] = useState({ favorited: initialFavorited, count: initialCount });
+  if (server.favorited !== initialFavorited || server.count !== initialCount) {
+    setServer({ favorited: initialFavorited, count: initialCount });
+    setFavorited(initialFavorited);
+    setCount(initialCount);
+  }
 
   async function toggle() {
     if (!signedIn) {
-      router.push(`/login?next=${encodeURIComponent(pathname)}`);
+      router.push(
+        loginHref(withIntent(returnPathFor(pathname, window.location.search), "favorite", productId)),
+      );
       return;
     }
     if (pending) return;

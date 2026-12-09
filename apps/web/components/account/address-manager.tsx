@@ -5,8 +5,11 @@ import { type FormEvent, useEffect, useState } from "react";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
+import { useConfirm } from "@/components/ui/confirm-dialog";
 import { FormField } from "@/components/ui/form-field";
 import { SelectField, TextareaField } from "@/components/ui/select-field";
+import { StatusBadge } from "@/components/ui/status-badge";
+import { useToast } from "@/components/ui/toast";
 import type { Address, Province } from "@/lib/api/account";
 import { api } from "@/lib/api/client";
 import { unwrap } from "@/lib/api/errors";
@@ -230,34 +233,47 @@ function AddressForm({
 export function AddressManager({ addresses, provinces }: { addresses: Address[]; provinces: Province[] }) {
   const router = useRouter();
   const [editing, setEditing] = useState<string | "new" | null>(addresses.length === 0 ? "new" : null);
-  const [message, setMessage] = useState<string | null>(null);
-  const mutate = useAction(async (action: () => Promise<unknown>) => action());
+  const confirm = useConfirm();
+  const toast = useToast();
+  const dialogs = copy.dialogs;
+  const mutate = useAction(async (action: () => Promise<unknown>) => action(), { errorToast: true });
 
   function finish() {
     setEditing(null);
-    setMessage(copy.addresses.saved);
+    toast.success(copy.addresses.saved);
     router.refresh();
   }
 
   async function makeDefault(id: string, field: "is_default_shipping" | "is_default_origin") {
-    setMessage(null);
     const result = await mutate.run(() =>
       unwrap(api.users.me.addresses[":id"].$patch({ param: { id }, json: { [field]: true } })),
     );
-    if (result) router.refresh();
+    if (result) {
+      toast.success(dialogs.defaultAddress.done);
+      router.refresh();
+    }
   }
 
-  async function remove(id: string) {
-    if (!window.confirm(copy.addresses.confirmRemove)) return;
-    setMessage(null);
-    const result = await mutate.run(() => unwrap(api.users.me.addresses[":id"].$delete({ param: { id } })));
-    if (result) router.refresh();
+  async function remove(address: Address) {
+    const confirmed = await confirm({
+      title: dialogs.removeAddress.title,
+      description: dialogs.removeAddress.body,
+      confirmLabel: dialogs.removeAddress.action,
+      tone: "danger",
+      details: [{ label: address.label, value: `${address.recipient_name} · ${address.city.display_name}` }],
+    });
+    if (!confirmed) return;
+    const result = await mutate.run(() =>
+      unwrap(api.users.me.addresses[":id"].$delete({ param: { id: address.id } })),
+    );
+    if (result) {
+      toast.success(dialogs.removeAddress.done);
+      router.refresh();
+    }
   }
 
   return (
     <div className="flex flex-col gap-4">
-      {message ? <Alert variant="success">{message}</Alert> : null}
-      {mutate.error ? <Alert variant="error">{mutate.error}</Alert> : null}
       {addresses.length === 0 && editing !== "new" ? (
         <p className="text-sm text-muted-foreground">{copy.addresses.empty}</p>
       ) : null}
@@ -278,14 +294,10 @@ export function AddressManager({ addresses, provinces }: { addresses: Address[];
               <div className="flex flex-wrap items-center gap-2">
                 <p className="font-semibold">{address.label}</p>
                 {address.is_default_shipping ? (
-                  <span className="rounded-full bg-success px-2 py-0.5 text-xs text-success-foreground">
-                    {copy.addresses.defaultShipping}
-                  </span>
+                  <StatusBadge tone="info">{copy.addresses.defaultShipping}</StatusBadge>
                 ) : null}
                 {address.is_default_origin ? (
-                  <span className="rounded-full bg-muted px-2 py-0.5 text-xs">
-                    {copy.addresses.defaultOrigin}
-                  </span>
+                  <StatusBadge tone="info">{copy.addresses.defaultOrigin}</StatusBadge>
                 ) : null}
               </div>
               <p className="mt-1">
@@ -319,12 +331,7 @@ export function AddressManager({ addresses, provinces }: { addresses: Address[];
                     {copy.addresses.makeDefaultOrigin}
                   </Button>
                 )}
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  disabled={mutate.pending}
-                  onClick={() => remove(address.id)}
-                >
+                <Button size="sm" variant="ghost" disabled={mutate.pending} onClick={() => remove(address)}>
                   {copy.addresses.remove}
                 </Button>
               </div>

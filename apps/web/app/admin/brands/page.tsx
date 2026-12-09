@@ -15,6 +15,7 @@ import { BrandMergeForm } from "@/components/admin/brand-merge-form";
 import { adminQuery, type SearchParams } from "@/lib/admin-query";
 import { loadAdminBrands } from "@/lib/api/admin";
 import { adminCopy } from "@/lib/copy/admin";
+import { brandTone } from "@/lib/status-tones";
 
 export const metadata: Metadata = { title: adminCopy.nav.brands };
 
@@ -67,9 +68,7 @@ export default async function AdminBrandsPage({ searchParams }: { searchParams: 
               </Cell>
               <Cell>{brand.product_count}</Cell>
               <Cell>
-                <StatusPill tone={brand.status === "pending" ? "warn" : "neutral"}>
-                  {labels.brandStatus[brand.status]}
-                </StatusPill>
+                <StatusPill tone={brandTone[brand.status]}>{labels.brandStatus[brand.status]}</StatusPill>
                 {brand.merged_into ? (
                   <span className="block text-xs text-muted-foreground">
                     {copy.mergedInto(brand.merged_into.name)}

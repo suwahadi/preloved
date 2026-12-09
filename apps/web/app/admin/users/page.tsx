@@ -14,6 +14,7 @@ import {
 import { adminQuery, type SearchParams } from "@/lib/admin-query";
 import { loadAdminUsers } from "@/lib/api/admin";
 import { adminCopy } from "@/lib/copy/admin";
+import { userTone } from "@/lib/status-tones";
 
 export const metadata: Metadata = { title: adminCopy.nav.users };
 
@@ -82,13 +83,9 @@ export default async function AdminUsersPage({ searchParams }: { searchParams: P
               </Cell>
               <Cell>
                 <span className="flex flex-wrap gap-1">
-                  <StatusPill
-                    tone={user.status === "active" ? "good" : user.status === "suspended" ? "bad" : "neutral"}
-                  >
-                    {labels.userStatus[user.status]}
-                  </StatusPill>
+                  <StatusPill tone={userTone[user.status]}>{labels.userStatus[user.status]}</StatusPill>
                   {user.role === "admin" ? (
-                    <StatusPill tone="warn">{labels.userRole.admin}</StatusPill>
+                    <StatusPill tone="info">{labels.userRole.admin}</StatusPill>
                   ) : null}
                 </span>
               </Cell>

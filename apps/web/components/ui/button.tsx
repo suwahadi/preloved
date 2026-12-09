@@ -1,5 +1,5 @@
 import { cva, type VariantProps } from "class-variance-authority";
-import type { ButtonHTMLAttributes } from "react";
+import type { ComponentProps } from "react";
 import { cn } from "@/lib/utils";
 
 const buttonStyles = cva(
@@ -27,7 +27,7 @@ export function buttonVariants(options?: Parameters<typeof buttonStyles>[0]): st
   return cn(buttonStyles(options));
 }
 
-export type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & VariantProps<typeof buttonStyles>;
+export type ButtonProps = ComponentProps<"button"> & VariantProps<typeof buttonStyles>;
 
 export function Button({ className, variant, size, type = "button", ...props }: ButtonProps) {
   return <button type={type} className={cn(buttonVariants({ variant, size }), className)} {...props} />;

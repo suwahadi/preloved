@@ -5,7 +5,7 @@ import { AuthCard } from "@/components/auth/auth-card";
 import { RegisterForm } from "@/components/auth/register-form";
 import { getCurrentUser } from "@/lib/api/server";
 import { copy } from "@/lib/copy";
-import { safeNextPath } from "@/lib/navigation";
+import { loginHref, safeNextPath } from "@/lib/navigation";
 import { firstParam, type SearchParams } from "@/lib/search-params";
 
 export const metadata: Metadata = { title: copy.common.register, robots: { index: false, follow: true } };
@@ -19,7 +19,7 @@ export default async function RegisterPage({ searchParams }: { searchParams: Sea
       description={
         <>
           {copy.auth.registerSubtitle}{" "}
-          <Link href={`/login?next=${encodeURIComponent(next)}`} className="text-primary hover:underline">
+          <Link href={loginHref(next)} className="text-primary hover:underline">
             {copy.common.login}
           </Link>
         </>

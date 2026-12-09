@@ -5,6 +5,7 @@ import { AdminPagination, AdminShell, EmptyState, StatusPill } from "@/component
 import { adminQuery, type SearchParams } from "@/lib/admin-query";
 import { loadReconciliationRuns } from "@/lib/api/admin";
 import { adminCopy } from "@/lib/copy/admin";
+import { reconciliationTone } from "@/lib/status-tones";
 
 export const metadata: Metadata = { title: adminCopy.nav.reconciliation };
 
@@ -29,7 +30,7 @@ export default async function AdminReconciliationPage({
           {result.data.map((run) => (
             <li key={run.id} className="flex flex-col gap-2 rounded-lg border border-border p-4">
               <div className="flex flex-wrap items-center gap-3">
-                <StatusPill tone={run.status === "ok" ? "good" : "bad"}>
+                <StatusPill tone={reconciliationTone[run.status]}>
                   {adminCopy.labels.reconciliationStatus[run.status]}
                 </StatusPill>
                 <time dateTime={run.run_at} className="text-sm">

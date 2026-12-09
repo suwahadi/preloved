@@ -5,6 +5,7 @@ import { type FormEvent, useId, useRef, useState } from "react";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { SelectField, TextareaField } from "@/components/ui/select-field";
+import { useToast } from "@/components/ui/toast";
 import type { ReportTargetType } from "@/lib/api/chat-types";
 import { api } from "@/lib/api/client";
 import { unwrap } from "@/lib/api/errors";
@@ -29,7 +30,7 @@ export function ReportButton({
   const id = useId();
   const [reason, setReason] = useState<keyof typeof copy.report.reasons>("other");
   const [note, setNote] = useState("");
-  const [sent, setSent] = useState(false);
+  const toast = useToast();
   const submit = useAction(async () =>
     unwrap(
       api.reports.$post({
@@ -39,7 +40,6 @@ export function ReportButton({
   );
 
   function open() {
-    setSent(false);
     submit.reset();
     dialog.current?.showModal();
   }
@@ -47,8 +47,9 @@ export function ReportButton({
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (await submit.run()) {
-      setSent(true);
       setNote("");
+      dialog.current?.close();
+      toast.success(copy.report.sent);
     }
   }
 
@@ -75,42 +76,33 @@ export function ReportButton({
         <h2 id={`${id}-title`} className="text-lg font-semibold">
           {label}
         </h2>
-        {sent ? (
-          <div className="mt-4 flex flex-col gap-4">
-            <Alert variant="success">{copy.report.sent}</Alert>
-            <Button variant="outline" onClick={() => dialog.current?.close()}>
-              {copy.report.close}
+        <form onSubmit={onSubmit} className="mt-4 flex flex-col gap-4" noValidate>
+          {submit.error && !submit.fieldErrors.note ? <Alert variant="error">{submit.error}</Alert> : null}
+          <SelectField
+            id={`${id}-reason`}
+            label={copy.report.reason}
+            value={reason}
+            options={reasons.map(([value, text]) => ({ value, label: text }))}
+            onChange={(event) => setReason(event.target.value as keyof typeof copy.report.reasons)}
+          />
+          <TextareaField
+            id={`${id}-note`}
+            label={copy.report.note}
+            value={note}
+            maxLength={1000}
+            rows={3}
+            onChange={(event) => setNote(event.target.value)}
+            error={submit.fieldErrors.note}
+          />
+          <div className="flex justify-end gap-2">
+            <Button type="button" variant="outline" onClick={() => dialog.current?.close()}>
+              {copy.offer.cancel}
+            </Button>
+            <Button type="submit" disabled={submit.pending}>
+              {copy.report.submit}
             </Button>
           </div>
-        ) : (
-          <form onSubmit={onSubmit} className="mt-4 flex flex-col gap-4" noValidate>
-            {submit.error ? <Alert variant="error">{submit.error}</Alert> : null}
-            <SelectField
-              id={`${id}-reason`}
-              label={copy.report.reason}
-              value={reason}
-              options={reasons.map(([value, text]) => ({ value, label: text }))}
-              onChange={(event) => setReason(event.target.value as keyof typeof copy.report.reasons)}
-            />
-            <TextareaField
-              id={`${id}-note`}
-              label={copy.report.note}
-              value={note}
-              maxLength={1000}
-              rows={3}
-              onChange={(event) => setNote(event.target.value)}
-              error={submit.fieldErrors.note}
-            />
-            <div className="flex justify-end gap-2">
-              <Button type="button" variant="outline" onClick={() => dialog.current?.close()}>
-                {copy.offer.cancel}
-              </Button>
-              <Button type="submit" disabled={submit.pending}>
-                {copy.report.submit}
-              </Button>
-            </div>
-          </form>
-        )}
+        </form>
       </dialog>
     </>
   );

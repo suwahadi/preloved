@@ -16,6 +16,7 @@ import { WalletAdjustmentForm } from "@/components/admin/wallet-adjustment-form"
 import { loadAdminUser } from "@/lib/api/admin";
 import { getCurrentUser } from "@/lib/api/server";
 import { adminCopy } from "@/lib/copy/admin";
+import { userTone } from "@/lib/status-tones";
 
 export const metadata: Metadata = { title: adminCopy.nav.users };
 
@@ -52,11 +53,7 @@ export default async function AdminUserPage({ params }: { params: Promise<{ id: 
       }
     >
       <div className="flex flex-wrap gap-2">
-        <StatusPill
-          tone={user.status === "active" ? "good" : user.status === "suspended" ? "bad" : "neutral"}
-        >
-          {labels.userStatus[user.status]}
-        </StatusPill>
+        <StatusPill tone={userTone[user.status]}>{labels.userStatus[user.status]}</StatusPill>
         <StatusPill>{labels.userRole[user.role]}</StatusPill>
       </div>
       <DefinitionList
@@ -121,13 +118,13 @@ export default async function AdminUserPage({ params }: { params: Promise<{ id: 
                 <Cell>{account.account_holder_name}</Cell>
                 <Cell>
                   <span className="flex flex-wrap gap-1">
-                    <StatusPill tone={account.is_verified ? "good" : "warn"}>
+                    <StatusPill tone={account.is_verified ? "success" : "warning"}>
                       {account.is_verified
                         ? adminCopy.withdrawals.verified
                         : adminCopy.withdrawals.unverified}
                     </StatusPill>
                     {account.shared_account_owners > 0 ? (
-                      <StatusPill tone="bad">
+                      <StatusPill tone="danger">
                         {adminCopy.withdrawals.sharedOwners(account.shared_account_owners)}
                       </StatusPill>
                     ) : null}

@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { api } from "@/lib/api/client";
@@ -16,13 +15,14 @@ export function NotificationPreferencesForm({
 }) {
   const [emailOffers, setEmailOffers] = useState(initial.email_offers);
   const [emailChat, setEmailChat] = useState(initial.email_chat);
-  const [saved, setSaved] = useState(false);
-  const save = useAction(async () =>
-    unwrap(
-      api.users.me["notification-preferences"].$patch({
-        json: { email_offers: emailOffers, email_chat: emailChat },
-      }),
-    ),
+  const save = useAction(
+    async () =>
+      unwrap(
+        api.users.me["notification-preferences"].$patch({
+          json: { email_offers: emailOffers, email_chat: emailChat },
+        }),
+      ),
+    { successToast: copy.account.preferencesSaved, errorToast: true },
   );
 
   return (
@@ -30,13 +30,10 @@ export function NotificationPreferencesForm({
       className="flex flex-col gap-4"
       onSubmit={async (event) => {
         event.preventDefault();
-        setSaved(false);
-        if (await save.run()) setSaved(true);
+        await save.run();
       }}
     >
       <p className="text-sm text-muted-foreground">{copy.account.notificationsBody}</p>
-      {saved ? <Alert variant="success">{copy.account.preferencesSaved}</Alert> : null}
-      {save.error ? <Alert variant="error">{save.error}</Alert> : null}
       <Checkbox
         id="email_offers"
         label={copy.account.emailOffers}

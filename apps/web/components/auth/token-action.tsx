@@ -9,14 +9,53 @@ import { api } from "@/lib/api/client";
 import { unwrap } from "@/lib/api/errors";
 import { copy } from "@/lib/copy";
 import { useAction } from "@/lib/hooks/use-action";
+import { safeNextPath } from "@/lib/navigation";
 
 export type TokenActionKind = "verify-email" | "email-change-confirm" | "email-change-cancel";
 
-const runners: Record<TokenActionKind, (token: string) => Promise<unknown>> = {
-  "verify-email": (token) => unwrap(api.auth["verify-email"].$post({ json: { token } })),
-  "email-change-confirm": (token) => unwrap(api.users.me["email-change"].confirm.$post({ json: { token } })),
-  "email-change-cancel": (token) => unwrap(api.users.me["email-change"].cancel.$post({ json: { token } })),
+type TokenOutcome = { next: string | null };
+
+const REDIRECT_SECONDS = 3;
+
+const runners: Record<TokenActionKind, (token: string) => Promise<TokenOutcome>> = {
+  "verify-email": async (token) => {
+    const result = await unwrap(api.auth["verify-email"].$post({ json: { token } }));
+    return { next: safeNextPath(result.data.next, "") || null };
+  },
+  "email-change-confirm": async (token) => {
+    await unwrap(api.users.me["email-change"].confirm.$post({ json: { token } }));
+    return { next: null };
+  },
+  "email-change-cancel": async (token) => {
+    await unwrap(api.users.me["email-change"].cancel.$post({ json: { token } }));
+    return { next: null };
+  },
 };
+
+function RedirectCountdown({ href }: { href: string }) {
+  const router = useRouter();
+  const [seconds, setSeconds] = useState(REDIRECT_SECONDS);
+
+  useEffect(() => {
+    if (seconds <= 0) {
+      router.replace(href);
+      return;
+    }
+    const timer = window.setTimeout(() => setSeconds((value) => value - 1), 1000);
+    return () => window.clearTimeout(timer);
+  }, [seconds, href, router]);
+
+  return (
+    <>
+      <Link href={href} replace className={buttonVariants()}>
+        {copy.auth.continue}
+      </Link>
+      <p aria-live="polite" className="text-center text-sm text-muted-foreground">
+        {copy.auth.redirectingIn(Math.max(seconds, 0))}
+      </p>
+    </>
+  );
+}
 
 type TokenActionProps = {
   kind: TokenActionKind;
@@ -40,7 +79,7 @@ export function TokenAction({
   successLabel = copy.auth.goHome,
 }: TokenActionProps) {
   const router = useRouter();
-  const [done, setDone] = useState(false);
+  const [outcome, setOutcome] = useState<TokenOutcome | null>(null);
   const started = useRef(false);
   const action = useAction(async () => {
     if (!token) throw new Error("missing token");
@@ -53,7 +92,7 @@ export function TokenAction({
     started.current = true;
     void run().then((result) => {
       if (result !== undefined) {
-        setDone(true);
+        setOutcome(result);
         router.refresh();
       }
     });
@@ -61,13 +100,17 @@ export function TokenAction({
 
   if (!token) return <Alert variant="error">{copy.auth.verifyMissingToken}</Alert>;
 
-  if (done) {
+  if (outcome) {
     return (
       <div className="flex flex-col gap-4">
         <Alert variant="success">{successText}</Alert>
-        <Link href={successHref} className={buttonVariants()}>
-          {successLabel}
-        </Link>
+        {outcome.next ? (
+          <RedirectCountdown href={outcome.next} />
+        ) : (
+          <Link href={successHref} className={buttonVariants()}>
+            {successLabel}
+          </Link>
+        )}
       </div>
     );
   }
@@ -82,8 +125,9 @@ export function TokenAction({
           variant="destructive"
           disabled={action.pending}
           onClick={async () => {
-            if ((await run()) !== undefined) {
-              setDone(true);
+            const result = await run();
+            if (result !== undefined) {
+              setOutcome(result);
               router.refresh();
             }
           }}

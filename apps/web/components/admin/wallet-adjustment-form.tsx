@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { type FormEvent, useState } from "react";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { useConfirm } from "@/components/ui/confirm-dialog";
 import { FormField } from "@/components/ui/form-field";
 import { SelectField, TextareaField } from "@/components/ui/select-field";
 import { api } from "@/lib/api/client";
@@ -25,27 +26,43 @@ export function WalletAdjustmentForm({ userId }: { userId: string }) {
   const [amount, setAmount] = useState("");
   const [reason, setReason] = useState("");
   const [key, setKey] = useState(() => crypto.randomUUID());
-  const [done, setDone] = useState(false);
-  const adjust = useAction(async () =>
-    unwrap(
-      api.admin.wallets[":userId"].adjustments.$post({
-        param: { userId },
-        header: { "idempotency-key": key },
-        json: { bucket, direction, amount: Number(amount), reason: reason.trim() },
-      }),
-    ),
+  const confirm = useConfirm();
+  const text = adminCopy.confirmations.adjustment;
+  const adjust = useAction(
+    async () =>
+      unwrap(
+        api.admin.wallets[":userId"].adjustments.$post({
+          param: { userId },
+          header: { "idempotency-key": key },
+          json: { bucket, direction, amount: Number(amount), reason: reason.trim() },
+        }),
+      ),
+    { successToast: text.done },
   );
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const summary = `${direction === "credit" ? "+" : "−"}${formatRupiah(Number(amount))} (${walletBucketLabels[bucket]})`;
-    if (!window.confirm(copy.adjustmentConfirm(summary))) return;
-    setDone(false);
+    const confirmed = await confirm({
+      title: text.title,
+      description: text.body,
+      confirmLabel: copy.adjustmentSubmit,
+      tone: "danger",
+      typeToConfirm: text.word,
+      details: [
+        {
+          label: adminCopy.common.amount,
+          value: `${direction === "credit" ? "+" : "−"}${formatRupiah(Number(amount))}`,
+        },
+        { label: copy.bucket, value: walletBucketLabels[bucket] },
+        { label: copy.direction, value: adminCopy.labels.direction[direction] },
+        { label: adminCopy.common.reason, value: reason.trim() },
+      ],
+    });
+    if (!confirmed) return;
     if (await adjust.run()) {
       setKey(crypto.randomUUID());
       setAmount("");
       setReason("");
-      setDone(true);
       router.refresh();
     }
   }
@@ -90,7 +107,6 @@ export function WalletAdjustmentForm({ userId }: { userId: string }) {
       {adjust.error && Object.keys(adjust.fieldErrors).length === 0 ? (
         <Alert variant="error">{adjust.error}</Alert>
       ) : null}
-      {done ? <Alert variant="success">{copy.adjustmentDone}</Alert> : null}
       <Button
         type="submit"
         className="self-start"

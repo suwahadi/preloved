@@ -14,6 +14,7 @@ import {
 import { adminQuery, type SearchParams } from "@/lib/admin-query";
 import { loadAdminReviews } from "@/lib/api/admin";
 import { adminCopy } from "@/lib/copy/admin";
+import { reviewTone } from "@/lib/status-tones";
 
 export const metadata: Metadata = { title: adminCopy.nav.reviews };
 
@@ -83,11 +84,11 @@ export default async function AdminReviewsPage({ searchParams }: { searchParams:
               </Cell>
               <Cell>
                 <span className="flex flex-wrap gap-1">
-                  <StatusPill tone={review.status === "hidden" ? "bad" : "good"}>
+                  <StatusPill tone={reviewTone[review.status]}>
                     {reviewStatusLabels[review.status]}
                   </StatusPill>
                   {review.report_count > 0 ? (
-                    <StatusPill tone="warn">{copy.reportCount(review.report_count)}</StatusPill>
+                    <StatusPill tone="warning">{copy.reportCount(review.report_count)}</StatusPill>
                   ) : null}
                 </span>
               </Cell>

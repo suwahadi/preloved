@@ -1,14 +1,16 @@
-import { formatDateTimeWib, formatRupiah } from "@preloved/shared";
+import { type DisputeStatus, formatDateTimeWib, formatRupiah } from "@preloved/shared";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { Alert } from "@/components/ui/alert";
+import { StatusBadge } from "@/components/ui/status-badge";
 import { copy } from "@/lib/copy";
+import { disputeTone } from "@/lib/status-tones";
 import { cn } from "@/lib/utils";
 
 type Attachment = { media_id: string; thumb_url: string; large_url: string };
 
 export type DisputeViewData = {
-  status: string;
+  status: DisputeStatus;
   status_label: string;
   reason_label: string;
   description: string;
@@ -66,7 +68,7 @@ export function DisputeView({
         <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
           <Row
             label={copy.disputes.status}
-            value={<span className="font-semibold">{dispute.status_label}</span>}
+            value={<StatusBadge tone={disputeTone[dispute.status]}>{dispute.status_label}</StatusBadge>}
           />
           <Row
             label={copy.disputes.order}

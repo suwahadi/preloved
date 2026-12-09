@@ -8,6 +8,7 @@ import { ListingView } from "@/components/catalog/listing-view";
 import { BlockButton } from "@/components/moderation/block-button";
 import { ReportButton } from "@/components/moderation/report-button";
 import { buttonVariants } from "@/components/ui/button";
+import { StatusBadge } from "@/components/ui/status-badge";
 import { loadSeller, loadSellerProducts, loadSellerReviews, lookupRedirect } from "@/lib/api/catalog";
 import { loadBlockedUsers } from "@/lib/api/chat";
 import { getCurrentUser } from "@/lib/api/server";
@@ -80,9 +81,9 @@ export default async function SellerPage({
             </p>
             {seller.bio ? <p className="mt-2 max-w-2xl whitespace-pre-line text-sm">{seller.bio}</p> : null}
             {seller.on_vacation && seller.vacation_ends_at ? (
-              <p className="mt-2 inline-block rounded-full bg-warning px-3 py-1 text-xs text-warning-foreground">
+              <StatusBadge tone="warning" className="mt-2 whitespace-normal">
                 {copy.seller.onVacation(formatDateWib(seller.vacation_ends_at))}
-              </p>
+              </StatusBadge>
             ) : null}
           </div>
           {seller.is_self ? (

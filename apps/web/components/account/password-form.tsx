@@ -1,7 +1,6 @@
 "use client";
 
 import { type FormEvent, useState } from "react";
-import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { FormField } from "@/components/ui/form-field";
 import { api } from "@/lib/api/client";
@@ -12,20 +11,19 @@ import { useAction } from "@/lib/hooks/use-action";
 export function PasswordForm({ hasPassword }: { hasPassword: boolean }) {
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
-  const [done, setDone] = useState(false);
-  const change = useAction(async () =>
-    unwrap(
-      api.users.me.password.$patch({
-        json: { new_password: newPassword, ...(hasPassword ? { current_password: currentPassword } : {}) },
-      }),
-    ),
+  const change = useAction(
+    async () =>
+      unwrap(
+        api.users.me.password.$patch({
+          json: { new_password: newPassword, ...(hasPassword ? { current_password: currentPassword } : {}) },
+        }),
+      ),
+    { successToast: copy.account.passwordChanged, errorToast: "unlessFieldErrors" },
   );
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setDone(false);
     if (await change.run()) {
-      setDone(true);
       setCurrentPassword("");
       setNewPassword("");
     }
@@ -35,10 +33,6 @@ export function PasswordForm({ hasPassword }: { hasPassword: boolean }) {
   return (
     <form onSubmit={onSubmit} className="flex flex-col gap-4" noValidate>
       {!hasPassword ? <p className="text-sm text-muted-foreground">{copy.account.setPasswordBody}</p> : null}
-      {done ? <Alert variant="success">{copy.account.passwordChanged}</Alert> : null}
-      {change.error && !fieldErrors.current_password && !fieldErrors.new_password ? (
-        <Alert variant="error">{change.error}</Alert>
-      ) : null}
       {hasPassword ? (
         <FormField
           id="current_password"

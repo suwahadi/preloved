@@ -6,10 +6,12 @@ import { Pagination } from "@/components/catalog/pagination";
 import { ListingActions } from "@/components/dashboard/listing-actions";
 import { Alert } from "@/components/ui/alert";
 import { buttonVariants } from "@/components/ui/button";
+import { StatusBadge } from "@/components/ui/status-badge";
 import { loadOwnerProducts } from "@/lib/api/account";
 import { getCurrentUser } from "@/lib/api/server";
 import { copy } from "@/lib/copy";
 import { firstParam, type SearchParams } from "@/lib/search-params";
+import { productTone } from "@/lib/status-tones";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
@@ -86,9 +88,11 @@ export default async function MyProductsPage({ searchParams }: { searchParams: S
                   >
                     {product.title}
                   </Link>
-                  <p>
-                    {formatRupiah(product.price)} ·{" "}
-                    <span className="text-muted-foreground">{productStatusLabels[product.status]}</span>
+                  <p className="flex flex-wrap items-center gap-2">
+                    {formatRupiah(product.price)}
+                    <StatusBadge tone={productTone[product.status]}>
+                      {productStatusLabels[product.status]}
+                    </StatusBadge>
                   </p>
                   <p className="text-xs text-muted-foreground">
                     {copy.dashboard.images(product.image_count)} ·{" "}
@@ -116,7 +120,7 @@ export default async function MyProductsPage({ searchParams }: { searchParams: S
                     {copy.dashboard.view}
                   </Link>
                 ) : null}
-                <ListingActions productId={product.id} status={product.status} compact />
+                <ListingActions productId={product.id} status={product.status} />
               </div>
             </li>
           ))}

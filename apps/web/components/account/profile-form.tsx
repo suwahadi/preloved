@@ -2,7 +2,6 @@
 
 import { useRouter } from "next/navigation";
 import { type FormEvent, useState } from "react";
-import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { FormField } from "@/components/ui/form-field";
 import { Label } from "@/components/ui/label";
@@ -19,37 +18,29 @@ export function ProfileForm({ initial }: { initial: ProfileInput }) {
   const [username, setUsername] = useState(initial.username ?? "");
   const [phone, setPhone] = useState(initial.phone ?? "");
   const [bio, setBio] = useState(initial.bio ?? "");
-  const [done, setDone] = useState(false);
-  const save = useAction(async () =>
-    unwrap(
-      api.users.me.$patch({
-        json: {
-          name,
-          username: username.trim() ? username.trim().toLowerCase() : null,
-          phone: phone.trim() ? phone.trim() : null,
-          bio: bio.trim() ? bio : null,
-        },
-      }),
-    ),
+  const save = useAction(
+    async () =>
+      unwrap(
+        api.users.me.$patch({
+          json: {
+            name,
+            username: username.trim() ? username.trim().toLowerCase() : null,
+            phone: phone.trim() ? phone.trim() : null,
+            bio: bio.trim() ? bio : null,
+          },
+        }),
+      ),
+    { successToast: copy.profile.saved, errorToast: "unlessFieldErrors" },
   );
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setDone(false);
-    if (await save.run()) {
-      setDone(true);
-      router.refresh();
-    }
+    if (await save.run()) router.refresh();
   }
 
   const errors = save.fieldErrors;
-  const known = ["name", "username", "phone", "bio"];
   return (
     <form onSubmit={onSubmit} className="flex flex-col gap-4" noValidate>
-      {done ? <Alert variant="success">{copy.profile.saved}</Alert> : null}
-      {save.error && !known.some((field) => errors[field]) ? (
-        <Alert variant="error">{save.error}</Alert>
-      ) : null}
       <FormField
         id="name"
         label={copy.profile.name}

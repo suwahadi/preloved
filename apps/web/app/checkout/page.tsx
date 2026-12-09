@@ -28,7 +28,7 @@ export default async function CheckoutPage({ searchParams }: { searchParams: Sea
   if (me && !me.flags.email_verified) {
     return (
       <div className="mx-auto max-w-2xl px-4 py-8">
-        <Alert variant="warning">{copy.inbox.verifyRequired}</Alert>
+        <Alert variant="warning">{copy.checkout.verifyRequired}</Alert>
       </div>
     );
   }

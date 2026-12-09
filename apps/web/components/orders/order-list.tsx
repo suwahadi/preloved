@@ -1,29 +1,14 @@
 import { formatDateTimeWib, formatRupiah, type OrderStatus, orderStatusLabels } from "@preloved/shared";
 import Link from "next/link";
 import { Pagination } from "@/components/catalog/pagination";
+import { StatusBadge } from "@/components/ui/status-badge";
 import type { OrderSummary, OrdersPage } from "@/lib/api/order-types";
 import { copy } from "@/lib/copy";
+import { orderTone } from "@/lib/status-tones";
 import { cn } from "@/lib/utils";
 
-const tone: Record<OrderStatus, string> = {
-  pending_payment: "bg-warning text-warning-foreground",
-  paid: "bg-primary/10 text-primary",
-  shipped: "bg-primary/10 text-primary",
-  disputed: "bg-destructive/10 text-destructive",
-  completed: "bg-success text-success-foreground",
-  expired: "bg-muted text-muted-foreground",
-  cancelled: "bg-muted text-muted-foreground",
-  late_paid: "bg-muted text-muted-foreground",
-  refunded: "bg-muted text-muted-foreground",
-  partially_refunded: "bg-muted text-muted-foreground",
-};
-
 export function OrderStatusBadge({ status }: { status: OrderStatus }) {
-  return (
-    <span className={cn("inline-block rounded-full px-2 py-0.5 text-xs font-medium", tone[status])}>
-      {orderStatusLabels[status]}
-    </span>
-  );
+  return <StatusBadge tone={orderTone[status]}>{orderStatusLabels[status]}</StatusBadge>;
 }
 
 export const orderFilterStatuses: OrderStatus[] = [

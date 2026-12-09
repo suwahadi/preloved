@@ -9,11 +9,14 @@ import { PhotoManager } from "@/components/dashboard/photo-manager";
 import { Alert } from "@/components/ui/alert";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import { FlashToast } from "@/components/ui/flash-toast";
+import { StatusBadge } from "@/components/ui/status-badge";
 import { loadOwnerProduct } from "@/lib/api/account";
 import { loadListingMasters } from "@/lib/api/masters";
 import { copy } from "@/lib/copy";
 import { firstParam, type SearchParams } from "@/lib/search-params";
 import { serverEnv } from "@/lib/server-env";
+import { productTone } from "@/lib/status-tones";
 
 export const metadata: Metadata = {
   title: copy.dashboard.editListing,
@@ -67,11 +70,14 @@ export default async function EditListingPage({
         ) : null
       }
     >
-      {created ? <Alert variant="success">{copy.listingForm.saved}</Alert> : null}
+      {created ? <FlashToast message={copy.listingForm.saved} param="created" /> : null}
       <Card>
         <CardContent className="flex flex-col gap-3">
           <p className="text-sm">
-            {copy.listingForm.statusLabel}: <strong>{productStatusLabels[product.status]}</strong>
+            {copy.listingForm.statusLabel}:{" "}
+            <StatusBadge tone={productTone[product.status]}>
+              {productStatusLabels[product.status]}
+            </StatusBadge>
           </p>
           {owner.moderation_reason ? (
             <Alert variant="warning">

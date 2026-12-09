@@ -13,6 +13,7 @@ import { useRouter } from "next/navigation";
 import { type FormEvent, useState } from "react";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { useConfirm } from "@/components/ui/confirm-dialog";
 import { FormField } from "@/components/ui/form-field";
 import { SelectField, TextareaField } from "@/components/ui/select-field";
 import { api } from "@/lib/api/client";
@@ -32,17 +33,19 @@ function ShipForm({ orderNumber, deadline }: { orderNumber: string; deadline: st
   const [courier, setCourier] = useState<CourierCode>("jne");
   const [courierName, setCourierName] = useState("");
   const [tracking, setTracking] = useState("");
-  const ship = useAction(async () =>
-    unwrap(
-      api.orders[":orderNumber"].ship.$post({
-        param: { orderNumber },
-        json: {
-          courier_code: courier,
-          tracking_number: tracking.trim(),
-          ...(courier === "other" ? { courier_name: courierName.trim() } : {}),
-        },
-      }),
-    ),
+  const ship = useAction(
+    async () =>
+      unwrap(
+        api.orders[":orderNumber"].ship.$post({
+          param: { orderNumber },
+          json: {
+            courier_code: courier,
+            tracking_number: tracking.trim(),
+            ...(courier === "other" ? { courier_name: courierName.trim() } : {}),
+          },
+        }),
+      ),
+    { successToast: copy.dialogs.shipped },
   );
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
@@ -98,18 +101,35 @@ function CancelForm({ orderNumber }: { orderNumber: string }) {
   const [open, setOpen] = useState(false);
   const [reason, setReason] = useState<SellerCancelReason>("item_damaged");
   const [note, setNote] = useState("");
-  const cancel = useAction(async () =>
-    unwrap(
-      api.orders[":orderNumber"].cancel.$post({
-        param: { orderNumber },
-        json: { reason, ...(note.trim() ? { note: note.trim() } : {}) },
-      }),
-    ),
+  const confirm = useConfirm();
+  const text = copy.dialogs.cancelSeller;
+  const cancel = useAction(
+    async () =>
+      unwrap(
+        api.orders[":orderNumber"].cancel.$post({
+          param: { orderNumber },
+          json: { reason, ...(note.trim() ? { note: note.trim() } : {}) },
+        }),
+      ),
+    { successToast: text.done },
   );
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!window.confirm(copy.orders.confirmCancelSeller)) return;
+    const confirmed = await confirm({
+      title: text.title,
+      description: text.body,
+      confirmLabel: text.action,
+      cancelLabel: copy.dialogs.keep,
+      tone: "danger",
+      details: [
+        {
+          label: copy.orders.cancelReason,
+          value: reasonOptions.find((item) => item.value === reason)?.label ?? "",
+        },
+      ],
+    });
+    if (!confirmed) return;
     if (await cancel.run()) router.refresh();
   }
 
@@ -157,13 +177,15 @@ function CancelForm({ orderNumber }: { orderNumber: string }) {
 function TrackingForm({ orderNumber, current }: { orderNumber: string; current: string }) {
   const router = useRouter();
   const [tracking, setTracking] = useState(current);
-  const save = useAction(async () =>
-    unwrap(
-      api.orders[":orderNumber"].tracking.$patch({
-        param: { orderNumber },
-        json: { tracking_number: tracking.trim() },
-      }),
-    ),
+  const save = useAction(
+    async () =>
+      unwrap(
+        api.orders[":orderNumber"].tracking.$patch({
+          param: { orderNumber },
+          json: { tracking_number: tracking.trim() },
+        }),
+      ),
+    { successToast: copy.dialogs.trackingUpdated },
   );
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {

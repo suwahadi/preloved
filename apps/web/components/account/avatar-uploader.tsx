@@ -3,7 +3,6 @@
 import { useRouter } from "next/navigation";
 import { type ChangeEvent, useRef, useState } from "react";
 import { Avatar } from "@/components/catalog/avatar";
-import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { api } from "@/lib/api/client";
 import { unwrap } from "@/lib/api/errors";
@@ -14,19 +13,22 @@ export function AvatarUploader({ name, initialUrl }: { name: string; initialUrl:
   const router = useRouter();
   const input = useRef<HTMLInputElement>(null);
   const [url, setUrl] = useState(initialUrl);
-  const [done, setDone] = useState(false);
-  const upload = useAction(async (file: File) => unwrap(api.users.me.avatar.$put({ form: { file } })));
-  const remove = useAction(async () => unwrap(api.users.me.avatar.$delete()));
+  const upload = useAction(async (file: File) => unwrap(api.users.me.avatar.$put({ form: { file } })), {
+    successToast: copy.profile.avatarSaved,
+    errorToast: true,
+  });
+  const remove = useAction(async () => unwrap(api.users.me.avatar.$delete()), {
+    successToast: copy.profile.avatarRemoved,
+    errorToast: true,
+  });
 
   async function onChange(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
     event.target.value = "";
     if (!file) return;
-    setDone(false);
     const result = await upload.run(file);
     if (result) {
       setUrl(result.data.avatar_url);
-      setDone(true);
       router.refresh();
     }
   }
@@ -39,7 +41,6 @@ export function AvatarUploader({ name, initialUrl }: { name: string; initialUrl:
     }
   }
 
-  const error = upload.error ?? remove.error;
   return (
     <div className="flex flex-col gap-3">
       <div className="flex items-center gap-4">
@@ -64,8 +65,6 @@ export function AvatarUploader({ name, initialUrl }: { name: string; initialUrl:
         </div>
       </div>
       <p className="text-xs text-muted-foreground">{copy.profile.avatarHint}</p>
-      {done ? <Alert variant="success">{copy.profile.avatarSaved}</Alert> : null}
-      {error ? <Alert variant="error">{error}</Alert> : null}
     </div>
   );
 }

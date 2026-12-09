@@ -13,6 +13,7 @@ import {
 import { adminQuery, type SearchParams } from "@/lib/admin-query";
 import { loadAdminDisputes } from "@/lib/api/admin";
 import { adminCopy } from "@/lib/copy/admin";
+import { disputeTone } from "@/lib/status-tones";
 
 export const metadata: Metadata = { title: adminCopy.nav.disputes };
 
@@ -61,11 +62,7 @@ export default async function AdminDisputesPage({ searchParams }: { searchParams
                   : formatShortDateTimeWib(dispute.seller_response_due_at)}
               </Cell>
               <Cell>
-                <StatusPill
-                  tone={dispute.status === "resolved" || dispute.status === "withdrawn" ? "neutral" : "warn"}
-                >
-                  {dispute.status_label}
-                </StatusPill>
+                <StatusPill tone={disputeTone[dispute.status]}>{dispute.status_label}</StatusPill>
               </Cell>
             </tr>
           ))}

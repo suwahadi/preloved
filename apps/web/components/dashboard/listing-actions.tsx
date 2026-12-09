@@ -1,9 +1,9 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
-import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { type ConfirmOptions, useConfirm } from "@/components/ui/confirm-dialog";
+import { useToast } from "@/components/ui/toast";
 import { track } from "@/lib/analytics";
 import { api } from "@/lib/api/client";
 import { unwrap } from "@/lib/api/errors";
@@ -29,41 +29,66 @@ const labels: Record<Action, string> = {
   delete: copy.dashboard.remove,
 };
 
+const dialogs = copy.dialogs;
+
+const confirmations: Partial<Record<Action, ConfirmOptions>> = {
+  delete: {
+    title: dialogs.deleteListing.title,
+    description: dialogs.deleteListing.body,
+    confirmLabel: dialogs.deleteListing.action,
+    tone: "danger",
+  },
+  archive: {
+    title: dialogs.archiveListing.title,
+    description: dialogs.archiveListing.body,
+    confirmLabel: dialogs.archiveListing.action,
+    tone: "danger",
+  },
+};
+
 export function ListingActions({
   productId,
   status,
   redirectAfterDelete,
-  compact,
 }: {
   productId: string;
   status: string;
   redirectAfterDelete?: string;
-  compact?: boolean;
 }) {
   const router = useRouter();
-  const [notice, setNotice] = useState<string | null>(null);
-  const action = useAction(async (kind: Action) => {
-    const param = { param: { id: productId } };
-    if (kind === "publish") return unwrap(api.products[":id"].publish.$post(param));
-    if (kind === "archive") return unwrap(api.products[":id"].archive.$post(param));
-    if (kind === "unarchive") return unwrap(api.products[":id"].unarchive.$post(param));
-    return unwrap(api.products[":id"].$delete(param));
-  });
+  const confirm = useConfirm();
+  const toast = useToast();
+  const action = useAction(
+    async (kind: Action) => {
+      const param = { param: { id: productId } };
+      if (kind === "publish") return unwrap(api.products[":id"].publish.$post(param));
+      if (kind === "archive") return unwrap(api.products[":id"].archive.$post(param));
+      if (kind === "unarchive") return unwrap(api.products[":id"].unarchive.$post(param));
+      return unwrap(api.products[":id"].$delete(param));
+    },
+    { errorToast: true },
+  );
 
   async function perform(kind: Action) {
-    if (kind === "delete" && !window.confirm(copy.dashboard.confirmRemove)) return;
-    if (kind === "archive" && !window.confirm(copy.dashboard.confirmArchive)) return;
-    setNotice(null);
+    const confirmation = confirmations[kind];
+    if (confirmation && !(await confirm(confirmation))) return;
     const result = await action.run(kind);
     if (!result) return;
     if (kind === "publish") {
       const nextStatus = "status" in result.data ? result.data.status : null;
       if (nextStatus === "active") track("listing_publish");
-      setNotice(nextStatus === "pending_review" ? copy.dashboard.pendingReview : copy.dashboard.published);
+      toast.success(
+        nextStatus === "pending_review" ? copy.dashboard.pendingReview : copy.dashboard.published,
+      );
     }
-    if (kind === "delete" && redirectAfterDelete) {
-      router.push(redirectAfterDelete);
-      return;
+    if (kind === "archive") toast.success(dialogs.archiveListing.done);
+    if (kind === "unarchive") toast.success(dialogs.unarchiveListing.done);
+    if (kind === "delete") {
+      toast.success(dialogs.deleteListing.done);
+      if (redirectAfterDelete) {
+        router.push(redirectAfterDelete);
+        return;
+      }
     }
     router.refresh();
   }
@@ -71,22 +96,18 @@ export function ListingActions({
   const actions = allowed[status] ?? [];
   if (actions.length === 0) return null;
   return (
-    <div className="flex flex-col gap-2">
-      <div className="flex flex-wrap gap-2">
-        {actions.map((kind) => (
-          <Button
-            key={kind}
-            size="sm"
-            variant={kind === "publish" ? "default" : kind === "delete" ? "ghost" : "outline"}
-            disabled={action.pending}
-            onClick={() => perform(kind)}
-          >
-            {labels[kind]}
-          </Button>
-        ))}
-      </div>
-      {notice && !compact ? <Alert variant="success">{notice}</Alert> : null}
-      {action.error ? <Alert variant="error">{action.error}</Alert> : null}
+    <div className="flex flex-wrap gap-2">
+      {actions.map((kind) => (
+        <Button
+          key={kind}
+          size="sm"
+          variant={kind === "publish" ? "default" : kind === "delete" ? "ghost" : "outline"}
+          disabled={action.pending}
+          onClick={() => perform(kind)}
+        >
+          {labels[kind]}
+        </Button>
+      ))}
     </div>
   );
 }

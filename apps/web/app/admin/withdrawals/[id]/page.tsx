@@ -7,6 +7,7 @@ import { AdminShell, DefinitionList, Section, StatusPill } from "@/components/ad
 import { WithdrawalCompleteForm } from "@/components/admin/withdrawal-complete-form";
 import { loadAdminWithdrawal } from "@/lib/api/admin";
 import { adminCopy } from "@/lib/copy/admin";
+import { withdrawalTone } from "@/lib/status-tones";
 
 export const metadata: Metadata = { title: adminCopy.nav.withdrawals };
 
@@ -22,18 +23,14 @@ export default async function AdminWithdrawalPage({ params }: { params: Promise<
       title={`${adminCopy.nav.withdrawals} · ${formatRupiah(withdrawal.amount)}`}
     >
       <div className="flex flex-wrap items-center gap-2">
-        <StatusPill
-          tone={
-            withdrawal.status === "completed" ? "good" : withdrawal.status === "rejected" ? "bad" : "warn"
-          }
-        >
+        <StatusPill tone={withdrawalTone[withdrawal.status]}>
           {withdrawalStatusLabels[withdrawal.status]}
         </StatusPill>
         {withdrawal.shared_account_owners > 0 ? (
-          <StatusPill tone="bad">{copy.sharedOwners(withdrawal.shared_account_owners)}</StatusPill>
+          <StatusPill tone="danger">{copy.sharedOwners(withdrawal.shared_account_owners)}</StatusPill>
         ) : null}
         {withdrawal.first_withdrawal_to_account ? (
-          <StatusPill tone="warn">{copy.firstToAccount}</StatusPill>
+          <StatusPill tone="warning">{copy.firstToAccount}</StatusPill>
         ) : null}
       </div>
       <Section title={copy.requester}>

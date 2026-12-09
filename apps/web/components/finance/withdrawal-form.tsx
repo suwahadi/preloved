@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { type FormEvent, useState } from "react";
 import { Alert } from "@/components/ui/alert";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { useConfirm } from "@/components/ui/confirm-dialog";
 import { FormField } from "@/components/ui/form-field";
 import { SelectField } from "@/components/ui/select-field";
 import { api } from "@/lib/api/client";
@@ -31,14 +32,16 @@ export function WithdrawalForm({ wallet, accounts }: { wallet: Wallet; accounts:
       "",
   );
   const [amount, setAmount] = useState("");
-  const [sent, setSent] = useState(false);
-  const submit = useAction(async () =>
-    unwrap(
-      api.wallet.withdrawals.$post({
-        json: { bank_account_id: accountId, amount: Number(amount) },
-        header: { "idempotency-key": idempotencyKey },
-      }),
-    ),
+  const confirm = useConfirm();
+  const submit = useAction(
+    async () =>
+      unwrap(
+        api.wallet.withdrawals.$post({
+          json: { bank_account_id: accountId, amount: Number(amount) },
+          header: { "idempotency-key": idempotencyKey },
+        }),
+      ),
+    { successToast: copy.withdrawals.sent, errorToast: "unlessFieldErrors" },
   );
 
   if (accounts.length === 0) {
@@ -52,11 +55,7 @@ export function WithdrawalForm({ wallet, accounts }: { wallet: Wallet; accounts:
     );
   }
   if (wallet.rules.has_active_withdrawal) {
-    return sent ? (
-      <Alert variant="success">{copy.withdrawals.sent}</Alert>
-    ) : (
-      <Alert variant="info">{copy.withdrawals.activeExists}</Alert>
-    );
+    return <Alert variant="info">{copy.withdrawals.activeExists}</Alert>;
   }
 
   const numeric = Number(amount);
@@ -65,9 +64,21 @@ export function WithdrawalForm({ wallet, accounts }: { wallet: Wallet; accounts:
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setSent(false);
+    const account = accounts.find((item) => item.id === accountId);
+    const confirmed = await confirm({
+      title: copy.withdrawals.confirmTitle,
+      description: copy.withdrawals.confirmBody,
+      confirmLabel: copy.withdrawals.submit,
+      tone: "primary",
+      details: [
+        { label: copy.withdrawals.amount, value: formatRupiah(numeric) },
+        { label: copy.withdrawals.fee, value: formatRupiah(wallet.rules.admin_fee) },
+        { label: copy.withdrawals.net, value: formatRupiah(net) },
+        ...(account ? [{ label: copy.withdrawals.bankAccount, value: accountLabel(account) }] : []),
+      ],
+    });
+    if (!confirmed) return;
     if (await submit.run()) {
-      setSent(true);
       setAmount("");
       setIdempotencyKey(crypto.randomUUID());
       router.refresh();
@@ -104,10 +115,6 @@ export function WithdrawalForm({ wallet, accounts }: { wallet: Wallet; accounts:
         required
       />
       {net > 0 ? <p className="text-sm">{copy.withdrawals.netPreview(formatRupiah(net))}</p> : null}
-      {submit.error && Object.keys(submit.fieldErrors).length === 0 ? (
-        <Alert variant="error">{submit.error}</Alert>
-      ) : null}
-      {sent ? <Alert variant="success">{copy.withdrawals.sent}</Alert> : null}
       <Button type="submit" className="self-start" disabled={submit.pending || !accountId || !amount}>
         {copy.withdrawals.submit}
       </Button>

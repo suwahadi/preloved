@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { type FormEvent, useState } from "react";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { type ConfirmOptions, useConfirm } from "@/components/ui/confirm-dialog";
 import { FormField } from "@/components/ui/form-field";
 import { SelectField } from "@/components/ui/select-field";
 import { api } from "@/lib/api/client";
@@ -19,17 +20,19 @@ function ReturnShipmentForm({ disputeId, onDone }: { disputeId: string; onDone: 
   const [courier, setCourier] = useState<CourierCode>("jne");
   const [courierName, setCourierName] = useState("");
   const [tracking, setTracking] = useState("");
-  const save = useAction(async () =>
-    unwrap(
-      api.disputes[":id"]["return-shipment"].$post({
-        param: { id: disputeId },
-        json: {
-          courier_code: courier,
-          tracking_number: tracking.trim(),
-          ...(courier === "other" ? { courier_name: courierName.trim() } : {}),
-        },
-      }),
-    ),
+  const save = useAction(
+    async () =>
+      unwrap(
+        api.disputes[":id"]["return-shipment"].$post({
+          param: { id: disputeId },
+          json: {
+            courier_code: courier,
+            tracking_number: tracking.trim(),
+            ...(courier === "other" ? { courier_name: courierName.trim() } : {}),
+          },
+        }),
+      ),
+    { successToast: copy.dialogs.returnShipped },
   );
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
@@ -78,17 +81,24 @@ function ReturnShipmentForm({ disputeId, onDone }: { disputeId: string; onDone: 
 export function DisputeActions({ dispute }: { dispute: DisputeDetail }) {
   const router = useRouter();
   const param = { id: dispute.id };
-  const withdraw = useAction(async () => unwrap(api.disputes[":id"].withdraw.$post({ param })));
-  const received = useAction(async () => unwrap(api.disputes[":id"]["return-received"].$post({ param })));
+  const confirm = useConfirm();
+  const dialogs = copy.dialogs;
+  const withdraw = useAction(async () => unwrap(api.disputes[":id"].withdraw.$post({ param })), {
+    successToast: dialogs.withdrawDispute.done,
+    errorToast: true,
+  });
+  const received = useAction(async () => unwrap(api.disputes[":id"]["return-received"].$post({ param })), {
+    successToast: dialogs.returnReceived.done,
+    errorToast: true,
+  });
 
-  async function run(action: { run: () => Promise<unknown> }, message: string) {
-    if (!window.confirm(message)) return;
+  async function run(action: { run: () => Promise<unknown> }, options: ConfirmOptions) {
+    if (!(await confirm(options))) return;
     if (await action.run()) router.refresh();
   }
 
   const { actions } = dispute;
   if (!actions.withdraw && !actions.return_shipment && !actions.return_received) return null;
-  const error = withdraw.error ?? received.error;
   return (
     <div className="flex flex-col gap-3">
       {actions.return_shipment ? (
@@ -98,7 +108,14 @@ export function DisputeActions({ dispute }: { dispute: DisputeDetail }) {
         {actions.return_received ? (
           <Button
             disabled={received.pending}
-            onClick={() => run(received, copy.disputes.confirmReturnReceived)}
+            onClick={() =>
+              run(received, {
+                title: dialogs.returnReceived.title,
+                description: dialogs.returnReceived.body,
+                confirmLabel: dialogs.returnReceived.action,
+                tone: "primary",
+              })
+            }
           >
             {copy.disputes.returnReceived}
           </Button>
@@ -107,13 +124,20 @@ export function DisputeActions({ dispute }: { dispute: DisputeDetail }) {
           <Button
             variant="ghost"
             disabled={withdraw.pending}
-            onClick={() => run(withdraw, copy.disputes.confirmWithdraw)}
+            onClick={() =>
+              run(withdraw, {
+                title: dialogs.withdrawDispute.title,
+                description: dialogs.withdrawDispute.body,
+                confirmLabel: dialogs.withdrawDispute.action,
+                cancelLabel: dialogs.keep,
+                tone: "danger",
+              })
+            }
           >
             {copy.disputes.withdraw}
           </Button>
         ) : null}
       </div>
-      {error ? <Alert variant="error">{error}</Alert> : null}
     </div>
   );
 }

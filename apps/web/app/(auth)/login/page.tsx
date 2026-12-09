@@ -5,7 +5,7 @@ import { AuthCard } from "@/components/auth/auth-card";
 import { LoginForm } from "@/components/auth/login-form";
 import { getCurrentUser } from "@/lib/api/server";
 import { copy } from "@/lib/copy";
-import { safeNextPath } from "@/lib/navigation";
+import { registerHref, safeNextPath } from "@/lib/navigation";
 import { firstParam, type SearchParams } from "@/lib/search-params";
 
 export const metadata: Metadata = { title: copy.common.login, robots: { index: false, follow: true } };
@@ -19,7 +19,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Search
       description={
         <>
           {copy.auth.loginSubtitle}{" "}
-          <Link href={`/register?next=${encodeURIComponent(next)}`} className="text-primary hover:underline">
+          <Link href={registerHref(next)} className="text-primary hover:underline">
             {copy.common.register}
           </Link>
         </>

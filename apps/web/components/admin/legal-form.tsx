@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { type FormEvent, useState } from "react";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { useConfirm } from "@/components/ui/confirm-dialog";
 import { FormField } from "@/components/ui/form-field";
 import { SelectField, TextareaField } from "@/components/ui/select-field";
 import { api } from "@/lib/api/client";
@@ -20,28 +21,35 @@ export function LegalForm({ current }: { current: Record<LegalType, string> }) {
   const [type, setType] = useState<LegalType>("terms");
   const [content, setContent] = useState(current.terms);
   const [reason, setReason] = useState("");
-  const [saved, setSaved] = useState(false);
-  const publish = useAction(async () =>
-    unwrap(
-      api.admin["legal-documents"].$post({
-        json: { type, content_md: content.trim(), ...(reason.trim() ? { reason: reason.trim() } : {}) },
-      }),
-    ),
+  const confirm = useConfirm();
+  const text = adminCopy.confirmations.legal;
+  const publish = useAction(
+    async () =>
+      unwrap(
+        api.admin["legal-documents"].$post({
+          json: { type, content_md: content.trim(), ...(reason.trim() ? { reason: reason.trim() } : {}) },
+        }),
+      ),
+    { successToast: text.done },
   );
 
   function changeType(next: LegalType) {
     setType(next);
     setContent(current[next]);
-    setSaved(false);
   }
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!window.confirm(copy.confirm)) return;
-    setSaved(false);
+    const confirmed = await confirm({
+      title: text.title,
+      description: text.body,
+      confirmLabel: copy.publish,
+      tone: "primary",
+      details: [{ label: copy.type, value: adminCopy.labels.legalType[type] }],
+    });
+    if (!confirmed) return;
     if (await publish.run()) {
       setReason("");
-      setSaved(true);
       router.refresh();
     }
   }
@@ -75,7 +83,6 @@ export function LegalForm({ current }: { current: Record<LegalType, string> }) {
       {publish.error && !publish.fieldErrors.content_md ? (
         <Alert variant="error">{publish.error}</Alert>
       ) : null}
-      {saved ? <Alert variant="success">{adminCopy.common.saved}</Alert> : null}
       <Button type="submit" className="self-start" disabled={publish.pending || content.trim().length < 20}>
         {copy.publish}
       </Button>

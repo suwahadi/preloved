@@ -18,6 +18,7 @@ import {
 import { adminQuery, type SearchParams } from "@/lib/admin-query";
 import { loadAdminReports } from "@/lib/api/admin";
 import { adminCopy } from "@/lib/copy/admin";
+import { reportTone } from "@/lib/status-tones";
 
 export const metadata: Metadata = { title: adminCopy.nav.reports };
 
@@ -73,9 +74,7 @@ export default async function AdminReportsPage({ searchParams }: { searchParams:
                 <span className="block text-xs text-muted-foreground">{report.reporter.email}</span>
               </Cell>
               <Cell>
-                <StatusPill tone={report.status === "open" ? "warn" : "neutral"}>
-                  {labels.reportStatus[report.status]}
-                </StatusPill>
+                <StatusPill tone={reportTone[report.status]}>{labels.reportStatus[report.status]}</StatusPill>
               </Cell>
             </tr>
           ))}

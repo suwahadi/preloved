@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { type FormEvent, useState } from "react";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { type ConfirmTone, useConfirm } from "@/components/ui/confirm-dialog";
 import { TextareaField } from "@/components/ui/select-field";
 import { api } from "@/lib/api/client";
 import { unwrap } from "@/lib/api/errors";
@@ -11,7 +12,11 @@ import { adminCopy } from "@/lib/copy/admin";
 import { useAction } from "@/lib/hooks/use-action";
 
 type ReasonRule = { min: number } | "optional" | "none";
-type Definition = { reason: ReasonRule; run: (id: string, reason: string) => Promise<unknown> };
+type Definition = {
+  reason: ReasonRule;
+  tone?: ConfirmTone;
+  run: (id: string, reason: string) => Promise<unknown>;
+};
 
 function optional(reason: string): { reason?: string } {
   return reason ? { reason } : {};
@@ -25,6 +30,7 @@ const definitions = {
   },
   "withdrawal.reject": {
     reason: { min: 3 },
+    tone: "danger",
     run: (id, reason) =>
       unwrap(api.admin.withdrawals[":id"].reject.$post({ param: { id }, json: { reason } })),
   },
@@ -40,6 +46,7 @@ const definitions = {
   },
   "product.reject": {
     reason: { min: 5 },
+    tone: "danger",
     run: (id, reason) => unwrap(api.admin.products[":id"].reject.$post({ param: { id }, json: { reason } })),
   },
   "brand.approve": {
@@ -49,6 +56,7 @@ const definitions = {
   },
   "user.suspend": {
     reason: { min: 5 },
+    tone: "danger",
     run: (id, reason) => unwrap(api.admin.users[":id"].suspend.$post({ param: { id }, json: { reason } })),
   },
   "user.unsuspend": {
@@ -58,6 +66,7 @@ const definitions = {
   },
   "review.hide": {
     reason: { min: 5 },
+    tone: "danger",
     run: (id, reason) => unwrap(api.admin.reviews[":id"].hide.$post({ param: { id }, json: { reason } })),
   },
   "review.unhide": {
@@ -86,6 +95,7 @@ const definitions = {
   },
   "keyword.delete": {
     reason: "none",
+    tone: "danger",
     run: (id) => unwrap(api.admin["blocked-keywords"][":id"].$delete({ param: { id } })),
   },
   "reconciliation.run": {
@@ -100,25 +110,35 @@ export function AdminAction({
   kind,
   id = "",
   label,
-  confirm = adminCopy.common.confirm,
   variant = "outline",
 }: {
   kind: AdminActionKind;
   id?: string;
   label: string;
-  confirm?: string;
   variant?: "default" | "outline" | "ghost" | "destructive";
 }) {
   const router = useRouter();
+  const confirm = useConfirm();
   const definition: Definition = definitions[kind];
+  const text = adminCopy.actions[kind];
   const [open, setOpen] = useState(false);
   const [reason, setReason] = useState("");
-  const action = useAction(async () => definition.run(id, reason.trim()));
+  const action = useAction(async () => definition.run(id, reason.trim()), {
+    successToast: text.success,
+    errorToast: definition.reason === "none",
+  });
   const rule = definition.reason;
   const min = typeof rule === "object" ? rule.min : 0;
 
   async function execute() {
-    if (!window.confirm(confirm)) return;
+    const confirmed = await confirm({
+      title: text.title,
+      description: text.description,
+      confirmLabel: label,
+      tone: definition.tone ?? "primary",
+      ...(reason.trim() ? { details: [{ label: adminCopy.common.reason, value: reason.trim() }] } : {}),
+    });
+    if (!confirmed) return;
     if (await action.run()) {
       setOpen(false);
       setReason("");
@@ -133,12 +153,9 @@ export function AdminAction({
 
   if (rule === "none") {
     return (
-      <span className="inline-flex flex-col gap-1">
-        <Button size="sm" variant={variant} disabled={action.pending} onClick={execute}>
-          {label}
-        </Button>
-        {action.error ? <span className="text-xs text-destructive">{action.error}</span> : null}
-      </span>
+      <Button size="sm" variant={variant} disabled={action.pending} onClick={execute}>
+        {label}
+      </Button>
     );
   }
 

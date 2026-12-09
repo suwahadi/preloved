@@ -18,6 +18,7 @@ import {
 import { adminQuery, type SearchParams } from "@/lib/admin-query";
 import { loadAdminWithdrawals } from "@/lib/api/admin";
 import { adminCopy } from "@/lib/copy/admin";
+import { withdrawalTone } from "@/lib/status-tones";
 
 export const metadata: Metadata = { title: adminCopy.nav.withdrawals };
 
@@ -76,26 +77,20 @@ export default async function AdminWithdrawalsPage({
                 {withdrawal.bank_account.bank_name} ****{withdrawal.bank_account.account_number_last4}
                 <span className="mt-1 flex flex-wrap gap-1">
                   {withdrawal.bank_account_verified ? null : (
-                    <StatusPill tone="warn">{copy.unverified}</StatusPill>
+                    <StatusPill tone="warning">{copy.unverified}</StatusPill>
                   )}
                   {withdrawal.shared_account_owners > 0 ? (
-                    <StatusPill tone="bad">{copy.sharedOwners(withdrawal.shared_account_owners)}</StatusPill>
+                    <StatusPill tone="danger">
+                      {copy.sharedOwners(withdrawal.shared_account_owners)}
+                    </StatusPill>
                   ) : null}
                   {withdrawal.first_withdrawal_to_account ? (
-                    <StatusPill tone="warn">{copy.firstToAccount}</StatusPill>
+                    <StatusPill tone="warning">{copy.firstToAccount}</StatusPill>
                   ) : null}
                 </span>
               </Cell>
               <Cell>
-                <StatusPill
-                  tone={
-                    withdrawal.status === "completed"
-                      ? "good"
-                      : withdrawal.status === "rejected"
-                        ? "bad"
-                        : "warn"
-                  }
-                >
+                <StatusPill tone={withdrawalTone[withdrawal.status]}>
                   {withdrawalStatusLabels[withdrawal.status]}
                 </StatusPill>
               </Cell>

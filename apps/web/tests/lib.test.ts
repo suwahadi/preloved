@@ -1,7 +1,16 @@
 import { describe, expect, test } from "bun:test";
 import { describeUserAgent } from "../components/account/sessions-list";
 import { parseMarkdown, safeHref } from "../lib/markdown";
-import { activeNavKey, safeNextPath } from "../lib/navigation";
+import {
+  activeNavKey,
+  loginHref,
+  readIntent,
+  registerHref,
+  returnPathFor,
+  safeNextPath,
+  withIntent,
+  withoutIntent,
+} from "../lib/navigation";
 import { buildCsp, securityHeaders } from "../lib/security/csp";
 import { disallowedPaths } from "../lib/seo";
 
@@ -55,6 +64,37 @@ describe("safeNextPath", () => {
     expect(safeNextPath("https://evil.example")).toBe("/");
     expect(safeNextPath("/\\evil")).toBe("/");
     expect(safeNextPath(null, "/login")).toBe("/login");
+  });
+});
+
+describe("login redirects and guest intents", () => {
+  test("builds encoded login and register links", () => {
+    expect(loginHref("/checkout?product=abc")).toBe("/login?next=%2Fcheckout%3Fproduct%3Dabc");
+    expect(registerHref("/products/kemeja")).toBe("/register?next=%2Fproducts%2Fkemeja");
+    expect(loginHref("/")).toBe("/login");
+    expect(loginHref("https://evil.example")).toBe("/login");
+  });
+
+  test("returns the current page except for auth pages", () => {
+    expect(returnPathFor("/products/kemeja", "?ref=1")).toBe("/products/kemeja?ref=1");
+    expect(returnPathFor("/search", "q=kemeja")).toBe("/search?q=kemeja");
+    expect(returnPathFor("/login", "?next=/x")).toBe("/");
+    expect(returnPathFor("/reset-password")).toBe("/");
+    expect(returnPathFor(null)).toBe("/");
+  });
+
+  test("adds, reads, and strips an intent", () => {
+    const path = withIntent("/products/kemeja?ref=1", "offer", "0f8fad5b-d9cb-469f-a165-70867728950e");
+    expect(path).toBe("/products/kemeja?ref=1&intent=offer&intent_id=0f8fad5b-d9cb-469f-a165-70867728950e");
+    const params = new URL(path, "http://x.test").searchParams;
+    expect(readIntent(params)).toEqual({ intent: "offer", target: "0f8fad5b-d9cb-469f-a165-70867728950e" });
+    expect(withoutIntent("/products/kemeja", params)).toBe("/products/kemeja?ref=1");
+  });
+
+  test("ignores unknown intents and unsafe targets", () => {
+    expect(readIntent(new URLSearchParams("intent=delete&intent_id=abc"))).toBeNull();
+    expect(readIntent(new URLSearchParams("intent=follow&intent_id=a%2Fb"))).toBeNull();
+    expect(readIntent(new URLSearchParams("intent=follow"))).toBeNull();
   });
 });
 

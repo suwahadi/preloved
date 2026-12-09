@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { type FormEvent, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { useConfirm } from "@/components/ui/confirm-dialog";
 import { SelectField, TextareaField } from "@/components/ui/select-field";
 import { api } from "@/lib/api/client";
 import { unwrap } from "@/lib/api/errors";
@@ -21,22 +22,33 @@ export function BrandMergeForm({
   const [open, setOpen] = useState(false);
   const [targetId, setTargetId] = useState("");
   const [reason, setReason] = useState("");
-  const [moved, setMoved] = useState<number | null>(null);
-  const merge = useAction(async () =>
-    unwrap(
-      api.admin.brands[":id"].merge.$post({
-        param: { id: brandId },
-        json: { target_id: targetId, ...(reason.trim() ? { reason: reason.trim() } : {}) },
-      }),
-    ),
+  const confirm = useConfirm();
+  const text = adminCopy.confirmations.merge;
+  const merge = useAction(
+    async () =>
+      unwrap(
+        api.admin.brands[":id"].merge.$post({
+          param: { id: brandId },
+          json: { target_id: targetId, ...(reason.trim() ? { reason: reason.trim() } : {}) },
+        }),
+      ),
+    { successToast: (result) => `${text.done} ${copy.moved(result.data.products_moved)}` },
   );
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!targetId || !window.confirm(copy.mergeConfirm)) return;
-    const result = await merge.run();
-    if (result) {
-      setMoved(result.data.products_moved);
+    if (!targetId) return;
+    const target = targets.find((item) => item.id === targetId);
+    const confirmed = await confirm({
+      title: text.title,
+      description: text.body,
+      confirmLabel: copy.mergeSubmit,
+      tone: "danger",
+      typeToConfirm: text.word,
+      details: target ? [{ label: copy.mergeTarget, value: target.name }] : [],
+    });
+    if (!confirmed) return;
+    if (await merge.run()) {
       setOpen(false);
       router.refresh();
     }
@@ -44,12 +56,9 @@ export function BrandMergeForm({
 
   if (!open) {
     return (
-      <span className="inline-flex flex-col gap-1">
-        <Button size="sm" variant="outline" onClick={() => setOpen(true)}>
-          {copy.merge}
-        </Button>
-        {moved !== null ? <span className="text-xs text-muted-foreground">{copy.moved(moved)}</span> : null}
-      </span>
+      <Button size="sm" variant="outline" onClick={() => setOpen(true)}>
+        {copy.merge}
+      </Button>
     );
   }
 

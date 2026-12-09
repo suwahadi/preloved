@@ -14,7 +14,13 @@ import { useAction } from "@/lib/hooks/use-action";
 
 function VerifyEmailBanner() {
   const [sent, setSent] = useState(false);
-  const resend = useAction(async () => unwrap(api.auth["resend-verification"].$post()));
+  const resend = useAction(async () =>
+    unwrap(
+      api.auth["resend-verification"].$post({
+        json: { next: `${window.location.pathname}${window.location.search}` },
+      }),
+    ),
+  );
   return (
     <Alert variant="warning" className="flex flex-wrap items-center justify-between gap-2">
       <span>{sent ? copy.banner.resent : (resend.error ?? copy.banner.verifyEmail)}</span>

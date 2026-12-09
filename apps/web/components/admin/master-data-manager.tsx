@@ -5,6 +5,7 @@ import { type FormEvent, useState } from "react";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
+import { useConfirm } from "@/components/ui/confirm-dialog";
 import { FormField } from "@/components/ui/form-field";
 import { SelectField } from "@/components/ui/select-field";
 import { api } from "@/lib/api/client";
@@ -142,8 +143,14 @@ function MasterForm({
   const router = useRouter();
   const [values, setValues] = useState<MasterValues>(item?.values ?? initial);
   const [reason, setReason] = useState("");
-  const submit = useAction(async () => save(kind, item?.id ?? null, values, reason.trim()));
-  const destroy = useAction(async () => (item ? remove(kind, item.id, reason.trim()) : true));
+  const confirm = useConfirm();
+  const confirmations = adminCopy.confirmations;
+  const submit = useAction(async () => save(kind, item?.id ?? null, values, reason.trim()), {
+    successToast: confirmations.masterSave.done,
+  });
+  const destroy = useAction(async () => (item ? remove(kind, item.id, reason.trim()) : true), {
+    successToast: confirmations.masterDelete.done,
+  });
   const visible = fields.filter((field) => !(item && field.createOnly));
   const prefix = `${kind}-${item?.id ?? "new"}`;
 
@@ -153,7 +160,6 @@ function MasterForm({
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!window.confirm(adminCopy.common.confirm)) return;
     if (await submit.run()) {
       onDone();
       router.refresh();
@@ -161,7 +167,14 @@ function MasterForm({
   }
 
   async function onDelete() {
-    if (!window.confirm(adminCopy.common.confirmDelete)) return;
+    const confirmed = await confirm({
+      title: confirmations.masterDelete.title,
+      description: confirmations.masterDelete.body,
+      confirmLabel: adminCopy.common.delete,
+      tone: "danger",
+      ...(item ? { details: [{ label: adminCopy.common.name, value: item.title }] } : {}),
+    });
+    if (!confirmed) return;
     if (await destroy.run()) {
       onDone();
       router.refresh();

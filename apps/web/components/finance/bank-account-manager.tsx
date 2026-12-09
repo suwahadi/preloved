@@ -5,8 +5,10 @@ import { useRouter } from "next/navigation";
 import { type FormEvent, useState } from "react";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { useConfirm } from "@/components/ui/confirm-dialog";
 import { FormField } from "@/components/ui/form-field";
 import { SelectField } from "@/components/ui/select-field";
+import { StatusBadge } from "@/components/ui/status-badge";
 import { api } from "@/lib/api/client";
 import { unwrap } from "@/lib/api/errors";
 import type { BankAccount } from "@/lib/api/finance";
@@ -31,23 +33,26 @@ function AccountForm({
     account_number: "",
     account_holder_name: editing?.account_holder_name ?? "",
   });
-  const save = useAction(async () => {
-    if (editing) {
-      return unwrap(
-        api.users.me["bank-accounts"][":id"].$patch({
-          param: { id: editing.id },
-          json: {
-            ...(draft.bank_code !== editing.bank_code ? { bank_code: draft.bank_code } : {}),
-            ...(draft.account_number ? { account_number: draft.account_number } : {}),
-            ...(draft.account_holder_name !== editing.account_holder_name
-              ? { account_holder_name: draft.account_holder_name }
-              : {}),
-          },
-        }),
-      );
-    }
-    return unwrap(api.users.me["bank-accounts"].$post({ json: draft }));
-  });
+  const save = useAction(
+    async () => {
+      if (editing) {
+        return unwrap(
+          api.users.me["bank-accounts"][":id"].$patch({
+            param: { id: editing.id },
+            json: {
+              ...(draft.bank_code !== editing.bank_code ? { bank_code: draft.bank_code } : {}),
+              ...(draft.account_number ? { account_number: draft.account_number } : {}),
+              ...(draft.account_holder_name !== editing.account_holder_name
+                ? { account_holder_name: draft.account_holder_name }
+                : {}),
+            },
+          }),
+        );
+      }
+      return unwrap(api.users.me["bank-accounts"].$post({ json: draft }));
+    },
+    { successToast: copy.bankAccounts.saved },
+  );
   const set = <K extends keyof Draft>(key: K, value: Draft[K]) =>
     setDraft((current) => ({ ...current, [key]: value }));
 
@@ -109,11 +114,16 @@ export function BankAccountManager({ accounts }: { accounts: BankAccount[] }) {
   const [mode, setMode] = useState<{ kind: "idle" } | { kind: "form"; editing: BankAccount | null }>({
     kind: "idle",
   });
-  const remove = useAction(async (id: string) =>
-    unwrap(api.users.me["bank-accounts"][":id"].$delete({ param: { id } })),
+  const confirm = useConfirm();
+  const dialogs = copy.dialogs;
+  const remove = useAction(
+    async (id: string) => unwrap(api.users.me["bank-accounts"][":id"].$delete({ param: { id } })),
+    { successToast: dialogs.removeBank.done, errorToast: true },
   );
-  const makeDefault = useAction(async (id: string) =>
-    unwrap(api.users.me["bank-accounts"][":id"].$patch({ param: { id }, json: { is_default: true } })),
+  const makeDefault = useAction(
+    async (id: string) =>
+      unwrap(api.users.me["bank-accounts"][":id"].$patch({ param: { id }, json: { is_default: true } })),
+    { successToast: dialogs.defaultBank.done, errorToast: true },
   );
 
   function done() {
@@ -121,16 +131,25 @@ export function BankAccountManager({ accounts }: { accounts: BankAccount[] }) {
     router.refresh();
   }
 
-  async function onRemove(id: string) {
-    if (!window.confirm(copy.bankAccounts.confirmRemove)) return;
-    if (await remove.run(id)) router.refresh();
+  async function onRemove(account: BankAccount) {
+    const confirmed = await confirm({
+      title: dialogs.removeBank.title,
+      description: dialogs.removeBank.body,
+      confirmLabel: dialogs.removeBank.action,
+      tone: "danger",
+      details: [
+        { label: copy.bankAccounts.bank, value: `${account.bank_name} ••${account.account_number_last4}` },
+        { label: copy.bankAccounts.holder, value: account.account_holder_name },
+      ],
+    });
+    if (!confirmed) return;
+    if (await remove.run(account.id)) router.refresh();
   }
 
   async function onDefault(id: string) {
     if (await makeDefault.run(id)) router.refresh();
   }
 
-  const error = remove.error ?? makeDefault.error;
   return (
     <div className="flex flex-col gap-4">
       <p className="text-sm text-muted-foreground">{copy.bankAccounts.body}</p>
@@ -143,14 +162,13 @@ export function BankAccountManager({ accounts }: { accounts: BankAccount[] }) {
             <div className="flex flex-wrap items-center gap-2">
               <span className="font-semibold">{account.bank_name}</span>
               <span className="font-mono">••{account.account_number_last4}</span>
-              {account.is_default ? (
-                <span className="rounded-full bg-muted px-2 py-0.5 text-xs">{copy.bankAccounts.default}</span>
-              ) : null}
+              {account.is_default ? <StatusBadge tone="info">{copy.bankAccounts.default}</StatusBadge> : null}
               {account.is_verified ? (
-                <span className="rounded-full bg-success px-2 py-0.5 text-xs text-success-foreground">
-                  {copy.bankAccounts.verified}
-                </span>
+                <StatusBadge tone="success">{copy.bankAccounts.verified}</StatusBadge>
               ) : null}
+              {account.usable ? null : (
+                <StatusBadge tone="warning">{copy.bankAccounts.cooldownBadge}</StatusBadge>
+              )}
             </div>
             <p>{account.account_holder_name}</p>
             {!account.usable ? (
@@ -172,19 +190,13 @@ export function BankAccountManager({ accounts }: { accounts: BankAccount[] }) {
                   {copy.bankAccounts.makeDefault}
                 </Button>
               ) : null}
-              <Button
-                size="sm"
-                variant="ghost"
-                disabled={remove.pending}
-                onClick={() => onRemove(account.id)}
-              >
+              <Button size="sm" variant="ghost" disabled={remove.pending} onClick={() => onRemove(account)}>
                 {copy.bankAccounts.remove}
               </Button>
             </div>
           </li>
         ))}
       </ul>
-      {error ? <Alert variant="error">{error}</Alert> : null}
       {mode.kind === "form" ? (
         <AccountForm
           key={mode.editing?.id ?? "new"}

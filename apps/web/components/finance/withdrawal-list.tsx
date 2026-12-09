@@ -1,14 +1,8 @@
 import { formatDateTimeWib, formatRupiah, withdrawalStatusLabels } from "@preloved/shared";
+import { StatusBadge } from "@/components/ui/status-badge";
 import type { Withdrawal } from "@/lib/api/finance";
 import { copy } from "@/lib/copy";
-import { cn } from "@/lib/utils";
-
-const statusTone: Record<Withdrawal["status"], string> = {
-  requested: "bg-muted",
-  processing: "bg-warning text-warning-foreground",
-  completed: "bg-success text-success-foreground",
-  rejected: "bg-destructive/10 text-destructive",
-};
+import { withdrawalTone } from "@/lib/status-tones";
 
 export function WithdrawalList({ withdrawals }: { withdrawals: Withdrawal[] }) {
   if (withdrawals.length === 0) {
@@ -20,9 +14,9 @@ export function WithdrawalList({ withdrawals }: { withdrawals: Withdrawal[] }) {
         <li key={withdrawal.id} className="flex flex-col gap-1 p-3 text-sm">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="font-semibold">{formatRupiah(withdrawal.amount)}</span>
-            <span className={cn("rounded-full px-2 py-0.5 text-xs", statusTone[withdrawal.status])}>
+            <StatusBadge tone={withdrawalTone[withdrawal.status]}>
               {withdrawalStatusLabels[withdrawal.status]}
-            </span>
+            </StatusBadge>
           </div>
           <p className="text-muted-foreground">
             {withdrawal.bank_account.bank_name} ••{withdrawal.bank_account.account_number_last4} ·{" "}

@@ -1,7 +1,6 @@
 "use client";
 
 import { type FormEvent, useState } from "react";
-import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { FormField } from "@/components/ui/form-field";
 import { api } from "@/lib/api/client";
@@ -18,22 +17,19 @@ export function EmailChangeForm({
 }) {
   const [newEmail, setNewEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [done, setDone] = useState(false);
-  const request = useAction(async () =>
-    unwrap(
-      api.users.me["email-change"].$post({
-        json: { new_email: newEmail, ...(hasPassword ? { password } : {}) },
-      }),
-    ),
+  const request = useAction(
+    async () =>
+      unwrap(
+        api.users.me["email-change"].$post({
+          json: { new_email: newEmail, ...(hasPassword ? { password } : {}) },
+        }),
+      ),
+    { successToast: copy.account.emailChangeSent, errorToast: "unlessFieldErrors" },
   );
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setDone(false);
-    if (await request.run()) {
-      setDone(true);
-      setPassword("");
-    }
+    if (await request.run()) setPassword("");
   }
 
   const fieldErrors = request.fieldErrors;
@@ -42,10 +38,6 @@ export function EmailChangeForm({
       <p className="text-sm">
         {copy.account.currentEmail}: <span className="font-medium">{currentEmail}</span>
       </p>
-      {done ? <Alert variant="success">{copy.account.emailChangeSent}</Alert> : null}
-      {request.error && !fieldErrors.new_email && !fieldErrors.password ? (
-        <Alert variant="error">{request.error}</Alert>
-      ) : null}
       <FormField
         id="new_email"
         label={copy.account.newEmail}

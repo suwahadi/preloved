@@ -3,8 +3,8 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { OpenDisputeForm } from "@/components/disputes/open-dispute-form";
-import { Alert } from "@/components/ui/alert";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { type ConfirmOptions, useConfirm } from "@/components/ui/confirm-dialog";
 import { api } from "@/lib/api/client";
 import { unwrap } from "@/lib/api/errors";
 import type { OrderDetail } from "@/lib/api/order-types";
@@ -16,16 +16,24 @@ import { ReviewForm } from "./review-form";
 export function BuyerActions({ order }: { order: OrderDetail }) {
   const router = useRouter();
   const param = { orderNumber: order.order_number };
-  const cancel = useAction(async () => unwrap(api.orders[":orderNumber"].cancel.$post({ param, json: {} })));
-  const confirm = useAction(async () => unwrap(api.orders[":orderNumber"].confirm.$post({ param })));
-  const sync = useAction(async () => unwrap(api.orders[":orderNumber"]["sync-payment"].$post({ param })));
+  const ask = useConfirm();
+  const dialogs = copy.dialogs;
+  const cancel = useAction(async () => unwrap(api.orders[":orderNumber"].cancel.$post({ param, json: {} })), {
+    successToast: dialogs.cancelBuyer.done,
+    errorToast: true,
+  });
+  const confirm = useAction(async () => unwrap(api.orders[":orderNumber"].confirm.$post({ param })), {
+    successToast: dialogs.received.done,
+    errorToast: true,
+  });
+  const sync = useAction(async () => unwrap(api.orders[":orderNumber"]["sync-payment"].$post({ param })), {
+    errorToast: true,
+  });
 
-  async function run(action: { run: () => Promise<unknown> }, message?: string) {
-    if (message && !window.confirm(message)) return;
+  async function run(action: { run: () => Promise<unknown> }, options?: ConfirmOptions) {
+    if (options && !(await ask(options))) return;
     if (await action.run()) router.refresh();
   }
-
-  const error = cancel.error ?? confirm.error ?? sync.error;
   const { actions } = order;
   if (
     !actions.pay &&
@@ -55,7 +63,17 @@ export function BuyerActions({ order }: { order: OrderDetail }) {
           </Button>
         ) : null}
         {actions.confirm ? (
-          <Button disabled={confirm.pending} onClick={() => run(confirm, copy.orders.confirmReceived)}>
+          <Button
+            disabled={confirm.pending}
+            onClick={() =>
+              run(confirm, {
+                title: dialogs.received.title,
+                description: dialogs.received.body,
+                confirmLabel: dialogs.received.action,
+                tone: "primary",
+              })
+            }
+          >
             {copy.orders.confirm}
           </Button>
         ) : null}
@@ -71,14 +89,21 @@ export function BuyerActions({ order }: { order: OrderDetail }) {
           <Button
             variant="ghost"
             disabled={cancel.pending}
-            onClick={() => run(cancel, copy.orders.confirmCancelBuyer)}
+            onClick={() =>
+              run(cancel, {
+                title: dialogs.cancelBuyer.title,
+                description: dialogs.cancelBuyer.body,
+                confirmLabel: dialogs.cancelBuyer.action,
+                cancelLabel: dialogs.keep,
+                tone: "danger",
+              })
+            }
           >
             {copy.orders.cancel}
           </Button>
         ) : null}
       </div>
       {actions.dispute ? <OpenDisputeForm orderNumber={order.order_number} /> : null}
-      {error ? <Alert variant="error">{error}</Alert> : null}
     </div>
   );
 }

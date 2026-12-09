@@ -19,6 +19,7 @@ import { getCurrentUser } from "@/lib/api/server";
 import { copy } from "@/lib/copy";
 import { publicEnv } from "@/lib/env";
 import { breadcrumbJsonLd } from "@/lib/listing-seo";
+import { loginHref } from "@/lib/navigation";
 
 type Params = Promise<{ slug: string }>;
 
@@ -160,13 +161,11 @@ export default async function ProductPage({ params }: { params: Params }) {
                 {product.status === "active" && !product.seller.on_vacation ? (
                   <Link
                     href={
-                      me
-                        ? `/checkout?product=${product.id}`
-                        : `/login?next=${encodeURIComponent(`/products/${product.slug}`)}`
+                      me ? `/checkout?product=${product.id}` : loginHref(`/checkout?product=${product.id}`)
                     }
                     className={buttonVariants({ size: "sm" })}
                   >
-                    {me ? copy.checkout.buyNow : copy.checkout.loginToBuy}
+                    {copy.checkout.buyNow}
                   </Link>
                 ) : null}
                 <StartChatButtons

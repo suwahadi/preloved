@@ -5,6 +5,7 @@ import { AdminShell, Cell, DataTable, EmptyState, StatusPill } from "@/component
 import { KeywordForm } from "@/components/admin/keyword-form";
 import { loadBlockedKeywords } from "@/lib/api/admin";
 import { adminCopy } from "@/lib/copy/admin";
+import { activeTone } from "@/lib/status-tones";
 
 export const metadata: Metadata = { title: adminCopy.nav.keywords };
 
@@ -22,7 +23,7 @@ export default async function AdminKeywordsPage() {
             <tr key={keyword.id}>
               <Cell className="font-medium">{keyword.keyword}</Cell>
               <Cell>
-                <StatusPill tone={keyword.is_active ? "good" : "neutral"}>
+                <StatusPill tone={activeTone(keyword.is_active)}>
                   {keyword.is_active ? common.active : common.inactive}
                 </StatusPill>
               </Cell>
@@ -39,7 +40,6 @@ export default async function AdminKeywordsPage() {
                     id={keyword.id}
                     label={common.delete}
                     variant="destructive"
-                    confirm={common.confirmDelete}
                   />
                 </div>
               </Cell>

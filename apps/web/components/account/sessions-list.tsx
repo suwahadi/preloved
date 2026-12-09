@@ -2,8 +2,8 @@
 
 import { formatRelativeTime } from "@preloved/shared";
 import { useState } from "react";
-import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { StatusBadge } from "@/components/ui/status-badge";
 import { api } from "@/lib/api/client";
 import { unwrap } from "@/lib/api/errors";
 import { copy } from "@/lib/copy";
@@ -47,19 +47,21 @@ export function describeUserAgent(userAgent: string | null): string {
 
 export function SessionsList({ initial }: { initial: SessionView[] }) {
   const [sessions, setSessions] = useState(initial);
-  const [message, setMessage] = useState<string | null>(null);
-  const revokeOne = useAction(async (id: string) => {
-    await unwrap(api.users.me.sessions[":id"].$delete({ param: { id } }));
-    return id;
+  const revokeOne = useAction(
+    async (id: string) => {
+      await unwrap(api.users.me.sessions[":id"].$delete({ param: { id } }));
+      return id;
+    },
+    { successToast: copy.account.revoked, errorToast: true },
+  );
+  const revokeOthers = useAction(async () => unwrap(api.users.me.sessions.$delete()), {
+    successToast: (result) => copy.account.revokedOthers(result.data.revoked),
+    errorToast: true,
   });
-  const revokeOthers = useAction(async () => unwrap(api.users.me.sessions.$delete()));
   const others = sessions.filter((session) => !session.current);
-  const error = revokeOne.error ?? revokeOthers.error;
 
   return (
     <div className="flex flex-col gap-4">
-      {message ? <Alert variant="success">{message}</Alert> : null}
-      {error ? <Alert variant="error">{error}</Alert> : null}
       <ul className="divide-y divide-border rounded-md border border-border">
         {sessions.map((session) => (
           <li key={session.id} className="flex flex-wrap items-center justify-between gap-2 p-3 text-sm">
@@ -67,9 +69,9 @@ export function SessionsList({ initial }: { initial: SessionView[] }) {
               <p className="font-medium">
                 {describeUserAgent(session.user_agent)}
                 {session.current ? (
-                  <span className="ml-2 rounded bg-success px-1.5 py-0.5 text-xs text-success-foreground">
+                  <StatusBadge tone="info" className="ml-2">
                     {copy.account.thisDevice}
-                  </span>
+                  </StatusBadge>
                 ) : null}
               </p>
               <p className="text-muted-foreground">
@@ -102,10 +104,7 @@ export function SessionsList({ initial }: { initial: SessionView[] }) {
             disabled={revokeOthers.pending}
             onClick={async () => {
               const result = await revokeOthers.run();
-              if (result) {
-                setSessions((current) => current.filter((item) => item.current));
-                setMessage(copy.account.revokedOthers(result.data.revoked));
-              }
+              if (result) setSessions((current) => current.filter((item) => item.current));
             }}
           >
             {copy.account.revokeOthers}

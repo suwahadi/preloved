@@ -5,7 +5,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEventStreamContext } from "@/components/realtime/event-stream";
 import { copy } from "@/lib/copy";
-import { activeNavKey, type NavMatcher } from "@/lib/navigation";
+import { useReturnPath } from "@/lib/hooks/use-return-path";
+import { activeNavKey, loginHref, type NavMatcher } from "@/lib/navigation";
 import { cn } from "@/lib/utils";
 import { NavIcon } from "./nav-item";
 
@@ -13,8 +14,8 @@ type MobileKey = "home" | "search" | "sell" | "inbox" | "account";
 
 type MobileItem = NavMatcher<MobileKey> & { href: string; label: string; icon: LucideIcon };
 
-function mobileItems(signedIn: boolean): MobileItem[] {
-  const guarded = (path: string) => (signedIn ? path : `/login?next=${path}`);
+function mobileItems(signedIn: boolean, returnPath: string): MobileItem[] {
+  const guarded = (path: string) => (signedIn ? path : loginHref(path));
   return [
     { key: "home", href: "/", label: copy.common.home, icon: Home, prefixes: ["/"] },
     {
@@ -40,7 +41,7 @@ function mobileItems(signedIn: boolean): MobileItem[] {
     },
     {
       key: "account",
-      href: signedIn ? "/account/profile" : "/login",
+      href: signedIn ? "/account/profile" : loginHref(returnPath),
       label: copy.common.account,
       icon: UserRound,
       prefixes: ["/account", "/dashboard", "/notifications", "/login", "/register"],
@@ -50,8 +51,9 @@ function mobileItems(signedIn: boolean): MobileItem[] {
 
 export function MobileNav({ signedIn }: { signedIn: boolean }) {
   const pathname = usePathname();
+  const returnPath = useReturnPath();
   const { counts } = useEventStreamContext();
-  const items = mobileItems(signedIn);
+  const items = mobileItems(signedIn, returnPath);
   const active = activeNavKey(pathname, items);
   return (
     <nav

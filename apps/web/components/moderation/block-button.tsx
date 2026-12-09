@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import { useConfirm } from "@/components/ui/confirm-dialog";
 import { api } from "@/lib/api/client";
 import { unwrap } from "@/lib/api/errors";
 import { copy } from "@/lib/copy";
@@ -19,15 +20,27 @@ export function BlockButton({
 }) {
   const router = useRouter();
   const [blocked, setBlocked] = useState(initialBlocked);
-  const toggle = useAction(async (next: boolean) =>
-    next
-      ? unwrap(api.users.me.blocks[":userId"].$put({ param: { userId } }))
-      : unwrap(api.users.me.blocks[":userId"].$delete({ param: { userId } })),
+  const confirm = useConfirm();
+  const text = copy.dialogs.block;
+  const toggle = useAction(
+    async (next: boolean) =>
+      next
+        ? unwrap(api.users.me.blocks[":userId"].$put({ param: { userId } }))
+        : unwrap(api.users.me.blocks[":userId"].$delete({ param: { userId } })),
+    { successToast: (result) => (result.data.blocked ? text.done : text.undone), errorToast: true },
   );
 
   async function onClick() {
     const next = !blocked;
-    if (next && !window.confirm(copy.blocks.confirmBlock)) return;
+    if (next) {
+      const confirmed = await confirm({
+        title: text.title,
+        description: text.body,
+        confirmLabel: text.action,
+        tone: "danger",
+      });
+      if (!confirmed) return;
+    }
     const result = await toggle.run(next);
     if (result) {
       setBlocked(result.data.blocked);
@@ -40,11 +53,6 @@ export function BlockButton({
       <Button variant="outline" size={size} disabled={toggle.pending} onClick={onClick}>
         {blocked ? copy.blocks.unblock : copy.blocks.block}
       </Button>
-      {toggle.error ? (
-        <p role="alert" className="text-xs text-destructive">
-          {toggle.error}
-        </p>
-      ) : null}
     </div>
   );
 }

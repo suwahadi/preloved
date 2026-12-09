@@ -8,6 +8,7 @@ import { api } from "@/lib/api/client";
 import { unwrap } from "@/lib/api/errors";
 import { copy } from "@/lib/copy";
 import { useAction } from "@/lib/hooks/use-action";
+import { loginHref, withIntent } from "@/lib/navigation";
 
 export function StartChatButtons({
   productId,
@@ -24,14 +25,25 @@ export function StartChatButtons({
   const start = useAction(async () => unwrap(api.conversations.$post({ json: { product_id: productId } })));
 
   if (!signedIn) {
+    const productPath = `/products/${productSlug}`;
     return (
-      <Link
-        href={`/login?next=${encodeURIComponent(`/products/${productSlug}`)}`}
-        className={buttonVariants({ variant: "outline", size: "sm" })}
-      >
-        <MessageCircle aria-hidden="true" className="size-4" />
-        {copy.inbox.loginToChat}
-      </Link>
+      <div className="flex flex-wrap gap-2">
+        <Link
+          href={loginHref(withIntent(productPath, "chat", productId))}
+          className={buttonVariants({ variant: "outline", size: "sm" })}
+        >
+          <MessageCircle aria-hidden="true" className="size-4" />
+          {copy.inbox.startChat}
+        </Link>
+        {canOffer ? (
+          <Link
+            href={loginHref(withIntent(productPath, "offer", productId))}
+            className={buttonVariants({ size: "sm" })}
+          >
+            {copy.inbox.makeOffer}
+          </Link>
+        ) : null}
+      </div>
     );
   }
 

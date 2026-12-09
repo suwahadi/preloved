@@ -4,23 +4,17 @@ import { formatDateTimeWib, formatRupiah } from "@preloved/shared";
 import Link from "next/link";
 import { type FormEvent, useState } from "react";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { useConfirm } from "@/components/ui/confirm-dialog";
 import { FormField } from "@/components/ui/form-field";
+import { StatusBadge } from "@/components/ui/status-badge";
+import { useToast } from "@/components/ui/toast";
 import { track } from "@/lib/analytics";
 import type { Offer } from "@/lib/api/chat-types";
 import { api } from "@/lib/api/client";
 import { unwrap } from "@/lib/api/errors";
 import { copy } from "@/lib/copy";
 import { useAction } from "@/lib/hooks/use-action";
-import { cn } from "@/lib/utils";
-
-const statusTone: Record<Offer["status"], string> = {
-  pending: "bg-warning text-warning-foreground",
-  accepted: "bg-success text-success-foreground",
-  rejected: "bg-muted text-muted-foreground",
-  countered: "bg-muted text-muted-foreground",
-  expired: "bg-muted text-muted-foreground",
-  used: "bg-muted text-muted-foreground",
-};
+import { offerTone } from "@/lib/status-tones";
 
 export function OfferCard({
   offer,
@@ -37,6 +31,8 @@ export function OfferCard({
 }) {
   const [countering, setCountering] = useState(false);
   const [amount, setAmount] = useState("");
+  const confirm = useConfirm();
+  const toast = useToast();
   const respond = useAction(async (action: "accept" | "reject" | "counter", value?: number) =>
     unwrap(
       api.offers[":id"].respond.$post({
@@ -47,9 +43,19 @@ export function OfferCard({
   );
 
   async function act(action: "accept" | "reject") {
-    const question = action === "accept" ? copy.offer.confirmAccept : copy.offer.confirmReject;
-    if (!window.confirm(question)) return;
-    if (await respond.run(action)) onChanged();
+    const dialog = action === "accept" ? copy.dialogs.acceptOffer : copy.dialogs.rejectOffer;
+    const confirmed = await confirm({
+      title: dialog.title,
+      description: dialog.body,
+      confirmLabel: dialog.action,
+      tone: action === "accept" ? "primary" : "danger",
+      details: [{ label: copy.offer.amount, value: formatRupiah(offer.amount) }],
+    });
+    if (!confirmed) return;
+    if (await respond.run(action)) {
+      toast.success(dialog.done);
+      onChanged();
+    }
   }
 
   async function submitCounter(event: FormEvent<HTMLFormElement>) {
@@ -57,6 +63,7 @@ export function OfferCard({
     if (await respond.run("counter", Number(amount))) {
       setCountering(false);
       setAmount("");
+      toast.success(copy.dialogs.counterSent);
       onChanged();
     }
   }
@@ -67,9 +74,7 @@ export function OfferCard({
         <p className="text-xs text-muted-foreground">
           {offer.offered_by_role === "buyer" ? copy.offer.fromBuyer : copy.offer.fromSeller}
         </p>
-        <span className={cn("rounded-full px-2 py-0.5 text-[11px] font-medium", statusTone[offer.status])}>
-          {copy.offer.status[offer.status]}
-        </span>
+        <StatusBadge tone={offerTone[offer.status]}>{copy.offer.status[offer.status]}</StatusBadge>
       </div>
       <p className="mt-1 text-lg font-semibold">{formatRupiah(offer.amount)}</p>
       {offer.status === "pending" ? (
@@ -152,6 +157,7 @@ export function OfferComposer({
   autoFocus?: boolean;
 }) {
   const [amount, setAmount] = useState("");
+  const toast = useToast();
   const create = useAction(async (value: number) =>
     unwrap(api.products[":id"].offers.$post({ param: { id: productId }, json: { amount: value } })),
   );
@@ -161,6 +167,7 @@ export function OfferComposer({
     if (await create.run(Number(amount))) {
       track("offer_create");
       setAmount("");
+      toast.success(copy.dialogs.offerSent);
       onCreated();
     }
   }

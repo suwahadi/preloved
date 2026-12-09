@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { type FormEvent, useState } from "react";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { useConfirm } from "@/components/ui/confirm-dialog";
 import { FormField } from "@/components/ui/form-field";
 import { api } from "@/lib/api/client";
 import { unwrap } from "@/lib/api/errors";
@@ -14,6 +15,7 @@ const CONFIRMATION_WORD = "HAPUS";
 
 export function DeleteAccountForm({ requiresPassword }: { requiresPassword: boolean }) {
   const router = useRouter();
+  const confirm = useConfirm();
   const [password, setPassword] = useState("");
   const [confirmation, setConfirmation] = useState("");
   const remove = useAction(async () =>
@@ -30,7 +32,13 @@ export function DeleteAccountForm({ requiresPassword }: { requiresPassword: bool
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (confirmation !== CONFIRMATION_WORD) return;
-    if (!window.confirm(copy.deleteAccount.confirm)) return;
+    const confirmed = await confirm({
+      title: copy.dialogs.deleteAccount.title,
+      description: copy.dialogs.deleteAccount.body,
+      confirmLabel: copy.dialogs.deleteAccount.action,
+      tone: "danger",
+    });
+    if (!confirmed) return;
     if (await remove.run()) {
       router.push("/");
       router.refresh();

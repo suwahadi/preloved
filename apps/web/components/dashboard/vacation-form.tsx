@@ -6,6 +6,7 @@ import { type FormEvent, useState } from "react";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { FormField } from "@/components/ui/form-field";
+import { useToast } from "@/components/ui/toast";
 import { api } from "@/lib/api/client";
 import { unwrap } from "@/lib/api/errors";
 import { copy } from "@/lib/copy";
@@ -30,21 +31,22 @@ export function VacationForm({
   const router = useRouter();
   const [start, setStart] = useState(wibDate(startsAt) || today);
   const [end, setEnd] = useState(wibDate(endsAt));
-  const [message, setMessage] = useState<string | null>(null);
-  const save = useAction(async (enable: boolean) =>
-    unwrap(
-      api.users.me.vacation.$patch({
-        json: enable
-          ? { starts_at: `${start}T00:00:00+07:00`, ends_at: `${end}T23:59:59+07:00` }
-          : { starts_at: null, ends_at: null },
-      }),
-    ),
+  const toast = useToast();
+  const save = useAction(
+    async (enable: boolean) =>
+      unwrap(
+        api.users.me.vacation.$patch({
+          json: enable
+            ? { starts_at: `${start}T00:00:00+07:00`, ends_at: `${end}T23:59:59+07:00` }
+            : { starts_at: null, ends_at: null },
+        }),
+      ),
+    { errorToast: "unlessFieldErrors" },
   );
 
   async function submit(enable: boolean) {
-    setMessage(null);
     if (await save.run(enable)) {
-      setMessage(enable ? copy.vacation.saved : copy.vacation.stopped);
+      toast.success(enable ? copy.vacation.saved : copy.vacation.stopped);
       if (!enable) setEnd("");
       router.refresh();
     }
@@ -60,10 +62,6 @@ export function VacationForm({
     <form onSubmit={onSubmit} className="flex flex-col gap-4" noValidate>
       <p className="text-sm text-muted-foreground">{copy.vacation.body}</p>
       {active && endsAt ? <Alert variant="info">{copy.vacation.active(formatDateWib(endsAt))}</Alert> : null}
-      {message ? <Alert variant="success">{message}</Alert> : null}
-      {save.error && !errors.starts_at && !errors.ends_at ? (
-        <Alert variant="error">{save.error}</Alert>
-      ) : null}
       <div className="grid gap-4 sm:grid-cols-2">
         <FormField
           id="vacation-start"

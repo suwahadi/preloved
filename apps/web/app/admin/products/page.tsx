@@ -15,6 +15,7 @@ import {
 import { adminQuery, type SearchParams } from "@/lib/admin-query";
 import { loadAdminProducts } from "@/lib/api/admin";
 import { adminCopy } from "@/lib/copy/admin";
+import { productTone } from "@/lib/status-tones";
 
 export const metadata: Metadata = { title: adminCopy.nav.products };
 
@@ -95,7 +96,7 @@ export default async function AdminProductsPage({ searchParams }: { searchParams
                 </Link>
               </Cell>
               <Cell>
-                <StatusPill tone={product.status === "pending_review" ? "warn" : "neutral"}>
+                <StatusPill tone={productTone[product.status]}>
                   {productStatusLabels[product.status]}
                 </StatusPill>
               </Cell>

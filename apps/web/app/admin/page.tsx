@@ -13,6 +13,7 @@ import {
 import { adminQuery, type SearchParams } from "@/lib/admin-query";
 import { type DashboardPeriod, loadAdminDashboard, loadSystemMetrics } from "@/lib/api/admin";
 import { adminCopy } from "@/lib/copy/admin";
+import { reconciliationTone } from "@/lib/status-tones";
 
 export const metadata: Metadata = { title: adminCopy.nav.dashboard };
 
@@ -103,7 +104,7 @@ export default async function AdminDashboardPage({ searchParams }: { searchParam
           {copy.lastReconciliation}:{" "}
           {last ? (
             <Link href="/admin/reconciliation" className="hover:underline">
-              <StatusPill tone={last.status === "ok" ? "good" : "bad"}>
+              <StatusPill tone={reconciliationTone[last.status]}>
                 {adminCopy.labels.reconciliationStatus[last.status]}
               </StatusPill>{" "}
               {formatDateTimeWib(last.run_at)}
@@ -161,7 +162,7 @@ export default async function AdminDashboardPage({ searchParams }: { searchParam
         <p className="flex flex-wrap items-center gap-2 text-sm">
           {copy.checks}:
           {(["database", "storage", "jobs"] as const).map((check) => (
-            <StatusPill key={check} tone={system.checks[check] ? "good" : "bad"}>
+            <StatusPill key={check} tone={system.checks[check] ? "success" : "danger"}>
               {check} · {system.checks[check] ? copy.healthy : copy.unhealthy}
             </StatusPill>
           ))}

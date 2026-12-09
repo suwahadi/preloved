@@ -178,27 +178,7 @@ export function Section({
   );
 }
 
-export function StatusPill({
-  children,
-  tone = "neutral",
-}: {
-  children: ReactNode;
-  tone?: "neutral" | "good" | "warn" | "bad";
-}) {
-  return (
-    <span
-      className={cn(
-        "inline-flex whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-medium",
-        tone === "neutral" && "bg-muted text-foreground",
-        tone === "good" && "bg-success text-success-foreground",
-        tone === "warn" && "bg-warning text-warning-foreground",
-        tone === "bad" && "bg-destructive text-destructive-foreground",
-      )}
-    >
-      {children}
-    </span>
-  );
-}
+export { StatusBadge as StatusPill } from "@/components/ui/status-badge";
 
 export function DefinitionList({ items }: { items: ReadonlyArray<{ label: string; value: ReactNode }> }) {
   return (

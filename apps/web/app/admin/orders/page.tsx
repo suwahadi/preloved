@@ -14,6 +14,7 @@ import {
 import { adminQuery, type SearchParams } from "@/lib/admin-query";
 import { loadAdminOrders } from "@/lib/api/admin";
 import { adminCopy } from "@/lib/copy/admin";
+import { disputeTone, orderTone } from "@/lib/status-tones";
 
 export const metadata: Metadata = { title: adminCopy.nav.orders };
 
@@ -71,10 +72,10 @@ export default async function AdminOrdersPage({ searchParams }: { searchParams: 
               </Cell>
               <Cell className="whitespace-nowrap">{formatRupiah(order.total_amount)}</Cell>
               <Cell>
-                <StatusPill>{order.status_label}</StatusPill>
+                <StatusPill tone={orderTone[order.status]}>{order.status_label}</StatusPill>
                 {order.dispute_status ? (
                   <span className="mt-1 block">
-                    <StatusPill tone="warn">{adminCopy.nav.disputes}</StatusPill>
+                    <StatusPill tone={disputeTone[order.dispute_status]}>{adminCopy.nav.disputes}</StatusPill>
                   </span>
                 ) : null}
               </Cell>

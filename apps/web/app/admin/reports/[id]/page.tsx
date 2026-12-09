@@ -5,6 +5,7 @@ import { AdminAction } from "@/components/admin/admin-action";
 import { AdminShell, DefinitionList, Section, StatusPill } from "@/components/admin/admin-shell";
 import { loadAdminReport } from "@/lib/api/admin";
 import { adminCopy } from "@/lib/copy/admin";
+import { reportTone } from "@/lib/status-tones";
 
 export const metadata: Metadata = { title: adminCopy.nav.reports };
 
@@ -20,9 +21,7 @@ export default async function AdminReportPage({ params }: { params: Promise<{ id
       title={`${adminCopy.nav.reports} · ${labels.reportTarget[report.target_type]}`}
     >
       <div>
-        <StatusPill tone={report.status === "open" ? "warn" : "neutral"}>
-          {labels.reportStatus[report.status]}
-        </StatusPill>
+        <StatusPill tone={reportTone[report.status]}>{labels.reportStatus[report.status]}</StatusPill>
       </div>
       <DefinitionList
         items={[

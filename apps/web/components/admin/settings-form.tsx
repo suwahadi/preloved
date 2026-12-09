@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { type FormEvent, useMemo, useState } from "react";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { useConfirm } from "@/components/ui/confirm-dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type { PlatformSettings } from "@/lib/api/admin";
@@ -88,6 +89,13 @@ function display(value: string, unit: Unit): string {
   return thousands.format(Number(value));
 }
 
+function withUnit(value: string, field: FieldSpec): string {
+  const shown = display(value.trim(), field.unit);
+  if (field.unit === "rupiah") return `${adminCopy.settings.units.rupiah} ${shown}`;
+  if (field.unit === "percent") return `${shown}${adminCopy.settings.units.percent}`;
+  return `${shown} ${adminCopy.settings.units[field.unit]}`;
+}
+
 function parse(value: string, field: FieldSpec): number | null {
   const trimmed = value.trim();
   if (trimmed === "" && field.nullable) return null;
@@ -103,6 +111,7 @@ function initialDraft(settings: PlatformSettings): Record<SettingKey, string> {
 
 export function SettingsForm({ settings }: { settings: PlatformSettings }) {
   const router = useRouter();
+  const confirm = useConfirm();
   const copy = adminCopy.settings;
   const [draft, setDraft] = useState(() => initialDraft(settings));
   const [reason, setReason] = useState("");
@@ -118,10 +127,12 @@ export function SettingsForm({ settings }: { settings: PlatformSettings }) {
   }, [draft, settings]);
   const changeCount = Object.keys(changes).length;
 
-  const save = useAction(async (values: Partial<PlatformSettings>) =>
-    unwrap(
-      api.admin.settings.$patch({ json: { values, ...(reason.trim() ? { reason: reason.trim() } : {}) } }),
-    ),
+  const save = useAction(
+    async (values: Partial<PlatformSettings>) =>
+      unwrap(
+        api.admin.settings.$patch({ json: { values, ...(reason.trim() ? { reason: reason.trim() } : {}) } }),
+      ),
+    { successToast: copy.savedToast },
   );
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
@@ -130,11 +141,22 @@ export function SettingsForm({ settings }: { settings: PlatformSettings }) {
       setNotice(copy.noChanges);
       return;
     }
-    if (!window.confirm(adminCopy.common.confirm)) return;
+    const confirmed = await confirm({
+      title: copy.confirmTitle,
+      description: copy.confirmBody,
+      confirmLabel: adminCopy.common.save,
+      tone: "primary",
+      details: allFields
+        .filter((field) => field.key in changes)
+        .map((field) => ({
+          label: copy.fields[field.key].label,
+          value: draft[field.key].trim() === "" ? copy.unlimited : withUnit(draft[field.key], field),
+        })),
+    });
+    if (!confirmed) return;
     setNotice(null);
     if (await save.run(changes)) {
       setReason("");
-      setNotice(adminCopy.common.saved);
       router.refresh();
     }
   }
@@ -177,9 +199,7 @@ export function SettingsForm({ settings }: { settings: PlatformSettings }) {
         );
       })}
       {save.error ? <Alert variant="error">{save.error}</Alert> : null}
-      {notice ? (
-        <Alert variant={notice === adminCopy.common.saved ? "success" : "info"}>{notice}</Alert>
-      ) : null}
+      {notice ? <Alert variant="info">{notice}</Alert> : null}
       <div className="sticky bottom-0 z-10 -mx-4 border-t border-border bg-background/95 px-4 py-3 backdrop-blur sm:bottom-4 sm:mx-0 sm:rounded-lg sm:border sm:px-4 sm:shadow-md">
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
           <p

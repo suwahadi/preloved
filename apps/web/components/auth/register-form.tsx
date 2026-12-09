@@ -34,6 +34,7 @@ export function RegisterForm({ next }: { next: string }) {
             accept_terms: acceptTerms,
             age_confirmed: ageConfirmed,
             ...(token ? { turnstile_token: token } : {}),
+            ...(next !== "/" ? { next } : {}),
           },
         }),
       ),

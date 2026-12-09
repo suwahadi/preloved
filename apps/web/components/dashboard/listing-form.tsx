@@ -10,6 +10,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { FormField } from "@/components/ui/form-field";
 import { Label } from "@/components/ui/label";
 import { SelectField, TextareaField } from "@/components/ui/select-field";
+import { useToast } from "@/components/ui/toast";
 import { api } from "@/lib/api/client";
 import { unwrap } from "@/lib/api/errors";
 import type { ListingMasters } from "@/lib/api/masters";
@@ -91,7 +92,7 @@ export function ListingForm({
 }) {
   const router = useRouter();
   const [draft, setDraft] = useState<ListingDraft>(initial);
-  const [saved, setSaved] = useState(false);
+  const toast = useToast();
   const set = <K extends keyof ListingDraft>(key: K, value: ListingDraft[K]) =>
     setDraft((current) => ({ ...current, [key]: value }));
 
@@ -104,19 +105,21 @@ export function ListingForm({
   }, [masters.categories, draft.category_id]);
   const sizeOptions = masters.sizes.filter((size) => size.size_group === sizeGroup);
 
-  const save = useAction(async () => {
-    const payload = buildPayload(draft);
-    if (productId) return unwrap(api.products[":id"].$patch({ param: { id: productId }, json: payload }));
-    return unwrap(api.products.$post({ json: payload }));
-  });
+  const save = useAction(
+    async () => {
+      const payload = buildPayload(draft);
+      if (productId) return unwrap(api.products[":id"].$patch({ param: { id: productId }, json: payload }));
+      return unwrap(api.products.$post({ json: payload }));
+    },
+    { errorToast: "unlessFieldErrors" },
+  );
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setSaved(false);
     const result = await save.run();
     if (!result) return;
     if (productId) {
-      setSaved(true);
+      toast.success(copy.listingForm.saved);
       router.refresh();
     } else {
       router.push(`/dashboard/products/${result.data.id}/edit?created=1`);
@@ -136,8 +139,7 @@ export function ListingForm({
   const hasFieldErrors = Object.keys(errors).length > 0;
   return (
     <form onSubmit={onSubmit} className="flex flex-col gap-6" noValidate>
-      {saved ? <Alert variant="success">{copy.listingForm.saved}</Alert> : null}
-      {save.error ? <Alert variant="error">{save.error}</Alert> : null}
+      {hasFieldErrors && save.error ? <Alert variant="error">{save.error}</Alert> : null}
       <fieldset disabled={locked || save.pending} className="flex flex-col gap-6">
         <Card>
           <CardHeader>
