@@ -11,6 +11,7 @@ import {
   verifyNotificationSignature,
 } from "../../lib/payments/midtrans";
 import { now } from "../../lib/time/clock";
+import { recordInvalidWebhook } from "../notifications/system-alerts";
 import { adminAlertEffect, type Effect, expireUnpaid, markLatePaid, markPaid, runEffects } from "./lifecycle";
 import * as repository from "./repository";
 import { FAILED_PAYMENT_STATUSES, isPaidStatus, REVERSAL_PAYMENT_STATUSES } from "./rules";
@@ -161,7 +162,10 @@ export async function handleMidtransNotification(payload: Record<string, unknown
       .limit(1);
     if (existing?.processedAt) return { status: 200, result: "duplicate" };
     if (!existing) return { status: 500, result: "storage_error" };
-    if (!signatureValid) return { status: 401, result: "invalid_signature" };
+    if (!signatureValid) {
+      await recordInvalidWebhook();
+      return { status: 401, result: "invalid_signature" };
+    }
     notificationId = existing.id;
   }
 
@@ -175,6 +179,7 @@ export async function handleMidtransNotification(payload: Record<string, unknown
   if (!signatureValid) {
     logger.warn("midtrans_signature_invalid", { order_number: orderNumber });
     await finish("invalid_signature", false);
+    await recordInvalidWebhook();
     return { status: 401, result: "invalid_signature" };
   }
   if (!orderNumber) {

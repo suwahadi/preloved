@@ -1,9 +1,11 @@
+import { setJobExhaustedHandler } from "../lib/jobs/queue";
 import { handleUpdateLocationJob } from "../modules/addresses/service";
 import { sendChatDigests } from "../modules/chat/digest";
 import { sweepDisputeTimers } from "../modules/disputes/admin";
 import { handleReturnDeadlinesJob, handleSellerResponseDeadlineJob } from "../modules/disputes/jobs";
 import { handleReindexSearchJob } from "../modules/master-data/service";
 import { handleDeleteObjectsJob, sweepOrphanMedia } from "../modules/media/service";
+import { alertJobExhausted } from "../modules/notifications/system-alerts";
 import {
   handleAcceptedExpireJob,
   handleAcceptedReminderJob,
@@ -24,6 +26,7 @@ import { runWalletReconciliation } from "../modules/wallet/reconcile";
 import { registerJobDefinitions } from "./registry";
 
 export function registerAllJobs(): void {
+  setJobExhaustedHandler(alertJobExhausted);
   registerJobDefinitions([
     { name: "media.delete-objects", handler: handleDeleteObjectsJob, retryLimit: 5, retryBackoff: true },
     {

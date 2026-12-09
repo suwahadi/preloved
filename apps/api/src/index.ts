@@ -6,6 +6,7 @@ import { registerAllJobs } from "./jobs/setup";
 import { PgBossQueue, setJobQueue } from "./lib/jobs/queue";
 import { logger } from "./lib/logger";
 import { initSentry } from "./lib/sentry";
+import { startReadinessWatcher } from "./modules/health/watcher";
 import { loadSettings } from "./modules/settings/service";
 
 const env = getEnv();
@@ -31,8 +32,12 @@ const server = Bun.serve({
 
 logger.info("api_started", { port: server.port, env: env.APP_ENV });
 
+const stopReadinessWatcher =
+  env.APP_ENV === "production" || env.APP_ENV === "staging" ? startReadinessWatcher() : () => undefined;
+
 async function shutdown(signal: string): Promise<void> {
   logger.info("api_stopping", { signal });
+  stopReadinessWatcher();
   await server.stop();
   await queue.stop();
   await closeDatabase();

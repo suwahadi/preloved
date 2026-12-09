@@ -1,4 +1,6 @@
+import { sql } from "drizzle-orm";
 import { PgBoss } from "pg-boss";
+import { db } from "../../db/client";
 import { logger } from "../logger";
 import { captureException } from "../sentry";
 
@@ -51,6 +53,25 @@ export interface JobQueue {
 
 export const JOB_TIME_ZONE = "Asia/Jakarta";
 
+export type JobExhaustedHandler = (name: JobName, error: string) => Promise<void>;
+
+let exhaustedHandler: JobExhaustedHandler | null = null;
+
+export function setJobExhaustedHandler(handler: JobExhaustedHandler | null): void {
+  exhaustedHandler = handler;
+}
+
+export function notifyJobExhausted(name: JobName, error: unknown): void {
+  if (!exhaustedHandler) return;
+  const message = error instanceof Error ? error.message : String(error);
+  exhaustedHandler(name, message).catch((failure: unknown) => {
+    logger.error("job_exhausted_alert_failed", {
+      job: name,
+      error: failure instanceof Error ? failure.message : String(failure),
+    });
+  });
+}
+
 export class PgBossQueue implements JobQueue {
   readonly #boss: PgBoss;
   #started = false;
@@ -85,6 +106,7 @@ export class PgBossQueue implements JobQueue {
             });
             if (job.retryCount >= (definition.retryLimit ?? 3)) {
               captureException(error, { job: definition.name, job_id: job.id });
+              notifyJobExhausted(definition.name, error);
             }
             throw error;
           }
@@ -122,7 +144,10 @@ export class PgBossQueue implements JobQueue {
   }
 
   async failedCount(): Promise<number> {
-    return 0;
+    const rows = (await db.execute(
+      sql`select count(*)::int as count from pgboss.job where state = 'failed' and completed_on > now() - interval '24 hours'`,
+    )) as unknown as Array<{ count: number }>;
+    return Number(rows[0]?.count ?? 0);
   }
 }
 

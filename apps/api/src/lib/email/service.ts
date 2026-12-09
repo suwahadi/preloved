@@ -92,6 +92,32 @@ export function setEmailSender(sender: EmailSender): void {
   activeSender = sender;
 }
 
+export async function sendAdminAlertDirect(subject: string, body: string): Promise<number> {
+  const env = getEnv();
+  if (env.ADMIN_ALERT_EMAILS.length === 0) {
+    logger.warn("admin_alert_no_recipients", { subject });
+    return 0;
+  }
+  const rendered = renderEmail(
+    "admin_alert",
+    { subject, body, url: `${env.APP_URL}/admin` },
+    { appName: env.APP_NAME, appUrl: env.APP_URL },
+  );
+  let sent = 0;
+  for (const to of env.ADMIN_ALERT_EMAILS) {
+    try {
+      await activeSender({ to, ...rendered });
+      sent += 1;
+    } catch (error) {
+      logger.error("admin_alert_direct_failed", {
+        subject,
+        error: error instanceof Error ? error.message : String(error),
+      });
+    }
+  }
+  return sent;
+}
+
 export async function handleEmailSendJob(data: Record<string, unknown>): Promise<void> {
   const env = getEnv();
   const logId = typeof data.log_id === "string" ? data.log_id : null;
