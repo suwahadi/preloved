@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, test } from "bun:test";
+import { filterSections, sectionSummary } from "../components/catalog/filter-overlay";
 import { slideIndex } from "../components/catalog/product-gallery";
 import {
   currentPage,
@@ -10,6 +11,27 @@ import {
 import { breadcrumbJsonLd, listingRobots } from "../lib/listing-seo";
 import { clearRecentlyViewed, readRecentlyViewed, rememberProduct } from "../lib/recently-viewed";
 import { escapeXml, parseSitemapFile, sitemapIndexXml, urlSetXml } from "../lib/sitemap-xml";
+
+describe("filter overlay summaries", () => {
+  const [[sort], [price]] = filterSections(null, [], ["newest", "price_asc"]) as [
+    [Parameters<typeof sectionSummary>[0]],
+    [Parameters<typeof sectionSummary>[0]],
+  ];
+
+  test("shows the default sort label until another sort is picked", () => {
+    expect(sectionSummary(sort, {}, "newest")).toBe("Terbaru");
+    expect(sectionSummary(sort, { sort: "price_asc" }, "newest")).toBe("Harga terendah");
+  });
+
+  test("formats price ranges in Rupiah", () => {
+    expect(sectionSummary(price, {}, "newest")).toBeNull();
+    expect(sectionSummary(price, { min_price: "50000" }, "newest")).toBe("Mulai Rp50.000");
+    expect(sectionSummary(price, { max_price: "250000" }, "newest")).toBe("Sampai Rp250.000");
+    expect(sectionSummary(price, { min_price: "50000", max_price: "250000" }, "newest")).toBe(
+      "Rp50.000 – Rp250.000",
+    );
+  });
+});
 
 describe("slideIndex", () => {
   test("maps the track scroll position to the nearest slide", () => {

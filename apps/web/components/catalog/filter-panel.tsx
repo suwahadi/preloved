@@ -3,10 +3,10 @@ import type { Facets } from "@/lib/api/catalog";
 import { copy } from "@/lib/copy";
 import { type ListingKey, type ListingQuery, listingHref } from "@/lib/listing-query";
 import { cn } from "@/lib/utils";
-import { FilterDrawer } from "./filter-drawer";
+import { FilterOverlay } from "./filter-overlay";
 import { ListingFilterForm, ListingLink } from "./listing-navigation";
 
-type Option = { value: string; label: string; count: number; hex?: string };
+type Option = { value: string; label: string; hex?: string };
 
 function selectedSet(query: ListingQuery, key: ListingKey): Set<string> {
   return new Set((query[key] ?? "").split(",").filter(Boolean));
@@ -48,7 +48,6 @@ function CheckboxGroup({
                 />
               ) : null}
               <span className="flex-1">{option.label}</span>
-              <span className="text-xs text-muted-foreground">{option.count}</span>
             </label>
           );
         })}
@@ -62,11 +61,15 @@ export function FilterPanel({
   query,
   facets,
   fixed,
+  sorts,
+  defaultSort,
 }: {
   path: string;
   query: ListingQuery;
   facets: Facets | null;
   fixed: readonly ListingKey[];
+  sorts: readonly string[];
+  defaultSort: string;
 }) {
   const hidden: ListingKey[] = ["q", "sort", "category"];
   const activeCount = (
@@ -74,11 +77,20 @@ export function FilterPanel({
   ).filter((key) => !fixed.includes(key) && query[key]).length;
   const showCategories = !fixed.includes("category") && facets && facets.categories.length > 0;
   return (
-    <FilterDrawer activeCount={activeCount}>
+    <>
+      <FilterOverlay
+        path={path}
+        query={query}
+        facets={facets}
+        fixed={fixed}
+        sorts={sorts}
+        defaultSort={defaultSort}
+        activeCount={activeCount}
+      />
       <ListingFilterForm
         key={listingHref(path, query, {})}
         path={path}
-        className="flex flex-col gap-4"
+        className="hidden flex-col gap-4 lg:flex"
         label={copy.catalog.filters}
       >
         {hidden
@@ -105,7 +117,6 @@ export function FilterPanel({
                   )}
                 >
                   <span>{option.label}</span>
-                  <span className="text-xs text-muted-foreground">{option.count}</span>
                 </ListingLink>
               ))}
           </nav>
@@ -161,7 +172,7 @@ export function FilterPanel({
                   <option value="">{copy.catalog.allProvinces}</option>
                   {facets.provinces.map((option) => (
                     <option key={option.value} value={option.value}>
-                      {option.label} ({option.count})
+                      {option.label}
                     </option>
                   ))}
                 </select>
@@ -210,6 +221,6 @@ export function FilterPanel({
           </ListingLink>
         </div>
       </ListingFilterForm>
-    </FilterDrawer>
+    </>
   );
 }

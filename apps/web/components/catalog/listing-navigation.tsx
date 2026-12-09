@@ -17,7 +17,6 @@ import {
 import { ProductGridSkeleton } from "@/components/skeletons/catalog";
 import { copy } from "@/lib/copy";
 import { type ListingQuery, listingHref, listingKeys } from "@/lib/listing-query";
-import { useCloseFilterDrawer } from "./filter-drawer";
 
 export type ListingNavigationKind = "results" | "more";
 
@@ -82,7 +81,6 @@ export function ListingLink({
   ...props
 }: Omit<ComponentProps<typeof Link>, "href"> & { href: string }) {
   const { navigate } = useListingNavigation();
-  const closeDrawer = useCloseFilterDrawer();
   return (
     <Link
       {...props}
@@ -92,7 +90,6 @@ export function ListingLink({
         onClick?.(event);
         if (!isPlainClick(event)) return;
         event.preventDefault();
-        closeDrawer();
         navigate(href, { scroll: Boolean(scroll) });
       }}
     />
@@ -125,10 +122,8 @@ export function ListingFilterForm({
   label: string;
 }) {
   const { navigate } = useListingNavigation();
-  const closeDrawer = useCloseFilterDrawer();
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    closeDrawer();
     navigate(listingHref(path, formListingQuery(event.currentTarget), {}));
   };
   return (

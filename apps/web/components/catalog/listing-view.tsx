@@ -52,7 +52,14 @@ export function ListingView({
         <div className={showFilters ? "mt-6 grid gap-6 lg:grid-cols-[240px_1fr]" : "mt-6"}>
           {showFilters ? (
             <aside>
-              <FilterPanel path={path} query={visibleQuery} facets={facets} fixed={fixed} />
+              <FilterPanel
+                path={path}
+                query={visibleQuery}
+                facets={facets}
+                fixed={fixed}
+                sorts={sorts}
+                defaultSort={query.q ? "relevance" : "newest"}
+              />
             </aside>
           ) : null}
           <section aria-label={copy.catalog.resultsLabel}>
