@@ -150,6 +150,14 @@ Lalu:
 
 Seed data demo (`bun src/cli/seed.ts` tanpa `--master-only`) hanya untuk staging.
 
+### Mode server web
+
+1. Server live (prod, staging, demo) wajib memakai build produksi: `infra/deploy.sh`, atau `bun run build` lalu `bun run start` di `apps/web`.
+2. Jangan menjalankan `next dev` (`bun run dev`) di domain publik. Mode dev lambat, membuka resource debug, dan butuh websocket HMR.
+3. Next 16 memblokir resource dev (`/_next/*` dan websocket HMR) dari host selain `localhost`. Tanpa izin, React tidak hydrate. Akibatnya sort, filter, Muat lagi, galeri, wishlist, dialog, dan toast tidak berfungsi.
+4. Untuk preview `next dev` di domain lain (misalnya tunnel atau sandbox), isi `NEXT_ALLOWED_DEV_ORIGINS` dengan hostname web, dipisah koma, tanpa `https://`. Contoh: `NEXT_ALLOWED_DEV_ORIGINS=3000-contoh.preview.example`. Lalu restart `bun run dev`.
+5. Cek cepat: buka halaman `/search`, ganti urutan. Jika URL tidak berubah, halaman tidak hydrate. Periksa mode server dan `NEXT_ALLOWED_DEV_ORIGINS`.
+
 ## 8. Integrasi eksternal
 
 | Layanan | Pengaturan |
