@@ -1,5 +1,13 @@
-import type { DisputeStatus, OrderActorType, OrderStatus, ReviewStatus } from "@preloved/shared";
-import { asc, eq, sql } from "drizzle-orm";
+import type {
+  DisputeStatus,
+  LedgerDirection,
+  LedgerEntryType,
+  OrderActorType,
+  OrderStatus,
+  ReviewStatus,
+  WalletBucket,
+} from "@preloved/shared";
+import { asc, eq, type SQL, sql } from "drizzle-orm";
 import { type DbExecutor, db, type Transaction } from "../../db/client";
 import { orderEvents, orders, payments, products } from "../../db/schema";
 import type { AddressSnapshot, OriginCitySnapshot, ProductSnapshot } from "../../db/schema/orders";
@@ -180,6 +188,7 @@ export type OrderViewRow = {
   buyer_email: string;
   seller_name: string;
   seller_username: string | null;
+  seller_email: string;
   snap_token: string | null;
   snap_redirect_url: string | null;
   payment_type: string | null;
@@ -204,7 +213,7 @@ const orderViewSelect = sql`
     o.tracking_number, o.tracking_edited_at, o.cancel_reason, o.cancel_note, o.payment_expires_at,
     o.paid_at, o.shipped_at, o.completed_at, o.cancelled_at, o.auto_complete_at, o.created_at, o.updated_at,
     b.name as buyer_name, b.username as buyer_username, b.email as buyer_email,
-    s.name as seller_name, s.username as seller_username,
+    s.name as seller_name, s.username as seller_username, s.email as seller_email,
     pay.snap_token, pay.snap_redirect_url, pay.payment_type, pay.transaction_status,
     m.key_prefix as image_key_prefix, m.width as image_width, m.height as image_height,
     o.refunded_at, d.id as dispute_id, d.status as dispute_status, d.refund_amount as dispute_refund_amount,
@@ -245,4 +254,62 @@ export async function listOrderViews(
     select count(*)::int as total from orders o where ${owner} ${statusFilter}
   `)) as unknown as Array<{ total: number }>;
   return { rows, total: totals[0]?.total ?? 0 };
+}
+
+export async function listAdminOrderViews(filters: {
+  q?: string | undefined;
+  status?: OrderStatus | undefined;
+  page: number;
+  limit: number;
+}): Promise<{ rows: OrderViewRow[]; total: number }> {
+  const conditions: SQL[] = [sql`true`];
+  if (filters.status) conditions.push(sql`o.status = ${filters.status}`);
+  if (filters.q) {
+    const pattern = `%${filters.q}%`;
+    conditions.push(sql`(
+      o.order_number = ${filters.q.toUpperCase()}
+      or o.tracking_number = ${filters.q}
+      or o.product_snapshot->>'title' ilike ${pattern}
+      or exists (
+        select 1 from users x where x.id in (o.buyer_id, o.seller_id)
+          and (x.email ilike ${pattern} or x.username ilike ${pattern})
+      )
+    )`);
+  }
+  const where = sql.join(conditions, sql` and `);
+  const [rows, totals] = await Promise.all([
+    db.execute(sql`
+      ${orderViewSelect}
+      where ${where}
+      order by o.created_at desc, o.id desc
+      limit ${filters.limit} offset ${(filters.page - 1) * filters.limit}
+    `) as unknown as Promise<OrderViewRow[]>,
+    db.execute(sql`select count(*)::int as total from orders o where ${where}`) as unknown as Promise<
+      Array<{ total: number }>
+    >,
+  ]);
+  return { rows, total: totals[0]?.total ?? 0 };
+}
+
+export type OrderLedgerRow = {
+  id: string;
+  user_id: string;
+  user_name: string;
+  bucket: WalletBucket;
+  direction: LedgerDirection;
+  amount: string;
+  balance_after: string;
+  entry_type: LedgerEntryType;
+  description: string;
+  created_at: string;
+};
+
+export async function listOrderLedger(orderId: string): Promise<OrderLedgerRow[]> {
+  return (await db.execute(sql`
+    select e.id, e.user_id, u.name as user_name, e.bucket, e.direction, e.amount, e.balance_after,
+      e.entry_type, e.description, e.created_at
+    from wallet_ledger_entries e join users u on u.id = e.user_id
+    where e.reference_type = 'order' and e.reference_id = ${orderId}
+    order by e.created_at, e.id
+  `)) as unknown as OrderLedgerRow[];
 }

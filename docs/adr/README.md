@@ -15,5 +15,6 @@
 | [0011](0011-chat-nego-dan-sse.md) | Chat, nego, SSE, notifikasi, dan laporan |
 | [0012](0012-checkout-midtrans-dan-escrow.md) | Checkout, Midtrans, dan escrow |
 | [0013](0013-rekening-withdrawal-dan-rekonsiliasi.md) | Rekening bank, withdrawal, koreksi saldo, dan rekonsiliasi |
+| [0014](0014-admin-master-data-metrik-dan-hapus-akun.md) | Admin user, master data, metrik, export, dan hapus akun |
 
 Format: konteks singkat, keputusan, konsekuensi. Tambahkan file baru dengan nomor berikutnya.

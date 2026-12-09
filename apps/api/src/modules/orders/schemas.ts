@@ -2,10 +2,13 @@ import { z } from "@hono/zod-openapi";
 import {
   courierCodes,
   disputeStatuses,
+  ledgerDirections,
+  ledgerEntryTypes,
   orderActorTypes,
   orderStatuses,
   reviewStatuses,
   sellerCancelReasons,
+  walletBuckets,
 } from "@preloved/shared";
 import { ProductThumbnailSchema } from "../products/schemas";
 import { ORDER_NUMBER_PATTERN, TRACKING_NUMBER_PATTERN } from "./rules";
@@ -220,6 +223,60 @@ export const InvoiceSchema = z
   .openapi("Invoice");
 
 export const WebhookResultSchema = z.object({ received: z.boolean(), result: z.string() });
+
+export const AdminOrdersQuerySchema = z.object({
+  q: z.string().trim().max(120).optional(),
+  status: z.enum(orderStatuses).optional(),
+  page: z.coerce.number().int().min(1).default(1),
+  limit: z.coerce.number().int().min(1).max(100).default(30),
+});
+
+const AdminPartySchema = OrderPartySchema.extend({ email: z.string() });
+
+export const AdminOrderSummarySchema = z
+  .object({
+    id: z.uuid(),
+    order_number: z.string(),
+    status: z.enum(orderStatuses),
+    status_label: z.string(),
+    product: OrderProductSchema,
+    buyer: AdminPartySchema,
+    seller: AdminPartySchema,
+    item_price: money,
+    shipping_cost: money,
+    total_amount: money,
+    platform_fee_amount: money,
+    dispute_status: z.enum(disputeStatuses).nullable(),
+    created_at: timestamp,
+    updated_at: timestamp,
+  })
+  .openapi("AdminOrderSummary");
+
+export const AdminOrderLedgerEntrySchema = z.object({
+  id: z.uuid(),
+  user_id: z.uuid(),
+  user_name: z.string(),
+  bucket: z.enum(walletBuckets),
+  direction: z.enum(ledgerDirections),
+  amount: money,
+  balance_after: money,
+  entry_type: z.enum(ledgerEntryTypes),
+  description: z.string(),
+  created_at: timestamp,
+});
+
+export const AdminOrderDetailSchema = OrderDetailSchema.extend({
+  buyer: AdminPartySchema,
+  seller: AdminPartySchema,
+  payment_info: z
+    .object({ payment_type: z.string().nullable(), transaction_status: z.string().nullable() })
+    .nullable(),
+  ledger: z.array(AdminOrderLedgerEntrySchema),
+}).openapi("AdminOrderDetail");
+
+export type AdminOrdersQuery = z.infer<typeof AdminOrdersQuerySchema>;
+export type AdminOrderSummary = z.infer<typeof AdminOrderSummarySchema>;
+export type AdminOrderDetail = z.infer<typeof AdminOrderDetailSchema>;
 
 export type CheckoutBody = z.infer<typeof CheckoutBodySchema>;
 export type CheckoutPreview = z.infer<typeof CheckoutPreviewSchema>;

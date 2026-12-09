@@ -25,6 +25,10 @@ export function pgConstraintName(error: unknown): string | null {
   return null;
 }
 
+export function isForeignKeyViolation(error: unknown): boolean {
+  return pgErrorCode(error) === "23503";
+}
+
 export function isUniqueViolation(error: unknown, constraint?: string): boolean {
   if (pgErrorCode(error) !== "23505") return false;
   return constraint ? pgConstraintName(error) === constraint : true;

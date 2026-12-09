@@ -10,9 +10,13 @@ import {
   jsonRequestBody,
   offsetEnvelope,
 } from "../../lib/openapi";
-import { requireConsent, requireVerified } from "../../middleware/auth";
+import { requireAdmin, requireConsent, requireVerified } from "../../middleware/auth";
+import * as admin from "./admin";
 import { handleMidtransNotification } from "./payments";
 import {
+  AdminOrderDetailSchema,
+  AdminOrderSummarySchema,
+  AdminOrdersQuerySchema,
   CancelOrderBodySchema,
   CheckoutBodySchema,
   CheckoutPreviewQuerySchema,
@@ -30,12 +34,43 @@ import {
 import * as service from "./service";
 
 const tags = ["Orders"];
+const adminTags = ["Admin"];
 const orderResponse = {
   200: jsonContent(dataEnvelope(OrderDetailSchema), "Detail pesanan"),
   ...errorResponses,
 };
 
 export const orderRoutes = createRouter()
+  .openapi(
+    createRoute({
+      method: "get",
+      path: "/admin/orders",
+      tags: adminTags,
+      security: cookieAuth,
+      middleware: [requireAdmin] as const,
+      request: { query: AdminOrdersQuerySchema },
+      responses: {
+        200: jsonContent(offsetEnvelope(AdminOrderSummarySchema), "Pencarian pesanan"),
+        ...errorResponses,
+      },
+    }),
+    async (c) => c.json(await admin.listAdminOrders(c.req.valid("query")), 200),
+  )
+  .openapi(
+    createRoute({
+      method: "get",
+      path: "/admin/orders/{orderNumber}",
+      tags: adminTags,
+      security: cookieAuth,
+      middleware: [requireAdmin] as const,
+      request: { params: OrderNumberParamSchema },
+      responses: {
+        200: jsonContent(dataEnvelope(AdminOrderDetailSchema), "Detail pesanan untuk admin"),
+        ...errorResponses,
+      },
+    }),
+    async (c) => c.json({ data: await admin.getAdminOrder(c.req.valid("param").orderNumber) }, 200),
+  )
   .openapi(
     createRoute({
       method: "get",

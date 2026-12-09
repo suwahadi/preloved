@@ -102,6 +102,29 @@ export async function expirePendingOffers(productId: string, executor: DbExecuto
   return rows.length;
 }
 
+export async function archiveSellerListings(
+  sellerId: string,
+  statuses: Array<ProductRow["status"]>,
+  executor: DbExecutor,
+): Promise<string[]> {
+  const targets = await executor
+    .select({ id: products.id })
+    .from(products)
+    .where(and(eq(products.sellerId, sellerId), inArray(products.status, statuses)))
+    .for("update");
+  const ids = targets.map((row) => row.id);
+  if (ids.length === 0) return [];
+  await executor
+    .update(priceOffers)
+    .set({ status: "expired", respondedAt: sql`now()` })
+    .where(and(inArray(priceOffers.productId, ids), eq(priceOffers.status, "pending")));
+  await executor
+    .update(products)
+    .set({ status: "archived", updatedAt: sql`now()` })
+    .where(inArray(products.id, ids));
+  return ids;
+}
+
 export async function replaceStyles(
   productId: string,
   styleIds: string[],

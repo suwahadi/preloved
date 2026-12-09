@@ -58,6 +58,9 @@ export const errorMessages = {
   DISPUTE_NOT_ALLOWED: "Sengketa tidak bisa dibuka untuk pesanan ini.",
   DISPUTE_EVIDENCE_REQUIRED: "Lampirkan minimal satu foto bukti.",
   REFUND_AMOUNT_INVALID: "Nominal refund tidak valid.",
+  MASTER_DATA_IN_USE: "Data masih dipakai dan tidak bisa dihapus. Nonaktifkan saja.",
+  REAUTH_REQUIRED: "Masuk ulang dengan Google, lalu coba lagi dalam 10 menit.",
+  SLUG_TAKEN: "Slug sudah dipakai.",
   ACCOUNT_DELETE_BLOCKED:
     "Akun belum bisa dihapus. Selesaikan pesanan, penarikan, dan saldo terlebih dahulu.",
   IDEMPOTENCY_KEY_REQUIRED: "Header Idempotency-Key wajib diisi.",

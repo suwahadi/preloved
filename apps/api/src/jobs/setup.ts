@@ -2,6 +2,7 @@ import { handleUpdateLocationJob } from "../modules/addresses/service";
 import { sendChatDigests } from "../modules/chat/digest";
 import { sweepDisputeTimers } from "../modules/disputes/admin";
 import { handleReturnDeadlinesJob, handleSellerResponseDeadlineJob } from "../modules/disputes/jobs";
+import { handleReindexSearchJob } from "../modules/master-data/service";
 import { handleDeleteObjectsJob, sweepOrphanMedia } from "../modules/media/service";
 import {
   handleAcceptedExpireJob,
@@ -33,6 +34,7 @@ export function registerAllJobs(): void {
       cron: "0 3 * * *",
     },
     { name: "product.update-location", handler: handleUpdateLocationJob },
+    { name: "product.reindex-search", handler: handleReindexSearchJob },
     { name: "offer.expire", handler: handleOfferExpireJob },
     { name: "offer.accepted-expire", handler: handleAcceptedExpireJob },
     { name: "offer.accepted-expiring-reminder", handler: handleAcceptedReminderJob },
