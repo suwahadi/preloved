@@ -150,14 +150,20 @@ function ConfirmDialogView({
             />
           </div>
         ) : null}
-        <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-          <Button ref={cancelRef} variant="outline" onClick={() => onClose(false)}>
+        <div className="grid grid-cols-2 gap-2" data-dialog-actions="">
+          <Button
+            ref={cancelRef}
+            variant="outline"
+            className="h-auto min-h-10 whitespace-normal text-center"
+            onClick={() => onClose(false)}
+          >
             {request.cancelLabel ?? copy.common.cancel}
           </Button>
           <Button
             ref={confirmRef}
             type="submit"
             variant={tone === "danger" ? "destructive" : "default"}
+            className="h-auto min-h-10 whitespace-normal text-center"
             disabled={locked}
           >
             {request.confirmLabel}
