@@ -45,5 +45,6 @@
 | [0041](0041-ikon-aksi-detail-produk-dan-tombol-bagikan.md) | Ikon aksi di detail produk dan tombol Bagikan |
 | [0042](0042-filter-admin-semua-dan-filter-mobile.md) | Filter admin "Semua", form gabung brand, dan filter mobile Audit log serta Laporan |
 | [0043](0043-revamp-halaman-pembelian.md) | Revamp halaman pembelian: checkout, halaman sukses, dan detail pesanan pembeli |
+| [0044](0044-detail-pesanan-penjual-dan-tabel-detail-produk.md) | Detail pesanan penjual desain baru, komplain terlihat, tanggal ringkas, dan tabel detail produk |
 
 Format: konteks singkat, keputusan, konsekuensi. Tambahkan file baru dengan nomor berikutnya.
