@@ -50,7 +50,7 @@ Audit dilakukan dari 66 tangkapan layar mobile (390 px) hasil `apps/e2e/tests/au
 
 - Tidak ada migration baru.
 - Tabel admin baru otomatis menjadi kartu di mobile jika memakai `DataTable` dan `Cell`. Sel yang bukan `Cell` (misalnya `<td>` langsung) tidak mendapat label.
-- Temuan audit prioritas rendah yang belum diubah:
+- Temuan audit prioritas rendah yang belum diubah (sudah diperbaiki di ADR 0032):
   - header thread inbox terlalu padat;
   - input tanggal native di filter;
   - nomor order tampil dua kali di detail pesanan admin;

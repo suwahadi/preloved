@@ -1,6 +1,6 @@
 import { devices, expect, type Page, test } from "@playwright/test";
 import { demo } from "../../support/config";
-import { loginViaApi } from "../../support/session";
+import { type ApiEnvelope, apiCall, loginViaApi } from "../../support/session";
 import { waitForContent } from "../../support/ui";
 
 const pixel = devices["Pixel 7"];
@@ -46,6 +46,46 @@ test.describe("menu akun member di mobile", () => {
     await expect(dialog).toBeHidden();
     await expect(page.getByRole("button", { name: /Buka navigasi akun/ })).toContainText("Pesanan masuk");
     expect(await hasHorizontalOverflow(page)).toBe(false);
+  });
+
+  test("header chat: Laporkan dan Blokir ada di menu titik tiga di mobile", async ({ page, context }) => {
+    await loginViaApi(context, demo.buyerEmail, demo.password);
+    const conversations = await apiCall<ApiEnvelope<Array<{ id: string }>>>(
+      context.request,
+      "GET",
+      "/conversations",
+    );
+    const conversation = conversations.data[0];
+    expect(conversation).toBeDefined();
+    await page.goto(`/inbox/${conversation?.id}`);
+    await waitForContent(page);
+
+    const header = page.locator("main header").first();
+    const more = header.getByRole("button", { name: "Aksi lainnya" });
+    await expect(more).toBeVisible();
+    await expect(header.getByRole("button", { name: "Blokir" })).toBeHidden();
+    await expect(header.getByRole("button", { name: "Laporkan pengguna" })).toBeHidden();
+    expect(await hasHorizontalOverflow(page)).toBe(false);
+
+    await more.click();
+    await expect(more).toHaveAttribute("aria-expanded", "true");
+    await expect(header.getByRole("button", { name: "Blokir" })).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(more).toHaveAttribute("aria-expanded", "false");
+    await expect(more).toBeFocused();
+
+    await more.click();
+    await header.getByRole("button", { name: "Laporkan pengguna" }).click();
+    const reportDialog = page.getByRole("dialog", { name: "Laporkan pengguna" });
+    await expect(reportDialog).toBeVisible();
+    await expect(more).toHaveAttribute("aria-expanded", "false");
+    await reportDialog.getByRole("button", { name: "Batal" }).click();
+    await expect(reportDialog).toBeHidden();
+
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await expect(more).toBeHidden();
+    await expect(header.getByRole("button", { name: "Blokir" })).toBeVisible();
+    await expect(header.getByRole("button", { name: "Laporkan pengguna" })).toBeVisible();
   });
 });
 
