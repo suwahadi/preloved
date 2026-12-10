@@ -172,14 +172,14 @@ export async function openDispute(
     notifyEffect(
       [order.sellerId],
       disputeId,
-      "Sengketa dibuka",
-      `Pembeli membuka sengketa pesanan ${order.orderNumber}. Respon sebelum ${formatDateTimeWib(dueAt)}.`,
+      "Komplain diajukan",
+      `Pembeli mengajukan komplain untuk pesanan ${order.orderNumber}. Tanggapi sebelum ${formatDateTimeWib(dueAt)}.`,
     ),
     notifyEffect(
       [order.buyerId],
       disputeId,
-      "Sengketa dibuka",
-      `Sengketa pesanan ${order.orderNumber} sudah dibuka.`,
+      "Komplain diajukan",
+      `Komplain untuk pesanan ${order.orderNumber} sudah diajukan.`,
     ),
     adminAlertEffect(disputeId, "Sengketa baru", `Sengketa baru untuk pesanan ${order.orderNumber}.`),
     jobEffect(
@@ -255,8 +255,8 @@ export async function postMessage(
     notifyEffect(
       recipients,
       id,
-      "Pesan sengketa baru",
-      `Ada pesan baru di sengketa pesanan ${view.order_number}.`,
+      "Pesan komplain baru",
+      `Ada pesan baru di komplain pesanan ${view.order_number}.`,
     ),
   ];
   if (responded) {
@@ -290,7 +290,7 @@ export async function withdrawDispute(user: SessionUser, id: string): Promise<Di
       disputeId: id,
       senderId: user.id,
       senderRole: "buyer",
-      body: "Pembeli menarik sengketa.",
+      body: "Pembeli membatalkan komplain.",
       at,
     });
     const result = await resumeShipped(tx, order, { type: "buyer", id: user.id });
@@ -301,8 +301,8 @@ export async function withdrawDispute(user: SessionUser, id: string): Promise<Di
     notifyEffect(
       [view.seller_id],
       id,
-      "Sengketa ditarik",
-      `Pembeli menarik sengketa pesanan ${view.order_number}.`,
+      "Komplain dibatalkan",
+      `Pembeli membatalkan komplain pesanan ${view.order_number}.`,
     ),
   ]);
   return getDispute(user, id);

@@ -55,7 +55,7 @@ export const errorMessages = {
   BANK_ACCOUNT_EXISTS: "Rekening ini sudah tersimpan di akun kamu.",
   BANK_ACCOUNT_LIMIT: "Jumlah rekening sudah mencapai batas.",
   BANK_ACCOUNT_IN_USE: "Rekening sedang dipakai untuk penarikan yang berjalan.",
-  DISPUTE_NOT_ALLOWED: "Sengketa tidak bisa dibuka untuk pesanan ini.",
+  DISPUTE_NOT_ALLOWED: "Komplain tidak bisa diajukan untuk pesanan ini.",
   DISPUTE_EVIDENCE_REQUIRED: "Lampirkan minimal satu foto bukti.",
   REFUND_AMOUNT_INVALID: "Nominal refund tidak valid.",
   MASTER_DATA_IN_USE: "Data masih dipakai dan tidak bisa dihapus. Nonaktifkan saja.",

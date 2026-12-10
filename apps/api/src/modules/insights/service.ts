@@ -1,7 +1,7 @@
 import {
   addDays,
+  adminOrderStatusLabels,
   orderStatuses,
-  orderStatusLabels,
   startOfWibDay,
   toWibIso,
   wibDayKey,
@@ -56,7 +56,7 @@ export async function getDashboard(period: DashboardPeriod): Promise<Dashboard> 
       fee_revenue: Number(totals.fee_revenue),
       orders_by_status: orderStatuses.map((status) => ({
         status,
-        label: orderStatusLabels[status],
+        label: adminOrderStatusLabels[status],
         count: statusCounts.get(status) ?? 0,
       })),
       daily: days,

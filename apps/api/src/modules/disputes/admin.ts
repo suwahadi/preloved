@@ -182,7 +182,7 @@ export async function resolveDispute(
     notifyEffect(
       [view.buyer_id, view.seller_id],
       id,
-      "Keputusan sengketa",
+      "Keputusan komplain",
       `${disputeResolutionLabels[body.resolution]} untuk pesanan ${view.order_number}.`,
     ),
   ]);

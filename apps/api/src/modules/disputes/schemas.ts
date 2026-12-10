@@ -16,7 +16,7 @@ const timestamp = z.string();
 
 export const OpenDisputeFormSchema = z
   .object({
-    reason: z.enum(disputeReasons, { error: "Pilih alasan sengketa." }),
+    reason: z.enum(disputeReasons, { error: "Pilih alasan komplain." }),
     description: z
       .string()
       .trim()

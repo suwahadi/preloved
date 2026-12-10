@@ -194,9 +194,9 @@ describe("disputes", () => {
     expect((await resolve(admin, dispute.id, { resolution: "refund_full" })).status).toBe(409);
 
     const emails = await harness.deliverEmails();
-    expect(emails.some((email) => email.subject.startsWith("Sengketa dibuka"))).toBe(true);
-    expect(emails.some((email) => email.subject.startsWith("Penjual merespon sengketa"))).toBe(true);
-    expect(emails.filter((email) => email.subject.startsWith("Keputusan sengketa")).length).toBe(2);
+    expect(emails.some((email) => email.subject.startsWith("Komplain diajukan"))).toBe(true);
+    expect(emails.some((email) => email.subject.startsWith("Penjual menanggapi komplain"))).toBe(true);
+    expect(emails.filter((email) => email.subject.startsWith("Keputusan komplain")).length).toBe(2);
     await reconcileOk(admin);
   });
 

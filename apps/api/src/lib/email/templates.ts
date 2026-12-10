@@ -189,7 +189,7 @@ export const emailTemplates = {
       heading: "Pesanan akan selesai otomatis",
       paragraphs: [
         `Pesanan akan selesai otomatis pada ${text(data.auto_complete_at)}.`,
-        "Jika ada masalah dengan barang, buka sengketa sebelum waktu tersebut.",
+        "Jika ada masalah dengan barang, ajukan komplain sebelum waktu tersebut.",
       ],
       cta: { label: "Lihat Pesanan", url: text(data.url) },
     }),
@@ -238,33 +238,33 @@ export const emailTemplates = {
   dispute_opened: {
     category: "order",
     render: (data) => ({
-      subject: `Sengketa dibuka: ${text(data.order_number)}`,
-      heading: "Sengketa dibuka",
+      subject: `Komplain diajukan: ${text(data.order_number)}`,
+      heading: "Komplain diajukan",
       paragraphs: [
-        `Pembeli membuka sengketa untuk pesanan ${text(data.order_number)}.`,
-        `Berikan respon sebelum ${text(data.deadline)}.`,
+        `Pembeli mengajukan komplain untuk pesanan ${text(data.order_number)}.`,
+        `Berikan tanggapan sebelum ${text(data.deadline)}.`,
       ],
-      cta: { label: "Lihat Sengketa", url: text(data.url) },
+      cta: { label: "Lihat Komplain", url: text(data.url) },
     }),
   },
   dispute_responded: {
     category: "order",
     render: (data) => ({
-      subject: `Penjual merespon sengketa ${text(data.order_number)}`,
-      heading: "Penjual merespon sengketa",
-      paragraphs: ["Penjual sudah memberi respon. Admin akan meninjau dan memutuskan."],
-      cta: { label: "Lihat Sengketa", url: text(data.url) },
+      subject: `Penjual menanggapi komplain ${text(data.order_number)}`,
+      heading: "Penjual menanggapi komplain",
+      paragraphs: ["Penjual sudah memberi tanggapan. Admin akan meninjau dan memutuskan."],
+      cta: { label: "Lihat Komplain", url: text(data.url) },
     }),
   },
   dispute_resolved: {
     category: "order",
     render: (data) => ({
-      subject: `Keputusan sengketa ${text(data.order_number)}`,
-      heading: "Keputusan sengketa",
+      subject: `Keputusan komplain ${text(data.order_number)}`,
+      heading: "Keputusan komplain",
       paragraphs: [`Keputusan admin: ${text(data.resolution)}.`, text(data.note)].filter(
         (line) => line.length > 0,
       ),
-      cta: { label: "Lihat Sengketa", url: text(data.url) },
+      cta: { label: "Lihat Komplain", url: text(data.url) },
     }),
   },
   withdrawal_status: {

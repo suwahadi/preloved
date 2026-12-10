@@ -73,10 +73,15 @@ export const orderStatusLabels: Record<OrderStatus, string> = {
   paid: "Dibayar",
   cancelled: "Dibatalkan",
   shipped: "Dikirim",
-  disputed: "Dalam sengketa",
+  disputed: "Komplain diproses",
   completed: "Selesai",
   refunded: "Dikembalikan penuh",
   partially_refunded: "Dikembalikan sebagian",
+};
+
+export const adminOrderStatusLabels: Record<OrderStatus, string> = {
+  ...orderStatusLabels,
+  disputed: "Dalam sengketa",
 };
 
 export const offerStatusLabels: Record<OfferStatus, string> = {

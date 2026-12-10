@@ -1,4 +1,4 @@
-import { orderStatusLabels, toWibIso } from "@preloved/shared";
+import { adminOrderStatusLabels, toWibIso } from "@preloved/shared";
 import { notFound } from "../../lib/errors";
 import { offsetMeta } from "../../lib/openapi";
 import { now } from "../../lib/time/clock";
@@ -14,7 +14,7 @@ function presentAdminSummary(row: repository.OrderViewRow): AdminOrderSummary {
     id: row.id,
     order_number: row.order_number,
     status: row.status,
-    status_label: orderStatusLabels[row.status],
+    status_label: adminOrderStatusLabels[row.status],
     product: {
       id: row.product_id,
       title: snapshot.title,

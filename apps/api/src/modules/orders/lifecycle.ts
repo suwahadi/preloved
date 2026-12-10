@@ -542,8 +542,8 @@ function refundEntries(order: repository.OrderRow, amount: number, kind: "full" 
       referenceId: order.id,
       description:
         kind === "full"
-          ? `Refund sengketa pesanan ${order.orderNumber}`
-          : `Dana sengketa pesanan ${order.orderNumber} dirilis`,
+          ? `Refund komplain pesanan ${order.orderNumber}`
+          : `Dana komplain pesanan ${order.orderNumber} dirilis`,
     },
     buyer: {
       userId: order.buyerId,
