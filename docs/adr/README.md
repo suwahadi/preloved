@@ -46,5 +46,6 @@
 | [0042](0042-filter-admin-semua-dan-filter-mobile.md) | Filter admin "Semua", form gabung brand, dan filter mobile Audit log serta Laporan |
 | [0043](0043-revamp-halaman-pembelian.md) | Revamp halaman pembelian: checkout, halaman sukses, dan detail pesanan pembeli |
 | [0044](0044-detail-pesanan-penjual-dan-tabel-detail-produk.md) | Detail pesanan penjual desain baru, komplain terlihat, tanggal ringkas, dan tabel detail produk |
+| [0045](0045-istilah-komplain-dan-perapian-mobile-pesanan.md) | Istilah "Komplain" untuk user dan perapian mobile halaman pesanan |
 
 Format: konteks singkat, keputusan, konsekuensi. Tambahkan file baru dengan nomor berikutnya.
