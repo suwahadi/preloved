@@ -67,6 +67,11 @@ test("filter dan urutan berjalan tanpa reload", async ({ page }) => {
     .textContent();
 
   const filters = page.getByRole("form", { name: "Filter" });
+  const condition = filters
+    .locator("details")
+    .filter({ has: page.locator("summary", { hasText: "Kondisi" }) });
+  await expect(condition).not.toHaveAttribute("open", "");
+  await condition.locator("summary").click();
   await filters.getByRole("group", { name: "Kondisi" }).getByRole("checkbox").first().check();
   await filters.getByRole("button", { name: "Terapkan" }).click();
   await expect(page).toHaveURL(/\/search\?condition=/);
@@ -78,17 +83,17 @@ test("filter dan urutan berjalan tanpa reload", async ({ page }) => {
   ).not.toHaveText(before ?? "");
   await expectSameDocument(page);
   await expect(filters.getByRole("group", { name: "Kondisi" }).getByRole("checkbox").first()).toBeChecked();
+  await expect(condition).toHaveAttribute("open", "");
 
   await page.getByLabel("Urutkan").selectOption("price_asc");
   await expect(page).toHaveURL(/sort=price_asc/);
   await expect(page).toHaveURL(/condition=/);
   await expectSameDocument(page);
 
-  await filters.getByRole("link", { name: "Hapus semua filter" }).click();
+  await filters.getByRole("link", { name: "Reset" }).click();
   await expect(page).toHaveURL("/search");
-  await expect(
-    filters.getByRole("group", { name: "Kondisi" }).getByRole("checkbox").first(),
-  ).not.toBeChecked();
+  await expect(condition).not.toHaveAttribute("open", "");
+  await expect(filters.locator('input[name="condition"]:checked')).toHaveCount(0);
   await expectSameDocument(page);
 });
 

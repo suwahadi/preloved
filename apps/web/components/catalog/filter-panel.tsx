@@ -1,58 +1,90 @@
-import { Button, buttonVariants } from "@/components/ui/button";
+import { formatRupiah } from "@preloved/shared";
+import { Button } from "@/components/ui/button";
 import type { Facets } from "@/lib/api/catalog";
 import { copy } from "@/lib/copy";
 import { type ListingKey, type ListingQuery, listingHref } from "@/lib/listing-query";
 import { cn } from "@/lib/utils";
 import { FilterOverlay } from "./filter-overlay";
+import { CollapsibleOptions, FilterSection, VISIBLE_OPTIONS } from "./filter-sidebar-parts";
 import { ListingFilterForm, ListingLink } from "./listing-navigation";
 
 type Option = { value: string; label: string; hex?: string };
 
-function selectedSet(query: ListingQuery, key: ListingKey): Set<string> {
-  return new Set((query[key] ?? "").split(",").filter(Boolean));
+type MultiKey = "brand" | "gender" | "size" | "condition" | "color" | "style";
+
+function selectedValues(query: ListingQuery, key: ListingKey): string[] {
+  return (query[key] ?? "").split(",").filter(Boolean);
 }
 
-function CheckboxGroup({
+function labelsOf(options: Option[], values: string[]): string | null {
+  if (values.length === 0) return null;
+  return values.map((value) => options.find((option) => option.value === value)?.label ?? value).join(", ");
+}
+
+function priceSummary(query: ListingQuery): string | null {
+  const amount = (value: string | undefined) => {
+    const number = Number(value);
+    return value && Number.isFinite(number) && number >= 0 ? formatRupiah(number) : null;
+  };
+  const min = amount(query.min_price);
+  const max = amount(query.max_price);
+  if (min && max) return `${min} – ${max}`;
+  if (min) return copy.catalog.filterOverlay.priceFrom(min);
+  if (max) return copy.catalog.filterOverlay.priceUpTo(max);
+  return null;
+}
+
+function hasHiddenSelection(options: Option[], values: string[]): boolean {
+  return options.slice(VISIBLE_OPTIONS).some((option) => values.includes(option.value));
+}
+
+function CheckboxSection({
   name,
-  title,
   options,
-  selected,
+  query,
 }: {
-  name: ListingKey;
-  title: string;
+  name: MultiKey;
   options: Option[];
-  selected: Set<string>;
+  query: ListingQuery;
 }) {
   if (options.length === 0) return null;
+  const values = selectedValues(query, name);
+  const title = copy.catalog.facetTitles[name];
   return (
-    <fieldset className="flex flex-col gap-2 border-t border-border pt-4">
-      <legend className="pb-2 text-sm font-semibold">{title}</legend>
-      <div className="flex max-h-56 flex-col gap-1.5 overflow-y-auto pr-1">
-        {options.map((option) => {
-          const id = `filter-${name}-${option.value}`;
-          return (
-            <label key={option.value} htmlFor={id} className="flex items-center gap-2 text-sm">
-              <input
-                id={id}
-                type="checkbox"
-                name={name}
-                value={option.value}
-                defaultChecked={selected.has(option.value)}
-                className="size-4 accent-primary"
-              />
-              {option.hex ? (
-                <span
-                  aria-hidden="true"
-                  className="size-3.5 rounded-full border border-border"
-                  style={{ backgroundColor: option.hex }}
+    <FilterSection title={title} summary={labelsOf(options, values)} defaultOpen={values.length > 0}>
+      <fieldset>
+        <legend className="sr-only">{title}</legend>
+        <CollapsibleOptions initiallyExpanded={hasHiddenSelection(options, values)} className="gap-0.5">
+          {options.map((option) => {
+            const id = `filter-${name}-${option.value}`;
+            return (
+              <label
+                key={option.value}
+                htmlFor={id}
+                className="flex min-h-9 cursor-pointer items-center gap-3 rounded-md px-2 text-sm hover:bg-muted"
+              >
+                <input
+                  id={id}
+                  type="checkbox"
+                  name={name}
+                  value={option.value}
+                  defaultChecked={values.includes(option.value)}
+                  className="size-4 shrink-0 accent-primary"
                 />
-              ) : null}
-              <span className="flex-1">{option.label}</span>
-            </label>
-          );
-        })}
-      </div>
-    </fieldset>
+                {option.hex ? (
+                  <span
+                    aria-hidden="true"
+                    className="size-4 shrink-0 rounded-full border border-border"
+                    style={{ backgroundColor: option.hex }}
+                  />
+                ) : null}
+                <span className="flex-1">{option.label}</span>
+              </label>
+            );
+          })}
+        </CollapsibleOptions>
+      </fieldset>
+    </FilterSection>
   );
 }
 
@@ -75,7 +107,12 @@ export function FilterPanel({
   const activeCount = (
     ["brand", "gender", "style", "size", "color", "condition", "province", "min_price", "max_price"] as const
   ).filter((key) => !fixed.includes(key) && query[key]).length;
-  const showCategories = !fixed.includes("category") && facets && facets.categories.length > 0;
+  const categories = facets?.categories.filter((option) => option.parent !== null) ?? [];
+  const showCategories = !fixed.includes("category") && categories.length > 0;
+  const activeCategory = categories.find((option) => option.value === query.category);
+  const activeProvince = facets?.provinces.find((option) => option.value === query.province);
+  const price = priceSummary(query);
+  const clearHref = listingHref(path, query.q ? { q: query.q } : {}, {});
   return (
     <>
       <FilterOverlay
@@ -90,7 +127,7 @@ export function FilterPanel({
       <ListingFilterForm
         key={listingHref(path, query, {})}
         path={path}
-        className="hidden flex-col gap-4 lg:flex"
+        className="sticky top-20 hidden max-h-[calc(100dvh-9rem)] flex-col overflow-hidden rounded-xl border border-border bg-background shadow-sm lg:flex"
         label={copy.catalog.filters}
       >
         {hidden
@@ -98,127 +135,120 @@ export function FilterPanel({
           .map((key) => (
             <input key={key} type="hidden" name={key} value={query[key]} />
           ))}
-        {showCategories ? (
-          <nav aria-label={copy.catalog.facetTitles.category} className="flex flex-col gap-1.5">
-            <p className="text-sm font-semibold">{copy.catalog.facetTitles.category}</p>
-            {facets.categories
-              .filter((option) => option.parent !== null)
-              .slice(0, 20)
-              .map((option) => (
-                <ListingLink
-                  key={option.value}
-                  href={listingHref(path, query, {
-                    category: query.category === option.value ? null : option.value,
+        <div className="flex items-center justify-between gap-3 border-b border-border px-4 py-3">
+          <h2 className="text-base font-semibold">{copy.catalog.filters}</h2>
+          {activeCount > 0 || query.category ? (
+            <ListingLink
+              href={clearHref}
+              className="rounded-sm text-sm font-medium text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+            >
+              {copy.catalog.filterOverlay.reset}
+            </ListingLink>
+          ) : null}
+        </div>
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+          {showCategories ? (
+            <FilterSection
+              title={copy.catalog.facetTitles.category}
+              summary={activeCategory?.label ?? null}
+              defaultOpen
+            >
+              <nav aria-label={copy.catalog.facetTitles.category}>
+                <CollapsibleOptions
+                  initiallyExpanded={
+                    categories.findIndex((option) => option.value === query.category) >= VISIBLE_OPTIONS
+                  }
+                  className="gap-0.5"
+                >
+                  {categories.map((option) => {
+                    const active = query.category === option.value;
+                    return (
+                      <ListingLink
+                        key={option.value}
+                        href={listingHref(path, query, { category: active ? null : option.value })}
+                        aria-current={active ? "true" : undefined}
+                        className={cn(
+                          "flex min-h-9 items-center rounded-md px-2 text-sm hover:bg-muted",
+                          active && "bg-primary/10 font-semibold text-primary",
+                        )}
+                      >
+                        {option.label}
+                      </ListingLink>
+                    );
                   })}
-                  aria-current={query.category === option.value ? "true" : undefined}
-                  className={cn(
-                    "flex justify-between text-sm hover:underline",
-                    query.category === option.value && "font-semibold text-primary",
-                  )}
+                </CollapsibleOptions>
+              </nav>
+            </FilterSection>
+          ) : null}
+          {facets ? (
+            <>
+              {fixed.includes("brand") ? null : (
+                <CheckboxSection name="brand" options={facets.brands} query={query} />
+              )}
+              <CheckboxSection name="gender" options={facets.genders} query={query} />
+              <CheckboxSection name="size" options={facets.sizes} query={query} />
+              <CheckboxSection name="condition" options={facets.conditions} query={query} />
+              <CheckboxSection name="color" options={facets.colors} query={query} />
+              <CheckboxSection name="style" options={facets.styles} query={query} />
+              {facets.provinces.length > 0 ? (
+                <FilterSection
+                  title={copy.catalog.facetTitles.province}
+                  summary={activeProvince?.label ?? null}
+                  defaultOpen={Boolean(query.province)}
                 >
-                  <span>{option.label}</span>
-                </ListingLink>
-              ))}
-          </nav>
-        ) : null}
-        {facets ? (
-          <>
-            {fixed.includes("brand") ? null : (
-              <CheckboxGroup
-                name="brand"
-                title={copy.catalog.facetTitles.brand}
-                options={facets.brands}
-                selected={selectedSet(query, "brand")}
-              />
-            )}
-            <CheckboxGroup
-              name="gender"
-              title={copy.catalog.facetTitles.gender}
-              options={facets.genders}
-              selected={selectedSet(query, "gender")}
-            />
-            <CheckboxGroup
-              name="size"
-              title={copy.catalog.facetTitles.size}
-              options={facets.sizes}
-              selected={selectedSet(query, "size")}
-            />
-            <CheckboxGroup
-              name="condition"
-              title={copy.catalog.facetTitles.condition}
-              options={facets.conditions}
-              selected={selectedSet(query, "condition")}
-            />
-            <CheckboxGroup
-              name="color"
-              title={copy.catalog.facetTitles.color}
-              options={facets.colors}
-              selected={selectedSet(query, "color")}
-            />
-            <CheckboxGroup
-              name="style"
-              title={copy.catalog.facetTitles.style}
-              options={facets.styles}
-              selected={selectedSet(query, "style")}
-            />
-            {facets.provinces.length > 0 ? (
-              <label className="flex flex-col gap-2 border-t border-border pt-4 text-sm">
-                <span className="font-semibold">{copy.catalog.facetTitles.province}</span>
-                <select
-                  name="province"
-                  defaultValue={query.province ?? ""}
-                  className="h-9 rounded-md border border-border bg-background px-2"
-                >
-                  <option value="">{copy.catalog.allProvinces}</option>
-                  {facets.provinces.map((option) => (
-                    <option key={option.value} value={option.value}>
-                      {option.label}
-                    </option>
-                  ))}
-                </select>
+                  <label className="flex flex-col gap-1.5 text-sm">
+                    <span className="sr-only">{copy.catalog.facetTitles.province}</span>
+                    <select
+                      name="province"
+                      defaultValue={query.province ?? ""}
+                      className="h-10 rounded-md border border-border bg-background px-3"
+                    >
+                      <option value="">{copy.catalog.allProvinces}</option>
+                      {facets.provinces.map((option) => (
+                        <option key={option.value} value={option.value}>
+                          {option.label}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                </FilterSection>
+              ) : null}
+            </>
+          ) : null}
+          <FilterSection title={copy.catalog.facetTitles.price} summary={price} defaultOpen={price !== null}>
+            <fieldset className="grid grid-cols-2 gap-3">
+              <legend className="sr-only">{copy.catalog.facetTitles.price}</legend>
+              <label className="flex flex-col gap-1.5 text-xs text-muted-foreground">
+                {copy.catalog.minPrice}
+                <input
+                  type="number"
+                  name="min_price"
+                  min={0}
+                  step={1000}
+                  inputMode="numeric"
+                  defaultValue={query.min_price ?? ""}
+                  className="h-10 w-full rounded-md border border-border bg-background px-3 text-sm text-foreground"
+                />
               </label>
-            ) : null}
-          </>
-        ) : null}
-        <fieldset className="flex flex-col gap-2 border-t border-border pt-4">
-          <legend className="pb-2 text-sm font-semibold">{copy.catalog.facetTitles.price}</legend>
-          <div className="grid grid-cols-2 gap-2">
-            <label className="flex flex-col gap-1 text-xs text-muted-foreground">
-              {copy.catalog.minPrice}
-              <input
-                type="number"
-                name="min_price"
-                min={0}
-                step={1000}
-                inputMode="numeric"
-                defaultValue={query.min_price ?? ""}
-                className="h-9 rounded-md border border-border bg-background px-2 text-sm text-foreground"
-              />
-            </label>
-            <label className="flex flex-col gap-1 text-xs text-muted-foreground">
-              {copy.catalog.maxPrice}
-              <input
-                type="number"
-                name="max_price"
-                min={0}
-                step={1000}
-                inputMode="numeric"
-                defaultValue={query.max_price ?? ""}
-                className="h-9 rounded-md border border-border bg-background px-2 text-sm text-foreground"
-              />
-            </label>
-          </div>
-        </fieldset>
-        <div className="flex flex-wrap gap-2 border-t border-border pt-4">
-          <Button type="submit" size="sm">
+              <label className="flex flex-col gap-1.5 text-xs text-muted-foreground">
+                {copy.catalog.maxPrice}
+                <input
+                  type="number"
+                  name="max_price"
+                  min={0}
+                  step={1000}
+                  inputMode="numeric"
+                  defaultValue={query.max_price ?? ""}
+                  className="h-10 w-full rounded-md border border-border bg-background px-3 text-sm text-foreground"
+                />
+              </label>
+            </fieldset>
+          </FilterSection>
+        </div>
+        <div className="border-t border-border bg-background p-4">
+          <Button type="submit" className="w-full">
             {copy.catalog.applyFilters}
           </Button>
-          <ListingLink
-            href={listingHref(path, query.q ? { q: query.q } : {}, {})}
-            className={buttonVariants({ variant: "ghost", size: "sm" })}
-          >
-            {copy.catalog.clearFilters}
-          </ListingLink>
         </div>
       </ListingFilterForm>
     </>

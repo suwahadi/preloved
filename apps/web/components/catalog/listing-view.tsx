@@ -49,7 +49,7 @@ export function ListingView({
         {intro}
       </div>
       <ListingNavigationProvider>
-        <div className={showFilters ? "mt-6 grid gap-6 lg:grid-cols-[240px_1fr]" : "mt-6"}>
+        <div className={showFilters ? "mt-6 grid gap-6 lg:grid-cols-[272px_1fr] lg:gap-8" : "mt-6"}>
           {showFilters ? (
             <aside>
               <FilterPanel
