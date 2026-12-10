@@ -1,8 +1,10 @@
 import { describe, expect, test } from "bun:test";
 import {
   emailSchema,
+  formatCompactDateTimeWib,
   formatRupiah,
   formatShortDateTimeWib,
+  formatTimeAgo,
   normalizeIndonesianPhone,
   normalizeKeyword,
   phoneSchema,
@@ -60,6 +62,29 @@ describe("formatRupiah", () => {
 describe("formatShortDateTimeWib", () => {
   test("formats a compact WIB date and time", () => {
     expect(formatShortDateTimeWib("2026-12-09T11:42:00Z")).toBe("9 Des 2026 18.42 WIB");
+  });
+});
+
+describe("formatCompactDateTimeWib", () => {
+  test("formats a short WIB date and time on one line", () => {
+    expect(formatCompactDateTimeWib("2026-11-02T16:53:00Z")).toBe("2 Nov 2026, 23.53");
+  });
+});
+
+describe("formatTimeAgo", () => {
+  const now = new Date("2026-12-10T12:00:00Z");
+
+  test("uses the largest whole unit", () => {
+    expect(formatTimeAgo("2026-12-10T11:59:30Z", now)).toBe("baru saja");
+    expect(formatTimeAgo("2026-12-10T11:15:00Z", now)).toBe("45 menit yang lalu");
+    expect(formatTimeAgo("2026-12-10T07:00:00Z", now)).toBe("5 jam yang lalu");
+    expect(formatTimeAgo("2026-11-30T12:00:00Z", now)).toBe("10 hari yang lalu");
+    expect(formatTimeAgo("2026-02-10T12:00:00Z", now)).toBe("10 bulan yang lalu");
+    expect(formatTimeAgo("2024-11-10T12:00:00Z", now)).toBe("2 tahun yang lalu");
+  });
+
+  test("treats future dates as now", () => {
+    expect(formatTimeAgo("2026-12-11T12:00:00Z", now)).toBe("baru saja");
   });
 });
 

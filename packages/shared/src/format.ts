@@ -39,6 +39,20 @@ export function formatShortDateTimeWib(input: Date | string): string {
   return `${formatted.replace(",", "")} WIB`;
 }
 
+const compactDateFormatter = new Intl.DateTimeFormat("id-ID", {
+  timeZone: WIB_TIME_ZONE,
+  dateStyle: "medium",
+});
+const compactTimeFormatter = new Intl.DateTimeFormat("id-ID", {
+  timeZone: WIB_TIME_ZONE,
+  timeStyle: "short",
+});
+
+export function formatCompactDateTimeWib(input: Date | string): string {
+  const date = typeof input === "string" ? new Date(input) : input;
+  return `${compactDateFormatter.format(date)}, ${compactTimeFormatter.format(date)}`;
+}
+
 export function formatCityName(city: { name: string; type: "kabupaten" | "kota" }): string {
   return city.type === "kabupaten" ? `Kab. ${city.name}` : city.name;
 }
@@ -54,4 +68,18 @@ export function formatRelativeTime(input: Date | string, now: Date = new Date())
   const days = Math.floor(hours / 24);
   if (days < 7) return `${days} hari lalu`;
   return formatDateWib(date);
+}
+
+export function formatTimeAgo(input: Date | string, now: Date = new Date()): string {
+  const date = typeof input === "string" ? new Date(input) : input;
+  const minutes = Math.floor(Math.max(0, now.getTime() - date.getTime()) / 60_000);
+  if (minutes < 1) return "baru saja";
+  if (minutes < 60) return `${minutes} menit yang lalu`;
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) return `${hours} jam yang lalu`;
+  const days = Math.floor(hours / 24);
+  if (days < 30) return `${days} hari yang lalu`;
+  const months = Math.floor(days / 30);
+  if (months < 12) return `${months} bulan yang lalu`;
+  return `${Math.floor(days / 365)} tahun yang lalu`;
 }
