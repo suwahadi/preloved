@@ -2,6 +2,7 @@ import { formatDateTimeWib, formatRupiah } from "@preloved/shared";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { Alert } from "@/components/ui/alert";
+import { StarRating } from "@/components/ui/star-rating";
 import type { OrderDetail } from "@/lib/api/order-types";
 import { copy } from "@/lib/copy";
 import { OrderStatusBadge } from "./order-list";
@@ -89,13 +90,8 @@ export function OrderDetailView({
           <h2 id="order-review" className="mb-1 font-semibold">
             {isSeller ? copy.reviews.received : copy.reviews.yours}
           </h2>
-          <p
-            className="text-warning-foreground"
-            role="img"
-            aria-label={copy.reviews.star(order.review.rating)}
-          >
-            {"★".repeat(order.review.rating)}
-            <span className="text-muted-foreground/30">{"★".repeat(5 - order.review.rating)}</span>
+          <p>
+            <StarRating rating={order.review.rating} />
           </p>
           {order.review.comment ? (
             <p className="mt-1 text-sm whitespace-pre-line">{order.review.comment}</p>

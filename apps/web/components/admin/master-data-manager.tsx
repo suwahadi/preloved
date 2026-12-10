@@ -328,7 +328,9 @@ export function MasterDataManager({
                 <div className="min-w-0 flex-1">
                   <p className="font-medium [overflow-wrap:anywhere]">{item.title}</p>
                   <p className="text-xs text-muted-foreground">
-                    {item.subtitle} · {adminCopy.common.products}: {item.productCount}
+                    {[item.subtitle, `${adminCopy.common.products}: ${item.productCount}`]
+                      .filter(Boolean)
+                      .join(" · ")}
                   </p>
                 </div>
               </div>

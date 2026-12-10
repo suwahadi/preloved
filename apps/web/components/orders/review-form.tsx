@@ -5,6 +5,7 @@ import { type FormEvent, useState } from "react";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { TextareaField } from "@/components/ui/select-field";
+import { starEmptyClass, starFilledClass } from "@/components/ui/star-rating";
 import { api } from "@/lib/api/client";
 import { unwrap } from "@/lib/api/errors";
 import { copy } from "@/lib/copy";
@@ -49,10 +50,7 @@ export function ReviewForm({ orderNumber }: { orderNumber: string }) {
               />
               <span
                 aria-hidden="true"
-                className={cn(
-                  "text-3xl leading-none",
-                  value <= rating ? "text-warning-foreground" : "text-muted-foreground/30",
-                )}
+                className={cn("text-3xl leading-none", value <= rating ? starFilledClass : starEmptyClass)}
               >
                 ★
               </span>

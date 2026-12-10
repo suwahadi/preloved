@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { DashboardShell } from "@/components/account/account-nav";
 import { Pagination } from "@/components/catalog/pagination";
 import { Alert } from "@/components/ui/alert";
+import { StarRating } from "@/components/ui/star-rating";
 import { loadProfile } from "@/lib/api/account";
 import { loadSellerReviews } from "@/lib/api/finance";
 import { copy } from "@/lib/copy";
@@ -42,12 +43,9 @@ export default async function DashboardReviewsPage({ searchParams }: { searchPar
             <ul className="flex flex-col gap-3">
               {result.reviews.data.map((review) => (
                 <li key={review.id} className="rounded-lg border border-border p-4 text-sm">
-                  <p className="font-medium">
-                    <span className="text-warning-foreground" aria-hidden="true">
-                      {"★".repeat(review.rating)}
-                    </span>
-                    <span className="sr-only">{copy.reviews.star(review.rating)}</span>
-                    <span className="ml-2 font-normal text-muted-foreground">
+                  <p className="flex flex-wrap items-center gap-x-2 font-medium">
+                    <StarRating rating={review.rating} />
+                    <span className="font-normal text-muted-foreground">
                       {copy.reviews.from(review.reviewer_name)} · {formatDateWib(review.created_at)}
                     </span>
                   </p>

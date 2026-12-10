@@ -11,6 +11,7 @@ import {
   FilterLinks,
   StatusPill,
 } from "@/components/admin/admin-shell";
+import { StarRating } from "@/components/ui/star-rating";
 import { adminQuery, type SearchParams } from "@/lib/admin-query";
 import { loadAdminReviews } from "@/lib/api/admin";
 import { adminCopy } from "@/lib/copy/admin";
@@ -63,8 +64,7 @@ export default async function AdminReviewsPage({ searchParams }: { searchParams:
           {result.data.map((review) => (
             <tr key={review.id}>
               <Cell className="max-w-md">
-                <span className="text-warning-foreground">{"★".repeat(review.rating)}</span>
-                <span className="sr-only">{`${review.rating}/5`}</span>
+                <StarRating rating={review.rating} />
                 {review.comment ? <p className="whitespace-pre-line">{review.comment}</p> : null}
                 <span className="block text-xs text-muted-foreground">
                   {review.reviewer.name} → {review.seller.name} · {formatShortDateTimeWib(review.created_at)}

@@ -8,6 +8,7 @@ import { ListingView } from "@/components/catalog/listing-view";
 import { BlockButton } from "@/components/moderation/block-button";
 import { ReportButton } from "@/components/moderation/report-button";
 import { buttonVariants } from "@/components/ui/button";
+import { StarRating } from "@/components/ui/star-rating";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { loadSeller, loadSellerReviews, lookupRedirect, sellerProductWindow } from "@/lib/api/catalog";
 import { loadBlockedUsers } from "@/lib/api/chat";
@@ -156,10 +157,9 @@ export default async function SellerPage({
           <ul className="mt-3 flex flex-col gap-3">
             {reviews.map((review) => (
               <li key={review.id} className="rounded-lg border border-border p-4 text-sm">
-                <p className="font-medium">
-                  {"★".repeat(review.rating)}
-                  <span className="sr-only">{`${review.rating} dari 5`}</span>
-                  <span className="ml-2 font-normal text-muted-foreground">
+                <p className="flex flex-wrap items-center gap-x-2 font-medium">
+                  <StarRating rating={review.rating} />
+                  <span className="font-normal text-muted-foreground">
                     {review.reviewer_name} · {formatDateWib(review.created_at)}
                   </span>
                 </p>

@@ -1,4 +1,4 @@
-import { sizeGroups } from "@preloved/shared";
+import { sizeGroups, slugify } from "@preloved/shared";
 import type { Metadata } from "next";
 import { AdminShell } from "@/components/admin/admin-shell";
 import { MasterDataManager, type MasterField, type MasterItem } from "@/components/admin/master-data-manager";
@@ -29,7 +29,7 @@ export default async function AdminSizesPage() {
       .map((size) => ({
         id: size.id,
         title: `${groupLabels[group]} · ${size.label}`,
-        subtitle: size.slug,
+        subtitle: size.slug === slugify(size.label) ? "" : size.slug,
         productCount: size.product_count,
         values: { label: size.label, slug: size.slug, sort_order: String(size.sort_order) },
       })),
