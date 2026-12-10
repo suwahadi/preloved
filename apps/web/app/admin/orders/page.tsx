@@ -8,6 +8,8 @@ import {
   DataTable,
   EmptyState,
   FilterLinks,
+  MobileCard,
+  MobileCards,
   SearchForm,
   StatusPill,
 } from "@/components/admin/admin-shell";
@@ -34,6 +36,7 @@ export default async function AdminOrdersPage({ searchParams }: { searchParams: 
       <FilterLinks
         path="/admin/orders"
         param="status"
+        selectLabel={adminCopy.common.status}
         active={values.status ?? null}
         extra={searchExtra}
         options={[
@@ -45,43 +48,80 @@ export default async function AdminOrdersPage({ searchParams }: { searchParams: 
       {result.data.length === 0 ? (
         <EmptyState>{adminCopy.common.empty}</EmptyState>
       ) : (
-        <DataTable
-          head={[copy.order, copy.product, copy.buyer, copy.seller, copy.total, adminCopy.common.status]}
-        >
-          {result.data.map((order) => (
-            <tr key={order.id}>
-              <Cell>
-                <Link
-                  href={`/admin/orders/${order.order_number}`}
-                  className="whitespace-nowrap font-mono font-medium hover:underline"
-                >
-                  {order.order_number}
-                </Link>
-                <span className="block whitespace-nowrap text-xs text-muted-foreground">
+        <>
+          <MobileCards>
+            {result.data.map((order) => (
+              <MobileCard
+                key={order.id}
+                href={`/admin/orders/${order.order_number}`}
+                title={<span className="font-mono">{order.order_number}</span>}
+                badges={
+                  <>
+                    <StatusPill tone={orderTone[order.status]}>{order.status_label}</StatusPill>
+                    {order.dispute_status ? (
+                      <StatusPill tone={disputeTone[order.dispute_status]}>
+                        {adminCopy.nav.disputes}
+                      </StatusPill>
+                    ) : null}
+                  </>
+                }
+              >
+                <span className="break-words">{order.product.title}</span>
+                <span className="flex items-baseline justify-between gap-3 text-xs text-muted-foreground">
+                  <span className="min-w-0 break-words">
+                    {order.buyer.name} → {order.seller.name}
+                  </span>
+                  <span className="shrink-0 text-sm font-medium text-foreground">
+                    {formatRupiah(order.total_amount)}
+                  </span>
+                </span>
+                <span className="text-xs text-muted-foreground">
                   {formatShortDateTimeWib(order.created_at)}
                 </span>
-              </Cell>
-              <Cell className="min-w-48">{order.product.title}</Cell>
-              <Cell>
-                {order.buyer.name}
-                <span className="block text-xs text-muted-foreground">{order.buyer.email}</span>
-              </Cell>
-              <Cell>
-                {order.seller.name}
-                <span className="block text-xs text-muted-foreground">{order.seller.email}</span>
-              </Cell>
-              <Cell className="whitespace-nowrap">{formatRupiah(order.total_amount)}</Cell>
-              <Cell>
-                <StatusPill tone={orderTone[order.status]}>{order.status_label}</StatusPill>
-                {order.dispute_status ? (
-                  <span className="mt-1 block">
-                    <StatusPill tone={disputeTone[order.dispute_status]}>{adminCopy.nav.disputes}</StatusPill>
+              </MobileCard>
+            ))}
+          </MobileCards>
+          <DataTable
+            className="max-sm:hidden"
+            head={[copy.order, copy.product, copy.buyer, copy.seller, copy.total, adminCopy.common.status]}
+          >
+            {result.data.map((order) => (
+              <tr key={order.id}>
+                <Cell>
+                  <Link
+                    href={`/admin/orders/${order.order_number}`}
+                    className="whitespace-nowrap font-mono font-medium hover:underline"
+                  >
+                    {order.order_number}
+                  </Link>
+                  <span className="block whitespace-nowrap text-xs text-muted-foreground">
+                    {formatShortDateTimeWib(order.created_at)}
                   </span>
-                ) : null}
-              </Cell>
-            </tr>
-          ))}
-        </DataTable>
+                </Cell>
+                <Cell className="min-w-48">{order.product.title}</Cell>
+                <Cell>
+                  {order.buyer.name}
+                  <span className="block text-xs text-muted-foreground">{order.buyer.email}</span>
+                </Cell>
+                <Cell>
+                  {order.seller.name}
+                  <span className="block text-xs text-muted-foreground">{order.seller.email}</span>
+                </Cell>
+                <Cell className="whitespace-nowrap">{formatRupiah(order.total_amount)}</Cell>
+                <Cell>
+                  <StatusPill tone={orderTone[order.status]}>{order.status_label}</StatusPill>
+                  {order.dispute_status ? (
+                    <span className="mt-1 block">
+                      <StatusPill tone={disputeTone[order.dispute_status]}>
+                        {adminCopy.nav.disputes}
+                      </StatusPill>
+                    </span>
+                  ) : null}
+                </Cell>
+              </tr>
+            ))}
+          </DataTable>
+        </>
       )}
       <AdminPagination path="/admin/orders" page={page} totalPages={result.meta.total_pages} extra={extra} />
     </AdminShell>

@@ -1,7 +1,8 @@
-import type { LucideIcon } from "lucide-react";
+import { ChevronRight, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { Children, cloneElement, isValidElement, type ReactNode } from "react";
 import { AdminNavigation, type AdminPath } from "@/components/admin/admin-nav";
+import { FilterSelect } from "@/components/admin/filter-select";
 import { Pagination } from "@/components/catalog/pagination";
 import { Button } from "@/components/ui/button";
 import { filterPillClass, filterRowClass } from "@/components/ui/filter-pills";
@@ -41,6 +42,7 @@ export function FilterLinks({
   active,
   extra = {},
   label,
+  selectLabel,
 }: {
   path: string;
   param: string;
@@ -48,34 +50,65 @@ export function FilterLinks({
   active: string | null;
   extra?: Record<string, string>;
   label?: string;
+  selectLabel?: string;
 }) {
+  const items = options.map((option) => {
+    const params = new URLSearchParams(extra);
+    if (option.value) params.set(param, option.value);
+    const query = params.toString();
+    return {
+      key: option.value ?? "all",
+      href: query ? `${path}?${query}` : path,
+      label: option.label,
+      selected: option.value === active,
+    };
+  });
   const links = (
     <nav aria-label={label ?? adminCopy.common.filter} className={cn(filterRowClass, label && "min-w-0")}>
-      {options.map((option) => {
-        const params = new URLSearchParams(extra);
-        if (option.value) params.set(param, option.value);
-        const query = params.toString();
-        const selected = option.value === active;
-        return (
-          <Link
-            key={option.value ?? "all"}
-            href={query ? `${path}?${query}` : path}
-            aria-current={selected ? "page" : undefined}
-            className={filterPillClass(selected)}
-          >
-            {option.label}
-          </Link>
-        );
-      })}
+      {items.map((item) => (
+        <Link
+          key={item.key}
+          href={item.href}
+          aria-current={item.selected ? "page" : undefined}
+          className={filterPillClass(item.selected)}
+        >
+          {item.label}
+        </Link>
+      ))}
     </nav>
   );
-  if (!label) return links;
-  return (
-    <div className="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-3">
+  const desktop = label ? (
+    <div
+      className={cn(
+        "flex flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-3",
+        selectLabel && "max-sm:hidden",
+      )}
+    >
       <span className="text-xs font-medium text-muted-foreground sm:w-16 sm:shrink-0">{label}</span>
       {links}
     </div>
+  ) : selectLabel ? (
+    <div className="max-sm:hidden">{links}</div>
+  ) : (
+    links
   );
+  if (!selectLabel) return desktop;
+  return (
+    <>
+      {desktop}
+      <FilterSelect
+        id={`filter-${param}`}
+        label={selectLabel}
+        options={items}
+        selected={items.find((item) => item.selected)?.href ?? ""}
+        className="min-w-0 sm:hidden"
+      />
+    </>
+  );
+}
+
+export function FilterGroup({ children }: { children: ReactNode }) {
+  return <div className="flex flex-col gap-6 max-sm:grid max-sm:grid-cols-2 max-sm:gap-3">{children}</div>;
 }
 
 export function SearchForm({
@@ -152,17 +185,20 @@ export function DataTable({
   children,
   fit = false,
   stack = true,
+  className,
 }: {
   head: ReadonlyArray<string>;
   children: ReactNode;
   fit?: boolean;
   stack?: boolean;
+  className?: string;
 }) {
   return (
     <div
       className={cn(
         "rounded-lg border border-border",
         stack ? "max-sm:rounded-none max-sm:border-0 sm:overflow-x-auto" : "overflow-x-auto",
+        className,
       )}
     >
       <table
@@ -209,6 +245,40 @@ export function Cell({ children, className, label, lead = false }: CellProps) {
     >
       {label === undefined ? children : <div className="min-w-0 break-words">{children}</div>}
     </td>
+  );
+}
+
+export function MobileCards({ children }: { children: ReactNode }) {
+  return <ul className="flex flex-col gap-2 sm:hidden">{children}</ul>;
+}
+
+export function MobileCard({
+  href,
+  title,
+  badges,
+  children,
+}: {
+  href: string;
+  title: ReactNode;
+  badges?: ReactNode;
+  children?: ReactNode;
+}) {
+  return (
+    <li>
+      <Link
+        href={href}
+        className="flex items-center gap-2 rounded-lg border border-border bg-background p-3 text-sm transition-colors hover:bg-muted active:bg-muted"
+      >
+        <div className="flex min-w-0 flex-1 flex-col gap-1">
+          <div className="flex items-start justify-between gap-2">
+            <span className="min-w-0 break-words font-medium">{title}</span>
+            {badges ? <span className="flex shrink-0 flex-wrap justify-end gap-1">{badges}</span> : null}
+          </div>
+          {children}
+        </div>
+        <ChevronRight aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
+      </Link>
+    </li>
   );
 }
 

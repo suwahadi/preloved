@@ -8,6 +8,7 @@ import {
   Cell,
   DataTable,
   EmptyState,
+  FilterGroup,
   FilterLinks,
   StatusPill,
 } from "@/components/admin/admin-shell";
@@ -28,28 +29,32 @@ export default async function AdminReviewsPage({ searchParams }: { searchParams:
   const copy = adminCopy.reviews;
   return (
     <AdminShell active="/admin/reviews" title={adminCopy.nav.reviews}>
-      <FilterLinks
-        path="/admin/reviews"
-        param="status"
-        label={adminCopy.common.status}
-        active={values.status ?? null}
-        extra={values.reported ? { reported: values.reported } : {}}
-        options={[
-          { value: null, label: adminCopy.common.all },
-          ...reviewStatuses.map((status) => ({ value: status, label: reviewStatusLabels[status] })),
-        ]}
-      />
-      <FilterLinks
-        path="/admin/reviews"
-        param="reported"
-        label={adminCopy.common.reportFilter}
-        active={values.reported ?? null}
-        extra={values.status ? { status: values.status } : {}}
-        options={[
-          { value: null, label: adminCopy.common.all },
-          { value: "true", label: copy.reported },
-        ]}
-      />
+      <FilterGroup>
+        <FilterLinks
+          path="/admin/reviews"
+          param="status"
+          label={adminCopy.common.status}
+          selectLabel={adminCopy.common.status}
+          active={values.status ?? null}
+          extra={values.reported ? { reported: values.reported } : {}}
+          options={[
+            { value: null, label: adminCopy.common.all },
+            ...reviewStatuses.map((status) => ({ value: status, label: reviewStatusLabels[status] })),
+          ]}
+        />
+        <FilterLinks
+          path="/admin/reviews"
+          param="reported"
+          label={adminCopy.common.reportFilter}
+          selectLabel={adminCopy.common.reportFilter}
+          active={values.reported ?? null}
+          extra={values.status ? { status: values.status } : {}}
+          options={[
+            { value: null, label: adminCopy.common.all },
+            { value: "true", label: copy.reported },
+          ]}
+        />
+      </FilterGroup>
       {result.data.length === 0 ? (
         <EmptyState>{adminCopy.common.empty}</EmptyState>
       ) : (
