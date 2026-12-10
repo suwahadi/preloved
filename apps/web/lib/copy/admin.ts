@@ -295,7 +295,7 @@ export const adminCopy = {
   products: {
     searchHint: "Judul atau slug",
     approve: "Setujui",
-    reject: "Takedown / tolak",
+    reject: "Tolak",
     moderationReason: "Catatan moderasi",
     view: "Lihat",
   },

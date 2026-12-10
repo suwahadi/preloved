@@ -172,7 +172,7 @@ export function AdminAction({
   return (
     <form
       onSubmit={onSubmit}
-      className="flex w-full min-w-64 flex-col gap-2 rounded-md border border-border p-3"
+      className="flex w-full min-w-0 flex-col gap-2 rounded-md border border-border p-3 sm:min-w-64"
       noValidate
     >
       <TextareaField

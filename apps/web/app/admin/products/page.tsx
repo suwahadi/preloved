@@ -41,6 +41,7 @@ export default async function AdminProductsPage({ searchParams }: { searchParams
       <FilterLinks
         path="/admin/products"
         param="status"
+        selectLabel={adminCopy.common.status}
         active={values.status ?? null}
         extra={values.q ? { q: values.q } : {}}
         options={productStatuses.map((status) => ({ value: status, label: productStatusLabels[status] }))}
@@ -100,7 +101,7 @@ export default async function AdminProductsPage({ searchParams }: { searchParams
                   {productStatusLabels[product.status]}
                 </StatusPill>
               </Cell>
-              <Cell>
+              <Cell className="max-sm:grid-cols-1 max-sm:before:hidden">
                 <div className="flex flex-wrap gap-2">
                   {product.status === "pending_review" ? (
                     <AdminAction
