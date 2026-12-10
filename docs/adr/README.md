@@ -43,5 +43,6 @@
 | [0039](0039-brand-preloved-dan-header-tamu-mobile.md) | Brand "Preloved" dan header tamu di mobile |
 | [0040](0040-ikon-pwa-kartu-ringkas-dan-kota-toko.md) | Ikon PWA Preloved, kartu produk ringkas, dan kota toko |
 | [0041](0041-ikon-aksi-detail-produk-dan-tombol-bagikan.md) | Ikon aksi di detail produk dan tombol Bagikan |
+| [0042](0042-filter-admin-semua-dan-filter-mobile.md) | Filter admin "Semua", form gabung brand, dan filter mobile Audit log serta Laporan |
 
 Format: konteks singkat, keputusan, konsekuensi. Tambahkan file baru dengan nomor berikutnya.
