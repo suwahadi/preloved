@@ -39,5 +39,6 @@
 | [0035](0035-numberfield-uang-dan-konteks-stream-stabil.md) | NumberField untuk field uang lain dan konteks stream yang stabil |
 | [0036](0036-admin-mobile-filter-dropdown-dan-kartu-klik.md) | Admin mobile: filter dropdown, kartu yang bisa diklik, dan form Tolak |
 | [0037](0037-hero-slider.md) | Hero slider di halaman depan |
+| [0038](0038-batas-login-env-halaman-statis-footer-mobile.md) | Batas login lewat env, halaman statis berbingkai, dan footer mobile rata tengah |
 
 Format: konteks singkat, keputusan, konsekuensi. Tambahkan file baru dengan nomor berikutnya.
