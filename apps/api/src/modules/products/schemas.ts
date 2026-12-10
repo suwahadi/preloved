@@ -58,6 +58,7 @@ export const ProductSellerSchema = z
     follower_count: z.number().int(),
     rating_average: z.number().nullable(),
     rating_count: z.number().int(),
+    city: z.string().nullable(),
     joined_at: z.string(),
   })
   .openapi("ProductSeller");

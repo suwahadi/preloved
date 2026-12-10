@@ -85,6 +85,7 @@ export type ListingDetail = {
   price: number;
   images: Array<{ id: string; position: number; thumb: string; large: string }>;
   location: { city: string | null; province: string | null };
+  seller_profile: { city: string | null };
   owner: { moderation_reason: string | null; style_ids: string[] } | null;
 };
 

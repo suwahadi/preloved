@@ -388,8 +388,12 @@ describe("public product pages", () => {
   });
 
   test("updates listing locations when the default origin address changes", async () => {
-    const { client } = await makeSeller(harness);
+    const { client, username } = await makeSeller(harness);
     const listing = await publishedListing(client, ids);
+    const before = await new TestClient(harness).get<DataBody<{ city: string | null }>>(
+      `/api/v1/sellers/${username}`,
+    );
+    expect(before.body.data.city).toBe("Jakarta Selatan");
     harness.queue.clear();
     const created = await client.post<DataBody<{ id: string }>>("/api/v1/users/me/addresses", {
       label: "Gudang",
@@ -403,12 +407,30 @@ describe("public product pages", () => {
       is_default_origin: true,
     });
     expect(created.status).toBe(201);
+    const after = await new TestClient(harness).get<DataBody<{ city: string | null }>>(
+      `/api/v1/sellers/${username}`,
+    );
+    expect(after.body.data.city).toBe("Bandung");
     expect(harness.queue.find("product.update-location")).toHaveLength(1);
     await harness.queue.drain("product.update-location");
     const detail = await new TestClient(harness).get<DataBody<ListingDetail>>(
       `/api/v1/products/${listing.slug}`,
     );
     expect(detail.body.data.location.city).toBe("Bandung");
+    expect(detail.body.data.seller_profile.city).toBe("Bandung");
+  });
+
+  test("shows the regency prefix and no city without an origin address", async () => {
+    const regency = await makeSeller(harness, { cityCode: "32.04", provinceCode: "32" });
+    const profile = await new TestClient(harness).get<DataBody<{ city: string | null }>>(
+      `/api/v1/sellers/${regency.username}`,
+    );
+    expect(profile.body.data.city).toBe("Kab. Bandung");
+    await harness.sql`delete from user_addresses where user_id = ${regency.userId}`;
+    const bare = await new TestClient(harness).get<DataBody<{ city: string | null }>>(
+      `/api/v1/sellers/${regency.username}`,
+    );
+    expect(bare.body.data.city).toBeNull();
   });
 });
 

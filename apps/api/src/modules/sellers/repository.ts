@@ -16,6 +16,8 @@ export type SellerRow = {
   rating_average: string | null;
   rating_count: number;
   cancellations_90d: number;
+  city_name: string | null;
+  city_type: "kabupaten" | "kota" | null;
 };
 
 export async function findActiveSeller(
@@ -30,8 +32,11 @@ export async function findActiveSeller(
       (select avg(r.rating)::text from reviews r where r.seller_id = u.id and r.status = 'visible') as rating_average,
       (select count(*)::int from reviews r where r.seller_id = u.id and r.status = 'visible') as rating_count,
       (select count(*)::int from orders o where o.seller_id = u.id and o.status = 'cancelled'
-        and o.paid_at is not null and o.cancelled_at >= ${cancellationSince.toISOString()}::timestamptz) as cancellations_90d
+        and o.paid_at is not null and o.cancelled_at >= ${cancellationSince.toISOString()}::timestamptz) as cancellations_90d,
+      origin_city.name as city_name, origin_city.type as city_type
     from users u
+    left join user_addresses origin on origin.user_id = u.id and origin.is_default_origin
+    left join cities origin_city on origin_city.code = origin.city_code
     where u.username = ${username.toLowerCase()} and u.status = 'active'
   `)) as unknown as SellerRow[];
   return rows[0];

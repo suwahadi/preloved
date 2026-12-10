@@ -1,5 +1,6 @@
 import {
   findBlockedKeywords,
+  formatCityName,
   productSlug,
   publicProductStatuses,
   randomBase36,
@@ -571,6 +572,7 @@ async function buildDetail(
       follower_count: sellerSummary.followerCount,
       rating_average: sellerSummary.ratingAverage,
       rating_count: sellerSummary.ratingCount,
+      city: sellerSummary.originCity ? formatCityName(sellerSummary.originCity) : null,
       joined_at: toWibIso(seller.createdAt),
     },
     view_count: product.viewCount,

@@ -5,6 +5,7 @@ import {
   blockedKeywords,
   brands,
   categories,
+  cities,
   colors,
   mediaObjects,
   orders,
@@ -15,6 +16,7 @@ import {
   reviews,
   sizes,
   styles,
+  userAddresses,
   userFollows,
   users,
 } from "../../db/schema";
@@ -211,8 +213,15 @@ export async function loadSellerSummary(sellerId: string) {
     })
     .from(reviews)
     .where(and(eq(reviews.sellerId, sellerId), eq(reviews.status, "visible")));
+  const [originCity] = await db
+    .select({ name: cities.name, type: cities.type })
+    .from(userAddresses)
+    .innerJoin(cities, eq(cities.code, userAddresses.cityCode))
+    .where(and(eq(userAddresses.userId, sellerId), eq(userAddresses.isDefaultOrigin, true)))
+    .limit(1);
   return {
     seller,
+    originCity: originCity ?? null,
     followerCount: followers?.value ?? 0,
     ratingAverage: rating?.average ? Math.round(Number(rating.average) * 10) / 10 : null,
     ratingCount: rating?.total ?? 0,
