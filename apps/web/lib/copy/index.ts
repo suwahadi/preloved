@@ -39,7 +39,7 @@ export const copy = {
     addMore: "Tambah foto",
   },
   common: {
-    appName: "Marketplace Preloved",
+    appName: "Preloved",
     tagline: "Jual beli fashion preloved dengan aman.",
     unexpectedError: "Terjadi kesalahan. Coba lagi beberapa saat lagi.",
     closeNotice: "Tutup pesan",

@@ -31,7 +31,7 @@ export const envSchema = z.object({
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
   APP_ENV: z.enum(["development", "test", "staging", "production"]).default("development"),
   TZ: z.string().default("Asia/Jakarta"),
-  APP_NAME: z.string().default("Marketplace Preloved"),
+  APP_NAME: z.string().default("Preloved"),
   APP_URL: z.url(),
   API_URL: z.url(),
   PORT: z.coerce.number().int().positive().default(3001),
@@ -80,7 +80,7 @@ export const envSchema = z.object({
   BREVO_API_KEY: optionalString,
   BREVO_API_URL: optionalString.pipe(z.url().optional()),
   EMAIL_FROM_ADDRESS: z.string().default("no-reply@example.com"),
-  EMAIL_FROM_NAME: z.string().default("Marketplace Preloved"),
+  EMAIL_FROM_NAME: z.string().default("Preloved"),
   ADMIN_ALERT_EMAILS: csv,
 
   BANK_ENCRYPTION_KEYS: z

@@ -2,7 +2,7 @@ import { afterEach, describe, expect, test } from "bun:test";
 import { emailTemplates, renderEmail } from "../../src/lib/email/templates";
 import { setClockForTesting } from "../../src/lib/time/clock";
 
-const context = { appName: "Marketplace Preloved", appUrl: "https://preloved.example" };
+const context = { appName: "Preloved", appUrl: "https://preloved.example" };
 
 afterEach(() => {
   setClockForTesting(undefined);
@@ -21,10 +21,10 @@ describe("renderEmail", () => {
     expect(email.html).toContain("Tombol tidak bisa diklik?");
     expect(email.html).toContain("https://preloved.example/v?t=a&amp;b=1");
     expect(email.html).toContain("text-align:center");
-    expect(email.html).toContain("© 2027 Marketplace Preloved");
+    expect(email.html).toContain("© 2027 Preloved");
     expect(email.html).toContain("aktivitas penting di akun kamu");
     expect(email.text).toContain("Verifikasi Email: https://preloved.example/v?t=a&b=1");
-    expect(email.text).toContain("© 2027 Marketplace Preloved");
+    expect(email.text).toContain("© 2027 Preloved");
   });
 
   test("adds the notification settings link only to chat and offer emails", () => {

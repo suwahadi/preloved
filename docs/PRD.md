@@ -1,4 +1,4 @@
-# Marketplace Preloved — PRD & Technical Blueprint v2.0
+# Preloved — PRD & Technical Blueprint v2.0
 
 | Item | Nilai |
 |---|---|
@@ -1993,7 +1993,7 @@ Aturan migration: hanya perubahan yang backward-compatible dalam satu rilis (exp
 NODE_ENV=development
 APP_ENV=development
 TZ=Asia/Jakarta
-APP_NAME=Marketplace Preloved
+APP_NAME=Preloved
 APP_URL=http://localhost:3000
 API_URL=http://localhost:3001
 PORT=3001
@@ -2038,7 +2038,7 @@ MIDTRANS_CLIENT_KEY=
 
 BREVO_API_KEY=
 EMAIL_FROM_ADDRESS=no-reply@example.com
-EMAIL_FROM_NAME=Marketplace Preloved
+EMAIL_FROM_NAME=Preloved
 ADMIN_ALERT_EMAILS=
 
 BANK_ENCRYPTION_KEYS={"1":"replace-with-32-byte-base64"}

@@ -1,4 +1,4 @@
-# Marketplace Preloved
+# Preloved
 
 Marketplace fashion preloved: modular monolith dengan Bun + Hono (API) dan Next.js (web), PostgreSQL sebagai source of truth.
 

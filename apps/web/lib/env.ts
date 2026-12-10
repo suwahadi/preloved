@@ -14,4 +14,4 @@ export const publicEnv = {
   midtransClientKey: process.env.NEXT_PUBLIC_MIDTRANS_CLIENT_KEY ?? "",
 } as const;
 
-export const APP_NAME = "Marketplace Preloved";
+export const APP_NAME = "Preloved";
