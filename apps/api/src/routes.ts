@@ -11,6 +11,7 @@ import { chatRoutes } from "./modules/chat/routes";
 import { disputeRoutes } from "./modules/disputes/routes";
 import { eventRoutes } from "./modules/events/routes";
 import { healthRoutes } from "./modules/health/routes";
+import { heroSlideRoutes } from "./modules/hero-slides/routes";
 import { insightRoutes } from "./modules/insights/routes";
 import { legalRoutes } from "./modules/legal/routes";
 import { masterDataRoutes } from "./modules/master-data/routes";
@@ -37,6 +38,7 @@ export const apiRoutes = createRouter()
   .route("/", wishlistRoutes)
   .route("/", productRoutes)
   .route("/", catalogRoutes)
+  .route("/", heroSlideRoutes)
   .route("/", searchRoutes)
   .route("/", sellerRoutes)
   .route("/", legalRoutes)

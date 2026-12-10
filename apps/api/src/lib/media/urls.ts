@@ -31,6 +31,14 @@ export function categoryImageUrl(
   return mediaId ? publicMediaUrl(categoryImageKeyPrefix(categoryId, mediaId), variant) : null;
 }
 
+export function heroImageKeyPrefix(slideId: string, mediaId: string): string {
+  return `hero/${slideId}/${mediaId}`;
+}
+
+export function heroImageUrl(slideId: string, mediaId: string | null, variant: MediaVariant): string | null {
+  return mediaId ? publicMediaUrl(heroImageKeyPrefix(slideId, mediaId), variant) : null;
+}
+
 export function privateMediaUrl(mediaId: string, variant: MediaVariant): string {
   const base = getEnv().API_URL.replace(/\/+$/, "");
   return `${base}/api/v1/media/private/${mediaId}/${variant}`;

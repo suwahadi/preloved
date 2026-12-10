@@ -195,6 +195,7 @@ const referencedMediaSql = sql`
   or exists (select 1 from users u where u.avatar_media_id = media_objects.id)
   or exists (select 1 from message_attachments ma where ma.media_id = media_objects.id)
   or exists (select 1 from categories c where c.image_media_id = media_objects.id)
+  or exists (select 1 from hero_slides h where h.image_media_id = media_objects.id)
 `;
 
 export async function sweepOrphanMedia(): Promise<{
@@ -257,7 +258,7 @@ export async function sweepOrphanMedia(): Promise<{
       and(
         eq(mediaObjects.status, "active"),
         lt(mediaObjects.createdAt, cutoff),
-        inArray(mediaObjects.purpose, ["product", "avatar", "chat", "category"]),
+        inArray(mediaObjects.purpose, ["product", "avatar", "chat", "category", "hero"]),
         sql`not (${referencedMediaSql})`,
       ),
     )
