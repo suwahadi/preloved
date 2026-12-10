@@ -144,7 +144,7 @@ test("cari mobile: ikon sebelum lonceng membuka baris cari, Esc dan X menutup", 
   await expect(page.locator("#site-search-desktop")).toBeVisible();
 });
 
-test("dashboard admin: ikon tipis di kotak statistik dan tabel jadi kartu di mobile", async ({
+test("dashboard dan tabel admin: ikon tipis di kotak statistik, tabel jadi kartu di mobile", async ({
   page,
   context,
 }) => {
@@ -173,7 +173,7 @@ test("dashboard admin: ikon tipis di kotak statistik dan tabel jadi kartu di mob
   expect(await horizontalOverflow(page)).toBeLessThanOrEqual(0);
   const cell = page.locator("main td[data-label]").first();
   await expect(cell).toBeVisible();
-  expect(await cell.evaluate((element) => getComputedStyle(element).display)).toBe("flex");
+  expect(await cell.evaluate((element) => getComputedStyle(element).display)).toBe("grid");
   expect(await cell.evaluate((element) => getComputedStyle(element, "::before").content)).toMatch(/\S/);
   const scrollable = await page
     .locator("main table")
@@ -184,4 +184,30 @@ test("dashboard admin: ikon tipis di kotak statistik dan tabel jadi kartu di mob
   await page.setViewportSize({ width: 1280, height: 900 });
   expect(await cell.evaluate((element) => getComputedStyle(element).display)).toBe("table-cell");
   await shot(page, "dashboard-desktop");
+
+  await page.setViewportSize(phone);
+  for (const path of ["/admin/orders", "/admin/users", "/admin/legal", "/admin/audit-logs"]) {
+    await page.goto(path);
+    await waitForContent(page);
+    expect(await horizontalOverflow(page), path).toBeLessThanOrEqual(0);
+    const table = page.locator("main table").first();
+    const viewportWidth = await page.evaluate(() => document.documentElement.clientWidth);
+    const tableWidth = await table.evaluate((element) => element.getBoundingClientRect().width);
+    expect(tableWidth, path).toBeLessThanOrEqual(viewportWidth);
+    const cell = page.locator("main td[data-label]").first();
+    expect(await cell.evaluate((element) => getComputedStyle(element).display), path).toBe("grid");
+    const label = await cell.getAttribute("data-label");
+    expect(label, path).toBeTruthy();
+    expect(await cell.evaluate((element) => getComputedStyle(element, "::before").content), path).toContain(
+      label ?? "",
+    );
+  }
+  await page.goto("/admin/orders");
+  await waitForContent(page);
+  await shot(page, "admin-orders-mobile");
+
+  await page.setViewportSize({ width: 1280, height: 900 });
+  const orderCell = page.locator("main td[data-label]").first();
+  expect(await orderCell.evaluate((element) => getComputedStyle(element).display)).toBe("table-cell");
+  await expect(page.locator("main thead").first()).toBeVisible();
 });

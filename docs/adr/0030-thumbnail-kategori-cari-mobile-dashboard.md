@@ -56,4 +56,4 @@ Jawaban pemilik di wizard:
 - Deploy wajib menjalankan `bun run db:migrate` untuk migration `0005_category_image`.
 - Thumbnail baru langsung tampil di halaman depan. Jika web berjalan di lebih dari satu instance tanpa cache handler bersama, instance lain tetap memakai cache sampai 1 jam.
 - Warna, gaya, dan ukuran masih memakai cache 1 jam tanpa penyegaran langsung.
-- Tabel admin di halaman lain tetap memakai `DataTable` dengan scroll horizontal di mobile.
+- Tabel admin di halaman lain tetap memakai `DataTable` dengan scroll horizontal di mobile. Diganti oleh ADR 0031: semua tabel admin menjadi kartu dan `DashboardTable` dihapus.

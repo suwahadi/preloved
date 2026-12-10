@@ -207,6 +207,17 @@ async function inspect(page: Page, entry: AuditPage, viewport: Viewport, finding
   if (overflow.length > 0) {
     findings.push({ page: entry.name, viewport, kind: "horizontal-overflow", detail: overflow.join(" | ") });
   }
+  if (viewport === "mobile") {
+    const wideTables = await page.evaluate(() => {
+      const width = document.documentElement.clientWidth;
+      return Array.from(document.querySelectorAll("main table"))
+        .map((table) => Math.round(table.getBoundingClientRect().width))
+        .filter((tableWidth) => tableWidth > width);
+    });
+    if (wideTables.length > 0) {
+      findings.push({ page: entry.name, viewport, kind: "wide-table", detail: wideTables.join(", ") });
+    }
+  }
   for (const message of messages)
     findings.push({ page: entry.name, viewport, kind: "console", detail: message });
   await page.screenshot({ path: join(outputDir, viewport, `${entry.name}.png`), fullPage: true });

@@ -32,5 +32,6 @@
 | [0028](0028-sidebar-akun-member-dan-cursor.md) | Sidebar akun member gabungan dan cursor pointer |
 | [0029](0029-field-form-dan-pratinjau-legal.md) | Field form lebih jelas dan pratinjau dokumen legal |
 | [0030](0030-thumbnail-kategori-cari-mobile-dashboard.md) | Thumbnail kategori, cari mobile, dan dashboard admin |
+| [0031](0031-tabel-admin-kartu-dan-rapikan-mobile.md) | Tabel admin sebagai kartu dan perapian tampilan mobile |
 
 Format: konteks singkat, keputusan, konsekuensi. Tambahkan file baru dengan nomor berikutnya.
