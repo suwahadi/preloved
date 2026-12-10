@@ -201,7 +201,7 @@ export function FilterPanel({
                     <select
                       name="province"
                       defaultValue={query.province ?? ""}
-                      className="h-10 rounded-md border border-border bg-background px-3"
+                      className="h-10 rounded-md border border-input bg-background px-3"
                     >
                       <option value="">{copy.catalog.allProvinces}</option>
                       {facets.provinces.map((option) => (
@@ -227,7 +227,7 @@ export function FilterPanel({
                   step={1000}
                   inputMode="numeric"
                   defaultValue={query.min_price ?? ""}
-                  className="h-10 w-full rounded-md border border-border bg-background px-3 text-sm text-foreground"
+                  className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm text-foreground"
                 />
               </label>
               <label className="flex flex-col gap-1.5 text-xs text-muted-foreground">
@@ -239,7 +239,7 @@ export function FilterPanel({
                   step={1000}
                   inputMode="numeric"
                   defaultValue={query.max_price ?? ""}
-                  className="h-10 w-full rounded-md border border-border bg-background px-3 text-sm text-foreground"
+                  className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm text-foreground"
                 />
               </label>
             </fieldset>

@@ -210,7 +210,7 @@ function DetailBody({
     const field = (key: "min_price" | "max_price", label: string) => (
       <label className="flex flex-col gap-1.5 text-sm text-muted-foreground">
         {label}
-        <span className="flex h-12 items-center gap-2 rounded-md border border-border bg-background px-3 text-base text-foreground focus-within:border-primary">
+        <span className="flex h-12 items-center gap-2 rounded-md border border-input bg-background px-3 text-base text-foreground focus-within:border-primary">
           <span aria-hidden="true" className="text-muted-foreground">
             Rp
           </span>

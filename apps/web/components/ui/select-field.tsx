@@ -1,4 +1,5 @@
 import type { SelectHTMLAttributes, TextareaHTMLAttributes } from "react";
+import { cn } from "@/lib/utils";
 import { Label } from "./label";
 
 function describedBy(id: string, error?: string, hint?: string): string | undefined {
@@ -32,7 +33,16 @@ type SelectFieldProps = SelectHTMLAttributes<HTMLSelectElement> & {
   hint?: string;
 };
 
-export function SelectField({ id, label, options, placeholder, error, hint, ...props }: SelectFieldProps) {
+export function SelectField({
+  id,
+  label,
+  options,
+  placeholder,
+  error,
+  hint,
+  className,
+  ...props
+}: SelectFieldProps) {
   return (
     <div className="flex flex-col gap-1.5">
       <Label htmlFor={id}>{label}</Label>
@@ -40,7 +50,10 @@ export function SelectField({ id, label, options, placeholder, error, hint, ...p
         id={id}
         aria-invalid={error ? true : undefined}
         aria-describedby={describedBy(id, error, hint)}
-        className="h-10 rounded-md border border-border bg-background px-3 text-sm disabled:opacity-60"
+        className={cn(
+          "h-10 w-full rounded-md border border-input bg-background px-3 text-sm disabled:opacity-60 aria-[invalid=true]:border-destructive",
+          className,
+        )}
         {...props}
       >
         {placeholder !== undefined ? <option value="">{placeholder}</option> : null}
@@ -62,7 +75,7 @@ type TextareaFieldProps = TextareaHTMLAttributes<HTMLTextAreaElement> & {
   hint?: string;
 };
 
-export function TextareaField({ id, label, error, hint, ...props }: TextareaFieldProps) {
+export function TextareaField({ id, label, error, hint, className, ...props }: TextareaFieldProps) {
   return (
     <div className="flex flex-col gap-1.5">
       <Label htmlFor={id}>{label}</Label>
@@ -70,7 +83,10 @@ export function TextareaField({ id, label, error, hint, ...props }: TextareaFiel
         id={id}
         aria-invalid={error ? true : undefined}
         aria-describedby={describedBy(id, error, hint)}
-        className="rounded-md border border-border bg-background px-3 py-2 text-sm"
+        className={cn(
+          "w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground aria-[invalid=true]:border-destructive",
+          className,
+        )}
         {...props}
       />
       <FieldMessages id={id} error={error} {...(hint ? { hint } : {})} />

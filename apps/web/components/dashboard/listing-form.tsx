@@ -203,7 +203,7 @@ export function ListingForm({
                 onChange={(event) =>
                   setDraft((current) => ({ ...current, category_id: event.target.value, size_id: "" }))
                 }
-                className="h-10 rounded-md border border-border bg-background px-3 text-sm"
+                className="h-10 rounded-md border border-input bg-background px-3 text-sm"
               >
                 <option value="">{copy.listingForm.chooseCategory}</option>
                 {masters.categories.map((parent) => (
