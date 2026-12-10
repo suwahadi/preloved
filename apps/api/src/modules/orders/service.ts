@@ -23,6 +23,7 @@ import {
   cancelUnpaid,
   completeOrder,
   type Effect,
+  effectTransaction,
   markShipped,
   orderPath,
   runEffects,
@@ -334,7 +335,7 @@ export async function checkout(
       error: error instanceof Error ? error.message : String(error),
     });
     const effects: Effect[] = [];
-    await db.transaction(async (tx) => {
+    await effectTransaction(effects, async (tx) => {
       const locked = await repository.lockOrderById(tx, order.id);
       if (locked?.status !== "pending_payment") return;
       const result = await cancelUnpaid(tx, locked, "payment_failed", { type: "system", id: null });
@@ -438,7 +439,7 @@ export async function cancelOrder(
           error: error instanceof Error ? error.message : String(error),
         }),
       );
-    await db.transaction(async (tx) => {
+    await effectTransaction(effects, async (tx) => {
       const locked = await repository.lockOrderById(tx, order.id);
       if (locked?.status !== "pending_payment") throw new AppError("INVALID_STATE_TRANSITION", 409);
       const result = await cancelUnpaid(tx, locked, "buyer_cancelled", { type: "buyer", id: user.id });
@@ -448,7 +449,7 @@ export async function cancelOrder(
     if (order.status !== "paid") throw new AppError("INVALID_STATE_TRANSITION", 409);
     if (!body.reason) throw fieldError("reason", "Pilih alasan pembatalan.");
     const reason = body.reason;
-    await db.transaction(async (tx) => {
+    await effectTransaction(effects, async (tx) => {
       const locked = await repository.lockOrderById(tx, order.id);
       if (locked?.status !== "paid") throw new AppError("INVALID_STATE_TRANSITION", 409);
       const result = await cancelPaid(tx, locked, reason, body.note?.trim() || null, {
@@ -472,7 +473,7 @@ export async function shipOrder(
   const courierName = body.courier_code === "other" ? (body.courier_name?.trim() ?? null) : null;
   const trackingNumber = body.tracking_number.toUpperCase();
   const effects: Effect[] = [];
-  await db.transaction(async (tx) => {
+  await effectTransaction(effects, async (tx) => {
     const locked = await repository.lockOrderById(tx, order.id);
     if (!locked) throw notFound();
     const result = await markShipped(
@@ -519,7 +520,7 @@ export async function confirmReceived(user: SessionUser, orderNumber: string): P
   const order = await participantOrder(user.id, orderNumber);
   if (order.buyerId !== user.id) throw new AppError("FORBIDDEN", 403);
   const effects: Effect[] = [];
-  await db.transaction(async (tx) => {
+  await effectTransaction(effects, async (tx) => {
     const locked = await repository.lockOrderById(tx, order.id);
     if (locked?.status !== "shipped") throw new AppError("INVALID_STATE_TRANSITION", 409);
     const result = await completeOrder(tx, locked, { type: "buyer", id: user.id });

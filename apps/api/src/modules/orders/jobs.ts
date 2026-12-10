@@ -11,6 +11,7 @@ import {
   cancelPaid,
   completeOrder,
   type Effect,
+  effectTransaction,
   emailEffect,
   orderPath,
   runEffects,
@@ -33,7 +34,7 @@ export async function handleExpirePaymentJob(data: JobPayload): Promise<void> {
 export async function enforceShipDeadline(orderId: string): Promise<boolean> {
   const settings = await getSettings();
   const effects: Effect[] = [];
-  const cancelled = await db.transaction(async (tx) => {
+  const cancelled = await effectTransaction(effects, async (tx) => {
     const order = await repository.lockOrderById(tx, orderId);
     if (order?.status !== "paid" || !order.paidAt) return false;
     if (shipDeadline(order.paidAt, settings.ship_deadline_days).getTime() > now().getTime()) return false;
@@ -67,7 +68,7 @@ export async function handleShipDeadlineReminderJob(data: JobPayload): Promise<v
 
 export async function autoComplete(orderId: string): Promise<boolean> {
   const effects: Effect[] = [];
-  const completed = await db.transaction(async (tx) => {
+  const completed = await effectTransaction(effects, async (tx) => {
     const order = await repository.lockOrderById(tx, orderId);
     if (order?.status !== "shipped" || !order.autoCompleteAt) return false;
     if (order.autoCompleteAt.getTime() > now().getTime()) return false;

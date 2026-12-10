@@ -9,7 +9,7 @@ import { eq } from "drizzle-orm";
 import { db } from "../../db/client";
 import { disputes } from "../../db/schema";
 import { appLink } from "../../lib/app-url";
-import { type Effect, emailEffect, jobEffect, runEffects } from "../../lib/effects";
+import { type Effect, emailEffect, jobEffect, runEffects, stageEffects } from "../../lib/effects";
 import { AppError, invalidTransition, notFound } from "../../lib/errors";
 import { offsetMeta } from "../../lib/openapi";
 import { now } from "../../lib/time/clock";
@@ -173,6 +173,7 @@ export async function resolveDispute(
       },
       tx,
     );
+    await stageEffects(tx, effects);
     return { effects, message };
   });
   await runEffects([

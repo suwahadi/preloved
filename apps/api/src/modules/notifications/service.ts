@@ -32,21 +32,33 @@ export function presentNotification(row: repository.NotificationRow): Notificati
   };
 }
 
-export async function notify(items: NotifyInput[]): Promise<void> {
+export async function deliverNotifications(items: NotifyInput[]): Promise<void> {
   if (items.length === 0) return;
+  const rows = await repository.insertNotifications(
+    items.map((item) => ({
+      userId: item.userId,
+      type: item.type.slice(0, 50),
+      title: item.title.slice(0, 120),
+      body: item.body.slice(0, 300),
+      data: item.data ?? {},
+    })),
+  );
+  for (const row of rows) {
+    publishEvent([row.userId], "notification.created", presentNotification(row));
+  }
+}
+
+export async function deliverAdminAlert(subject: string, body: string, path: string): Promise<void> {
+  const adminIds = await repository.activeAdminIds();
+  await deliverNotifications(
+    adminIds.map((userId) => ({ userId, type: "admin_alert", title: subject, body, data: { url: path } })),
+  );
+  await queueAdminAlert(subject, body, appLink(path));
+}
+
+export async function notify(items: NotifyInput[]): Promise<void> {
   try {
-    const rows = await repository.insertNotifications(
-      items.map((item) => ({
-        userId: item.userId,
-        type: item.type.slice(0, 50),
-        title: item.title.slice(0, 120),
-        body: item.body.slice(0, 300),
-        data: item.data ?? {},
-      })),
-    );
-    for (const row of rows) {
-      publishEvent([row.userId], "notification.created", presentNotification(row));
-    }
+    await deliverNotifications(items);
   } catch (error) {
     logger.error("notification_failed", {
       types: items.map((item) => item.type),
@@ -57,11 +69,7 @@ export async function notify(items: NotifyInput[]): Promise<void> {
 
 export async function alertAdmins(subject: string, body: string, path: string): Promise<void> {
   try {
-    const adminIds = await repository.activeAdminIds();
-    await notify(
-      adminIds.map((userId) => ({ userId, type: "admin_alert", title: subject, body, data: { url: path } })),
-    );
-    await queueAdminAlert(subject, body, appLink(path));
+    await deliverAdminAlert(subject, body, path);
   } catch (error) {
     logger.error("admin_alert_failed", {
       subject,

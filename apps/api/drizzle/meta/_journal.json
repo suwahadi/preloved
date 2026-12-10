@@ -29,6 +29,13 @@
       "when": 1796780570826,
       "tag": "0003_public_listing_indexes",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796869016673,
+      "tag": "0004_outbox_effects",
+      "breakpoints": true
     }
   ]
 }

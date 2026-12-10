@@ -1,6 +1,7 @@
 import { and, isNotNull, lt, or } from "drizzle-orm";
 import { db } from "../db/client";
 import { idempotencyKeys, sessions, userTokens } from "../db/schema";
+import { sweepOutbox } from "../lib/effects";
 import { handleEmailSendJob } from "../lib/email/service";
 import type { JobDefinition } from "../lib/jobs/queue";
 import { logger } from "../lib/logger";
@@ -36,6 +37,11 @@ async function cleanupIdempotencyKeys(): Promise<void> {
   logger.info("idempotency_cleanup", { removed: removed.length });
 }
 
+async function sweepOutboxJob(): Promise<void> {
+  const result = await sweepOutbox();
+  if (result.processed > 0 || result.removed > 0) logger.info("outbox_sweep", result);
+}
+
 const extraDefinitions: JobDefinition[] = [];
 
 export function registerJobDefinitions(definitions: JobDefinition[]): void {
@@ -52,6 +58,7 @@ export function jobDefinitions(): JobDefinition[] {
     { name: "session.cleanup", handler: cleanupSessions, cron: "0 4 * * *" },
     { name: "token.cleanup", handler: cleanupTokens, cron: "15 4 * * *" },
     { name: "idempotency.cleanup", handler: cleanupIdempotencyKeys, cron: "30 4 * * *" },
+    { name: "outbox.sweep", handler: sweepOutboxJob, retryLimit: 0, cron: "* * * * *" },
   ];
   const names = new Set(core.map((definition) => definition.name));
   return [...core, ...extraDefinitions.filter((definition) => !names.has(definition.name))];

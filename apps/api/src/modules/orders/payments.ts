@@ -12,7 +12,15 @@ import {
 } from "../../lib/payments/midtrans";
 import { now } from "../../lib/time/clock";
 import { recordInvalidWebhook } from "../notifications/system-alerts";
-import { adminAlertEffect, type Effect, expireUnpaid, markLatePaid, markPaid, runEffects } from "./lifecycle";
+import {
+  adminAlertEffect,
+  type Effect,
+  effectTransaction,
+  expireUnpaid,
+  markLatePaid,
+  markPaid,
+  runEffects,
+} from "./lifecycle";
 import * as repository from "./repository";
 import { FAILED_PAYMENT_STATUSES, isPaidStatus, REVERSAL_PAYMENT_STATUSES } from "./rules";
 
@@ -38,7 +46,7 @@ export function parseSettlementTime(value: string | null): Date | null {
 
 export async function applyPaymentStatus(status: PaymentStatus): Promise<PaymentOutcome> {
   const effects: Effect[] = [];
-  const outcome = await db.transaction(async (tx): Promise<PaymentOutcome> => {
+  const outcome = await effectTransaction(effects, async (tx): Promise<PaymentOutcome> => {
     const order = await repository.lockOrderByNumber(tx, status.orderNumber);
     if (!order) return "order_not_found";
     const at = now();
@@ -270,7 +278,7 @@ export async function expireOrderPayment(orderId: string): Promise<boolean> {
     return outcome === "expired";
   }
   const effects: Effect[] = [];
-  const expired = await db.transaction(async (tx) => {
+  const expired = await effectTransaction(effects, async (tx) => {
     const locked = await repository.lockOrderById(tx, orderId);
     if (locked?.status !== "pending_payment") return false;
     const result = await expireUnpaid(tx, locked, { reason: "payment_timeout" });

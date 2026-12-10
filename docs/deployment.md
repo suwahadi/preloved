@@ -87,6 +87,12 @@ Untuk `cdn`: aktifkan record dulu tanpa proxy (DNS only) sampai Caddy mendapat s
 
    Setelah 2–4 minggu tanpa kegagalan, ubah ke `p=quarantine`, lalu `p=reject`.
 5. Cek hasil dengan mengirim email verifikasi ke Gmail dan buka "Show original". SPF, DKIM, dan DMARC harus `PASS`.
+6. Isi `BREVO_API_KEY` dan `EMAIL_FROM_ADDRESS` (alamat di domain yang sudah diverifikasi Brevo) di file env. Di `staging` dan `production`, API **tidak mau start** jika `BREVO_API_KEY` kosong atau domain `EMAIL_FROM_ADDRESS` adalah `example.com` atau subdomainnya. Ini mencegah email dicatat "terkirim" padahal tidak pernah dikirim.
+7. Email dan notifikasi lonceng dikirim lewat tabel `outbox_effects` (ADR 0024). Jika Brevo atau queue sedang gagal, job `outbox.sweep` mengulang tiap menit dengan backoff, maksimal 8 kali. Baris yang tetap gagal punya `failed_at` terisi dan dilaporkan ke Sentry. Cek dengan:
+
+   ```sql
+   select kind, attempts, last_error, created_at from outbox_effects where failed_at is not null order by created_at desc limit 20;
+   ```
 
 ## 6. Folder dan file konfigurasi
 

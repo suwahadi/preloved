@@ -29,7 +29,8 @@ export type JobName =
   | "idempotency.cleanup"
   | "bank.reencrypt"
   | "reports.daily-summary"
-  | "system.health-check";
+  | "system.health-check"
+  | "outbox.sweep";
 
 export type JobPayload = Record<string, unknown>;
 export type JobHandler = (data: JobPayload) => Promise<void>;

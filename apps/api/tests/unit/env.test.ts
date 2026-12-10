@@ -46,6 +46,27 @@ describe("provider URL overrides", () => {
     }
   });
 
+  test("staging and production require a Brevo key and a real sender", () => {
+    for (const appEnv of ["staging", "production"]) {
+      expect(() => parseEnv(source({ APP_ENV: appEnv, EMAIL_FROM_ADDRESS: "halo@preloved.id" }))).toThrow(
+        /BREVO_API_KEY is required/,
+      );
+      expect(() => parseEnv(source({ APP_ENV: appEnv, BREVO_API_KEY: "xkeysib-test" }))).toThrow(
+        /EMAIL_FROM_ADDRESS must be a real sender/,
+      );
+      expect(() =>
+        parseEnv(
+          source({ APP_ENV: appEnv, BREVO_API_KEY: "xkeysib-test", EMAIL_FROM_ADDRESS: "no-reply@staging.example.com" }),
+        ),
+      ).toThrow(/EMAIL_FROM_ADDRESS must be a real sender/);
+      const env = parseEnv(
+        source({ APP_ENV: appEnv, BREVO_API_KEY: "xkeysib-test", EMAIL_FROM_ADDRESS: "halo@preloved.id" }),
+      );
+      expect(env.BREVO_API_KEY).toBe("xkeysib-test");
+    }
+    expect(parseEnv(source({ APP_ENV: "development" })).BREVO_API_KEY).toBeUndefined();
+  });
+
   test("must be valid URLs", () => {
     expect(() => parseEnv(source({ APP_ENV: "development", BREVO_API_URL: "not a url" }))).toThrow();
   });

@@ -144,6 +144,27 @@ export const notifications = pgTable(
   ],
 );
 
+export const outboxEffects = pgTable(
+  "outbox_effects",
+  {
+    id: id(),
+    kind: varchar("kind", { length: 30 }).notNull(),
+    payload: jsonb("payload").$type<Record<string, unknown>>().notNull(),
+    attempts: integer("attempts").notNull().default(0),
+    lastError: text("last_error"),
+    availableAt: timestamptz("available_at").notNull().defaultNow(),
+    processedAt: timestamptz("processed_at"),
+    failedAt: timestamptz("failed_at"),
+    createdAt: createdAt(),
+  },
+  (table) => [
+    index("outbox_effects_pending_idx")
+      .on(table.availableAt)
+      .where(sql`${table.processedAt} is null and ${table.failedAt} is null`),
+    index("outbox_effects_processed_idx").on(table.processedAt),
+  ],
+);
+
 export const emailLogs = pgTable(
   "email_logs",
   {

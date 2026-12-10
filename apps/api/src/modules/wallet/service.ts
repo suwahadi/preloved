@@ -10,7 +10,7 @@ import { isUniqueViolation } from "../../db/errors";
 import { type BankAccountSnapshot, withdrawals } from "../../db/schema";
 import { appLink } from "../../lib/app-url";
 import { sha256Hex } from "../../lib/crypto";
-import { type Effect, emailEffect, runEffects } from "../../lib/effects";
+import { type Effect, emailEffect, notifyEffectOf, runEffects } from "../../lib/effects";
 import { conflict, forbidden, notFound, tooManyRequests, unprocessable } from "../../lib/errors";
 import { idempotent } from "../../lib/idempotency";
 import { logger } from "../../lib/logger";
@@ -19,7 +19,6 @@ import { decodeCursor, encodeCursor, offsetMeta } from "../../lib/openapi";
 import { DAY, hitRateLimit, peekRateLimit } from "../../lib/rate-limit";
 import { now } from "../../lib/time/clock";
 import * as bankRepository from "../bank-accounts/repository";
-import { notify } from "../notifications/service";
 import { getSettings } from "../settings/service";
 import { postLedgerEntries } from "./ledger";
 import * as repository from "./repository";
@@ -71,16 +70,15 @@ export function withdrawalEffects(row: repository.WithdrawalRow, note: string | 
       note,
       url: appLink(WITHDRAWALS_PATH),
     }),
-    () =>
-      notify([
-        {
-          userId: row.userId,
-          type: "withdrawal",
-          title: `Penarikan ${label.toLowerCase()}`,
-          body: `Penarikan ${amount} ke ${snapshot.bank_name} •••• ${snapshot.account_number_last4}.`,
-          data: { url: WITHDRAWALS_PATH, withdrawal_id: row.id },
-        },
-      ]),
+    notifyEffectOf([
+      {
+        userId: row.userId,
+        type: "withdrawal",
+        title: `Penarikan ${label.toLowerCase()}`,
+        body: `Penarikan ${amount} ke ${snapshot.bank_name} •••• ${snapshot.account_number_last4}.`,
+        data: { url: WITHDRAWALS_PATH, withdrawal_id: row.id },
+      },
+    ]),
   ];
 }
 

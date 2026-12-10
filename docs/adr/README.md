@@ -25,5 +25,6 @@
 | [0021](0021-skeleton-tertunda-dan-muat-lagi.md) | Skeleton tertunda, navigasi listing tanpa reload, dan Muat lagi |
 | [0022](0022-galeri-lightbox-dan-mode-server-web.md) | Galeri foto, lightbox, dan mode server web |
 | [0023](0023-overlay-filter-mobile.md) | Overlay filter mobile layar penuh |
+| [0024](0024-outbox-email-dan-notifikasi.md) | Outbox untuk email dan notifikasi, wajib Brevo di server |
 
 Format: konteks singkat, keputusan, konsekuensi. Tambahkan file baru dengan nomor berikutnya.

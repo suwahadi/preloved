@@ -4,13 +4,19 @@ import { getEnv } from "../../config/env";
 import { db } from "../../db/client";
 import { disputes, mediaObjects } from "../../db/schema";
 import { appLink } from "../../lib/app-url";
-import { type Effect, emailEffect, jobEffect, runEffects } from "../../lib/effects";
+import {
+  adminAlertEffectOf,
+  type Effect,
+  emailEffect,
+  jobEffect,
+  notifyEffectOf,
+  runEffects,
+} from "../../lib/effects";
 import { AppError, conflict, fieldError, invalidTransition, notFound } from "../../lib/errors";
 import { publishEvent } from "../../lib/events/hub";
 import { now } from "../../lib/time/clock";
 import type { SessionUser } from "../../types";
 import { discardStoredMedia, enforceUploadRate, type StoredMedia, storeImage } from "../media/service";
-import { alertAdmins, notify } from "../notifications/service";
 import { markDisputed, refundDisputedOrder, resumeShipped } from "../orders/lifecycle";
 import { courierLabel } from "../orders/presenter";
 import * as orderRepository from "../orders/repository";
@@ -30,20 +36,19 @@ export function disputeKeyPrefix(orderId: string) {
 }
 
 export function notifyEffect(userIds: string[], disputeId: string, title: string, body: string): Effect {
-  return () =>
-    notify(
-      userIds.map((userId) => ({
-        userId,
-        type: "dispute",
-        title,
-        body,
-        data: { url: disputePath(disputeId), dispute_id: disputeId },
-      })),
-    );
+  return notifyEffectOf(
+    userIds.map((userId) => ({
+      userId,
+      type: "dispute",
+      title,
+      body,
+      data: { url: disputePath(disputeId), dispute_id: disputeId },
+    })),
+  );
 }
 
 export function adminAlertEffect(disputeId: string, subject: string, body: string): Effect {
-  return () => alertAdmins(subject, body, `/admin/disputes/${disputeId}`);
+  return adminAlertEffectOf(subject, body, `/admin/disputes/${disputeId}`);
 }
 
 export async function storeDisputeImages(

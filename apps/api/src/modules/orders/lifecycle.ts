@@ -12,17 +12,24 @@ import { and, eq, inArray, ne } from "drizzle-orm";
 import type { Transaction } from "../../db/client";
 import { orders, payments, priceOffers, products } from "../../db/schema";
 import { appLink } from "../../lib/app-url";
-import { type Effect, emailEffect, jobEffect, runEffects } from "../../lib/effects";
+import {
+  adminAlertEffectOf,
+  type Effect,
+  effectTransaction,
+  emailEffect,
+  jobEffect,
+  notifyEffectOf,
+  runEffects,
+} from "../../lib/effects";
 import { publishEvent } from "../../lib/events/hub";
 import { now } from "../../lib/time/clock";
-import { alertAdmins, notify } from "../notifications/service";
 import { getSettings } from "../settings/service";
 import { postLedgerEntries } from "../wallet/ledger";
 import * as repository from "./repository";
 import { assertTransition, calculatePlatformFee } from "./rules";
 
 export type { Effect };
-export { emailEffect, jobEffect, runEffects };
+export { effectTransaction, emailEffect, jobEffect, runEffects };
 export type Actor = { type: OrderActorType; id: string | null };
 
 const HOUR_MS = 60 * 60_000;
@@ -42,16 +49,15 @@ export function notifyEffect(
   body: string,
 ): Effect {
   const role = userId === order.buyerId ? "buying" : "selling";
-  return () =>
-    notify([
-      {
-        userId,
-        type: "order",
-        title,
-        body,
-        data: { url: orderPath(order.orderNumber, role), order_number: order.orderNumber },
-      },
-    ]);
+  return notifyEffectOf([
+    {
+      userId,
+      type: "order",
+      title,
+      body,
+      data: { url: orderPath(order.orderNumber, role), order_number: order.orderNumber },
+    },
+  ]);
 }
 
 export function orderUpdatedEffect(order: repository.OrderRow): Effect {
@@ -64,7 +70,7 @@ export function orderUpdatedEffect(order: repository.OrderRow): Effect {
 }
 
 export function adminAlertEffect(subject: string, body: string, orderNumber: string): Effect {
-  return () => alertAdmins(subject, body, `/admin/orders/${orderNumber}`);
+  return adminAlertEffectOf(subject, body, `/admin/orders/${orderNumber}`);
 }
 
 async function transition(

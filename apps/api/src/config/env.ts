@@ -128,6 +128,17 @@ export function parseEnv(source: Record<string, string | undefined>): Env {
       "Invalid environment configuration:\nMIDTRANS_SNAP_URL, MIDTRANS_API_URL, and BREVO_API_URL are only allowed in development and test",
     );
   }
+  if (isProductionLike && !env.BREVO_API_KEY) {
+    throw new Error(
+      "Invalid environment configuration:\nBREVO_API_KEY is required in production and staging so emails are delivered",
+    );
+  }
+  const senderDomain = env.EMAIL_FROM_ADDRESS.toLowerCase().split("@").at(-1) ?? "";
+  if (isProductionLike && (senderDomain === "example.com" || senderDomain.endsWith(".example.com"))) {
+    throw new Error(
+      "Invalid environment configuration:\nEMAIL_FROM_ADDRESS must be a real sender address in production and staging",
+    );
+  }
   return env;
 }
 

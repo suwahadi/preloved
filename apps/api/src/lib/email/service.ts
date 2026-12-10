@@ -125,6 +125,14 @@ export async function handleEmailSendJob(data: Record<string, unknown>): Promise
   const to = String(data.to);
   const template = data.template as EmailTemplateName;
   const templateData = (data.data ?? {}) as Record<string, string | number | null | undefined>;
+  if (logId) {
+    const [log] = await db
+      .select({ status: emailLogs.status })
+      .from(emailLogs)
+      .where(eq(emailLogs.id, logId))
+      .limit(1);
+    if (log?.status === "sent") return;
+  }
   const rendered = renderEmail(template, templateData, { appName: env.APP_NAME, appUrl: env.APP_URL });
   try {
     const result = await activeSender({ to, ...rendered });
