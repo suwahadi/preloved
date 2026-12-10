@@ -5,7 +5,7 @@ import Link from "next/link";
 import { type FormEvent, useState } from "react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { useConfirm } from "@/components/ui/confirm-dialog";
-import { FormField } from "@/components/ui/form-field";
+import { NumberField } from "@/components/ui/number-field";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { useToast } from "@/components/ui/toast";
 import { track } from "@/lib/analytics";
@@ -117,15 +117,12 @@ export function OfferCard({
       ) : null}
       {countering ? (
         <form onSubmit={submitCounter} className="mt-3 flex flex-col gap-2" noValidate>
-          <FormField
+          <NumberField
             id={`counter-${offer.id}`}
-            type="number"
-            inputMode="numeric"
             label={copy.offer.counterAmount}
-            min={minAmount}
-            max={maxAmount}
+            prefix={copy.listingForm.rupiahPrefix}
             value={amount}
-            onChange={(event) => setAmount(event.target.value)}
+            onChange={setAmount}
             hint={copy.offer.range(formatRupiah(minAmount), formatRupiah(maxAmount))}
             error={respond.fieldErrors.amount}
           />
@@ -179,16 +176,13 @@ export function OfferComposer({
           {create.error}
         </p>
       ) : null}
-      <FormField
+      <NumberField
         id="offer-amount"
-        type="number"
-        inputMode="numeric"
         label={copy.offer.amount}
-        min={minAmount}
-        max={maxAmount}
+        prefix={copy.listingForm.rupiahPrefix}
         value={amount}
         autoFocus={autoFocus}
-        onChange={(event) => setAmount(event.target.value)}
+        onChange={setAmount}
         hint={copy.offer.range(formatRupiah(minAmount), formatRupiah(maxAmount))}
         error={create.fieldErrors.amount}
       />

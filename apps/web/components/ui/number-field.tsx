@@ -12,6 +12,8 @@ export function NumberField({
   suffix,
   error,
   hint,
+  required,
+  autoFocus,
 }: {
   id: string;
   label: string;
@@ -21,6 +23,8 @@ export function NumberField({
   suffix?: string;
   error?: string | undefined;
   hint?: string;
+  required?: boolean;
+  autoFocus?: boolean;
 }) {
   const describedBy = [error ? `${id}-error` : null, hint ? `${id}-hint` : null].filter(Boolean).join(" ");
   return (
@@ -39,6 +43,8 @@ export function NumberField({
           id={id}
           inputMode="numeric"
           autoComplete="off"
+          required={required}
+          autoFocus={autoFocus}
           value={groupDigits(value)}
           onChange={(event) => onChange(digitsOnly(event.target.value))}
           aria-invalid={error ? true : undefined}

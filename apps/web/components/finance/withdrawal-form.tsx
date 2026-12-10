@@ -7,7 +7,7 @@ import { type FormEvent, useState } from "react";
 import { Alert } from "@/components/ui/alert";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { useConfirm } from "@/components/ui/confirm-dialog";
-import { FormField } from "@/components/ui/form-field";
+import { NumberField } from "@/components/ui/number-field";
 import { SelectField } from "@/components/ui/select-field";
 import { api } from "@/lib/api/client";
 import { unwrap } from "@/lib/api/errors";
@@ -101,12 +101,12 @@ export function WithdrawalForm({ wallet, accounts }: { wallet: Wallet; accounts:
         error={submit.fieldErrors.bank_account_id}
         required
       />
-      <FormField
+      <NumberField
         id="amount"
         label={copy.withdrawals.amount}
-        inputMode="numeric"
+        prefix={copy.listingForm.rupiahPrefix}
         value={amount}
-        onChange={(event) => setAmount(event.target.value.replace(/[^0-9]/g, ""))}
+        onChange={setAmount}
         error={submit.fieldErrors.amount}
         hint={copy.wallet.rules(
           formatRupiah(wallet.rules.min_withdrawal),

@@ -6,7 +6,7 @@ import { type FormEvent, useState } from "react";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { useConfirm } from "@/components/ui/confirm-dialog";
-import { FormField } from "@/components/ui/form-field";
+import { NumberField } from "@/components/ui/number-field";
 import { SelectField, TextareaField } from "@/components/ui/select-field";
 import { api } from "@/lib/api/client";
 import { unwrap } from "@/lib/api/errors";
@@ -86,12 +86,12 @@ export function WalletAdjustmentForm({ userId }: { userId: string }) {
           onChange={(event) => setDirection(event.target.value as Direction)}
           options={directions.map((value) => ({ value, label: adminCopy.labels.direction[value] }))}
         />
-        <FormField
+        <NumberField
           id="adjust-amount"
           label={adminCopy.common.amount}
-          inputMode="numeric"
+          prefix={adminCopy.settings.units.rupiah}
           value={amount}
-          onChange={(event) => setAmount(event.target.value.replace(/\D/g, ""))}
+          onChange={setAmount}
           error={adjust.fieldErrors.amount}
         />
       </div>
