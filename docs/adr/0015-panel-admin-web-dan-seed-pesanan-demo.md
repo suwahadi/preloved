@@ -9,7 +9,7 @@ PRD bagian 18.5 dan 19 meminta panel admin di `apps/web` untuk semua endpoint `/
 ### Akses dan privasi
 
 1. `app/admin/layout.tsx` memanggil `GET /auth/me`. Tamu diarahkan ke `/login`. User biasa mendapat 404, jadi keberadaan panel tidak terlihat. API tetap memeriksa role admin di setiap route.
-2. Metadata layout admin: `noindex, nofollow, nocache`. Root layout tidak memuat skrip Umami dan tidak membuka SSE di `/admin`. Proxy menghapus origin analytics dari CSP di `/admin`.
+2. Metadata layout admin: `noindex, nofollow, nocache`. Root layout tidak memuat skrip Umami dan tidak membuka SSE di `/admin` (bagian SSE diganti oleh ADR 0025: SSE sekarang aktif di `/admin`). Proxy menghapus origin analytics dari CSP di `/admin`.
 3. Header situs menampilkan tautan "Admin" hanya untuk role admin.
 
 ### Aksi admin

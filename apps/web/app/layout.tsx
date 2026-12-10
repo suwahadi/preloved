@@ -50,7 +50,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
           </a>
           <ToastProvider>
             <ConfirmProvider>
-              <EventStreamProvider enabled={Boolean(me?.flags.email_verified) && !isAdmin}>
+              <EventStreamProvider enabled={Boolean(me?.flags.email_verified)}>
                 <SiteHeader me={me} />
                 <AccountBanners me={me} />
                 <main id="main" className="flex-1">

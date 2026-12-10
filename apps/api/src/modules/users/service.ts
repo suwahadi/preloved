@@ -4,6 +4,7 @@ import { db } from "../../db/client";
 import { isUniqueViolation } from "../../db/errors";
 import { mediaObjects } from "../../db/schema";
 import { appLink } from "../../lib/app-url";
+import { runEffects, securityNoticeEffect } from "../../lib/effects";
 import { queueEmail } from "../../lib/email/service";
 import { AppError, conflict, fieldError, notFound } from "../../lib/errors";
 import { logger } from "../../lib/logger";
@@ -109,6 +110,13 @@ export async function changePassword(
     );
   });
   await queueEmail({ to: user.email, template: "password_changed", userId: user.id, data: {} });
+  await runEffects([
+    securityNoticeEffect(
+      user.id,
+      "Password diganti",
+      "Password akun kamu baru saja diganti. Jika bukan kamu, segera reset password.",
+    ),
+  ]);
   logger.security("password_changed", { user_id: user.id });
   return { sessionToken: token };
 }
@@ -167,6 +175,13 @@ export async function confirmEmailChange(token: string): Promise<void> {
       url: appLink(`/email-change/cancel?token=${encodeURIComponent(result.cancelToken)}`),
     },
   });
+  await runEffects([
+    securityNoticeEffect(
+      result.user.id,
+      "Email akun diganti",
+      `Email akun kamu sekarang ${result.newEmail}. Jika bukan kamu, batalkan lewat email di alamat lama.`,
+    ),
+  ]);
   logger.security("email_changed", { user_id: result.user.id });
 }
 
@@ -194,6 +209,13 @@ export async function cancelEmailChange(token: string): Promise<void> {
     userId: result.userId,
     data: {},
   });
+  await runEffects([
+    securityNoticeEffect(
+      result.userId,
+      "Perubahan email dibatalkan",
+      `Email akun kembali ke ${result.oldEmail}. Semua sesi sudah dikeluarkan. Ganti password jika perlu.`,
+    ),
+  ]);
   logger.security("email_change_cancelled", { user_id: result.userId });
 }
 

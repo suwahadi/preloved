@@ -3,7 +3,7 @@ import { and, desc, eq, isNull } from "drizzle-orm";
 import { db } from "../../db/client";
 import { bankAccounts } from "../../db/schema";
 import { appLink } from "../../lib/app-url";
-import { emailEffect, runEffects } from "../../lib/effects";
+import { type Effect, emailEffect, runEffects, securityNoticeEffect } from "../../lib/effects";
 import { conflict, fieldError, notFound, unprocessable } from "../../lib/errors";
 import { logger } from "../../lib/logger";
 import { now } from "../../lib/time/clock";
@@ -35,12 +35,20 @@ function channelName(code: string): string {
   return channel.name;
 }
 
-function changedEmail(userId: string, row: repository.BankAccountRow) {
-  return emailEffect(userId, "bank_account_changed", {
-    bank_name: row.bankName,
-    last4: row.accountNumberLast4,
-    url: appLink("/account/bank-accounts"),
-  });
+function changedEffects(userId: string, row: repository.BankAccountRow): Effect[] {
+  return [
+    emailEffect(userId, "bank_account_changed", {
+      bank_name: row.bankName,
+      last4: row.accountNumberLast4,
+      url: appLink("/account/bank-accounts"),
+    }),
+    securityNoticeEffect(
+      userId,
+      "Rekening bank diubah",
+      `Rekening ${row.bankName} akhiran ${row.accountNumberLast4} baru saja disimpan. Jika bukan kamu, segera ganti password.`,
+      "/account/bank-accounts",
+    ),
+  ];
 }
 
 export async function listBankAccounts(userId: string): Promise<BankAccount[]> {
@@ -81,7 +89,7 @@ export async function createBankAccount(userId: string, body: BankAccountBody): 
     if (!inserted) throw new Error("bank account insert failed");
     return inserted;
   });
-  await runEffects([changedEmail(userId, row)]);
+  await runEffects(changedEffects(userId, row));
   logger.security("bank_account_created", { user_id: userId, bank_account_id: row.id });
   return presentBankAccount(row);
 }
@@ -138,7 +146,7 @@ export async function updateBankAccount(
     return { row: updated, dataChanged };
   });
   if (result.dataChanged) {
-    await runEffects([changedEmail(userId, result.row)]);
+    await runEffects(changedEffects(userId, result.row));
     logger.security("bank_account_changed", { user_id: userId, bank_account_id: result.row.id });
   }
   return presentBankAccount(result.row);

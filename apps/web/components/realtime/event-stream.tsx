@@ -13,6 +13,7 @@ import {
 } from "react";
 import { api } from "@/lib/api/client";
 import { publicEnv } from "@/lib/env";
+import { reconnectDelay } from "@/lib/notifications";
 
 type Handler = (data: unknown) => void;
 type StreamEventType = (typeof sseEventTypes)[number] | "ready";
@@ -78,7 +79,10 @@ export function EventStreamProvider({ enabled, children }: { enabled: boolean; c
   useEffect(() => {
     if (!enabled || typeof EventSource === "undefined") return;
     refreshCounts();
-    const source = new EventSource(`${publicEnv.apiUrl}/api/v1/events/stream`, { withCredentials: true });
+    let source: EventSource | null = null;
+    let retryTimer: ReturnType<typeof setTimeout> | null = null;
+    let failures = 0;
+    let stopped = false;
     const emit = (type: StreamEventType, raw: string) => {
       let data: unknown = null;
       try {
@@ -89,13 +93,49 @@ export function EventStreamProvider({ enabled, children }: { enabled: boolean; c
       for (const handler of listeners.current.get(type) ?? []) handler(data);
       if (type !== "offer.updated") refreshCounts();
     };
-    for (const type of streamTypes) {
-      source.addEventListener(type, (event) => emit(type, (event as MessageEvent<string>).data));
-    }
-    source.onopen = () => setConnected(true);
-    source.onerror = () => setConnected(false);
+    const connect = () => {
+      if (stopped) return;
+      retryTimer = null;
+      const next = new EventSource(`${publicEnv.apiUrl}/api/v1/events/stream`, { withCredentials: true });
+      source = next;
+      for (const type of streamTypes) {
+        next.addEventListener(type, (event) => emit(type, (event as MessageEvent<string>).data));
+      }
+      next.onopen = () => {
+        if (failures > 0) refreshCounts();
+        failures = 0;
+        setConnected(true);
+      };
+      next.onerror = () => {
+        setConnected(false);
+        if (next.readyState !== EventSource.CLOSED) return;
+        next.close();
+        scheduleReconnect();
+      };
+    };
+    const scheduleReconnect = () => {
+      if (stopped || retryTimer) return;
+      failures += 1;
+      retryTimer = setTimeout(connect, reconnectDelay(failures));
+    };
+    const reconnectNow = () => {
+      if (stopped || source?.readyState !== EventSource.CLOSED) return;
+      if (retryTimer) clearTimeout(retryTimer);
+      retryTimer = null;
+      connect();
+    };
+    const onVisible = () => {
+      if (document.visibilityState === "visible") reconnectNow();
+    };
+    connect();
+    window.addEventListener("online", reconnectNow);
+    document.addEventListener("visibilitychange", onVisible);
     return () => {
-      source.close();
+      stopped = true;
+      if (retryTimer) clearTimeout(retryTimer);
+      source?.close();
+      window.removeEventListener("online", reconnectNow);
+      document.removeEventListener("visibilitychange", onVisible);
       setConnected(false);
     };
   }, [enabled, refreshCounts]);

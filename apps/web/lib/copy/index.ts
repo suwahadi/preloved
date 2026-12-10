@@ -15,6 +15,7 @@ export const copy = {
     products: loadMoreText("produk"),
     orders: loadMoreText("pesanan"),
     conversations: loadMoreText("percakapan"),
+    notifications: loadMoreText("notifikasi"),
   },
   common: {
     appName: "Marketplace Preloved",
@@ -770,8 +771,8 @@ export const copy = {
     title: "Notifikasi",
     empty: "Belum ada notifikasi.",
     markAll: "Tandai semua dibaca",
-    loadMore: "Muat lebih banyak",
     unreadLabel: "Belum dibaca",
+    loadFailed: "Gagal memuat notifikasi. Coba lagi.",
     bell: (count: number) => (count > 0 ? `Notifikasi, ${count} belum dibaca` : "Notifikasi"),
     inbox: (count: number) => (count > 0 ? `Chat, ${count} belum dibaca` : "Chat"),
   },

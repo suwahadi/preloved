@@ -48,6 +48,11 @@ export async function loadNotifications(cursor: string | null): Promise<Notifica
   return unwrap(client.notifications.$get({ query }));
 }
 
+export async function loadUnreadNotificationCount(): Promise<number> {
+  const client = await sessionApi();
+  return (await unwrap(client.notifications["unread-count"].$get())).data.unread;
+}
+
 export async function loadBlockedUsers(): Promise<BlockedUser[]> {
   const client = await sessionApi();
   return (await unwrap(client.users.me.blocks.$get())).data;

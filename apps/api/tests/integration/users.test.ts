@@ -19,6 +19,13 @@ beforeEach(async () => {
   await harness.reset();
 });
 
+async function securityTitles(userId: string): Promise<string[]> {
+  const rows = await harness.sql<Array<{ title: string }>>`
+    select title from notifications where user_id = ${userId} and type = 'security' order by created_at
+  `;
+  return rows.map((row) => row.title);
+}
+
 type Profile = {
   id: string;
   email: string;
@@ -81,7 +88,7 @@ describe("profile", () => {
 
 describe("password change", () => {
   test("requires current password and revokes other sessions", async () => {
-    const { client, email, password } = await registerUser(harness);
+    const { client, email, password, userId } = await registerUser(harness);
     const second = new TestClient(harness, "10.5.5.5");
     expect((await second.post("/api/v1/auth/login", { email, password })).status).toBe(200);
 
@@ -114,6 +121,7 @@ describe("password change", () => {
     expect((await second.get("/api/v1/users/me")).status).toBe(401);
     const emails = await harness.deliverEmails();
     expect(emails.some((message) => message.to === email && message.subject.includes("Password"))).toBe(true);
+    expect(await securityTitles(userId)).toContain("Password diganti");
 
     const relogin = await new TestClient(harness, "10.6.6.6").post("/api/v1/auth/login", {
       email,
@@ -125,7 +133,7 @@ describe("password change", () => {
 
 describe("email change", () => {
   test("confirms new email, notifies old email, and cancel restores it", async () => {
-    const { client, email, password } = await registerUser(harness);
+    const { client, email, password, userId } = await registerUser(harness);
     const newEmail = uniqueEmail("baru");
 
     const noPassword = await client.post<ErrorBody>("/api/v1/users/me/email-change", { new_email: newEmail });
@@ -162,6 +170,9 @@ describe("email change", () => {
     expect((await client.get("/api/v1/users/me")).status).toBe(401);
     const login = await new TestClient(harness).post<DataBody<Me>>("/api/v1/auth/login", { email, password });
     expect(login.status).toBe(200);
+    const titles = await securityTitles(userId);
+    expect(titles).toContain("Email akun diganti");
+    expect(titles).toContain("Perubahan email dibatalkan");
   });
 
   test("rejects an email that is already registered", async () => {

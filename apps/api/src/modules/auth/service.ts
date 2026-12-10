@@ -3,6 +3,7 @@ import { and, eq, isNull, sql } from "drizzle-orm";
 import { db } from "../../db/client";
 import { oauthAccounts, sessions, users } from "../../db/schema";
 import { appLink } from "../../lib/app-url";
+import { runEffects, securityNoticeEffect } from "../../lib/effects";
 import { queueEmail } from "../../lib/email/service";
 import { AppError, conflict, tooManyRequests } from "../../lib/errors";
 import { logger } from "../../lib/logger";
@@ -74,6 +75,11 @@ async function startSession(user: typeof users.$inferSelect, meta: RequestMeta):
       .from(sessions)
       .where(eq(sessions.userId, user.id));
     if ((previous?.count ?? 0) > 1) {
+      const loginTime = new Intl.DateTimeFormat("id-ID", {
+        timeZone: "Asia/Jakarta",
+        dateStyle: "long",
+        timeStyle: "short",
+      }).format(loginAt);
       await queueEmail({
         to: user.email,
         template: "new_device_login",
@@ -81,14 +87,17 @@ async function startSession(user: typeof users.$inferSelect, meta: RequestMeta):
         data: {
           user_agent: meta.userAgent?.slice(0, 120) ?? "tidak diketahui",
           ip: meta.ip,
-          time: new Intl.DateTimeFormat("id-ID", {
-            timeZone: "Asia/Jakarta",
-            dateStyle: "long",
-            timeStyle: "short",
-          }).format(loginAt),
+          time: loginTime,
           url: appLink("/account/security"),
         },
       });
+      await runEffects([
+        securityNoticeEffect(
+          user.id,
+          "Login dari perangkat baru",
+          `Ada login baru pada ${loginTime}. Jika bukan kamu, keluarkan sesi itu dan ganti password.`,
+        ),
+      ]);
     }
   }
   return {
@@ -241,6 +250,13 @@ export async function resetPassword(input: { token: string; password: string }):
     await revokeAllSessions(user.id, {}, tx);
   });
   await queueEmail({ to: user.email, template: "password_changed", userId: user.id, data: {} });
+  await runEffects([
+    securityNoticeEffect(
+      user.id,
+      "Password direset",
+      "Password akun kamu direset lewat email. Semua sesi lama sudah dikeluarkan.",
+    ),
+  ]);
   logger.security("password_reset", { user_id: user.id });
 }
 
@@ -280,6 +296,13 @@ export async function loginWithGoogle(
       }
     });
     await queueEmail({ to: existing.email, template: "google_linked", userId: existing.id, data: {} });
+    await runEffects([
+      securityNoticeEffect(
+        existing.id,
+        "Akun Google terhubung",
+        "Akun Google sekarang bisa dipakai untuk login ke akun kamu. Jika bukan kamu, segera ganti password.",
+      ),
+    ]);
     logger.security("google_linked", { user_id: existing.id });
     const refreshed = { ...existing, emailVerifiedAt: existing.emailVerifiedAt ?? now() };
     return { ...(await startSession(refreshed, meta)), created: false };

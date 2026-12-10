@@ -409,6 +409,28 @@ describe("order lifecycle", () => {
     expect(await wallet(auto.seller.userId)).toEqual({ pending: 0, available: 210_000, locked: 0 });
   });
 
+  test("deadline reminders reach the bell as well as the inbox", async () => {
+    const { seller, buyer, order } = await paidOrder();
+    const [shipReminder] = harness.queue.find("order.ship-deadline-reminder");
+    await harness.queue.run("order.ship-deadline-reminder", shipReminder?.data ?? {});
+    await seller.client.post(`/api/v1/orders/${order.order_number}/ship`, {
+      courier_code: "other",
+      courier_name: "Kurir Lokal",
+      tracking_number: "LOKAL12345",
+    });
+    const [autoReminder] = harness.queue.find("order.auto-complete-reminder");
+    await harness.queue.run("order.auto-complete-reminder", autoReminder?.data ?? {});
+    const rows = await harness.sql<Array<{ user_id: string; title: string }>>`
+      select user_id, title from notifications
+      where title in ('Segera kirim pesanan', 'Pesanan akan selesai otomatis')
+      order by created_at
+    `;
+    expect(rows).toEqual([
+      { user_id: seller.userId, title: "Segera kirim pesanan" },
+      { user_id: buyer.userId, title: "Pesanan akan selesai otomatis" },
+    ]);
+  });
+
   test("lists orders per role", async () => {
     const { seller, buyer, order } = await paidOrder();
     const buying = await buyer.client.get<{ data: Array<{ order_number: string; role: string }> }>(

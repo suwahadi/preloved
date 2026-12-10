@@ -252,13 +252,17 @@ describe("login, throttling, and logout", () => {
   });
 
   test("sends new device email for a second device", async () => {
-    const { email, password } = await registerUser(harness);
+    const { email, password, userId } = await registerUser(harness);
     await harness.deliverEmails();
     harness.emails.length = 0;
     const other = new TestClient(harness, "10.4.0.1");
     await other.post("/api/v1/auth/login", { email, password });
     const emails = await harness.deliverEmails();
     expect(emails.some((message) => message.subject.includes("perangkat baru"))).toBe(true);
+    const notices = await harness.sql<Array<{ title: string }>>`
+      select title from notifications where user_id = ${userId} and type = 'security'
+    `;
+    expect(notices.map((notice) => notice.title)).toEqual(["Login dari perangkat baru"]);
   });
 });
 

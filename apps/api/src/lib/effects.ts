@@ -46,6 +46,15 @@ export function notifyEffectOf(items: NotifyInput[]): NotifyEffect {
   return { kind: "notify", items };
 }
 
+export function securityNoticeEffect(
+  userId: string,
+  title: string,
+  body: string,
+  path = "/account/security",
+): NotifyEffect {
+  return notifyEffectOf([{ userId, type: "security", title, body, data: { url: path } }]);
+}
+
 export function adminAlertEffectOf(subject: string, body: string, path: string): AdminAlertEffect {
   return { kind: "admin_alert", subject, body, path };
 }

@@ -13,6 +13,7 @@ import {
   type Effect,
   effectTransaction,
   emailEffect,
+  notifyEffect,
   orderPath,
   runEffects,
   shipDeadline,
@@ -57,12 +58,19 @@ export async function handleShipDeadlineReminderJob(data: JobPayload): Promise<v
   const order = await repository.findOrderById(orderId);
   if (order?.status !== "paid" || !order.paidAt) return;
   const settings = await getSettings();
+  const deadline = formatDateTimeWib(shipDeadline(order.paidAt, settings.ship_deadline_days));
   await runEffects([
     emailEffect(order.sellerId, "ship_deadline_reminder", {
       order_number: order.orderNumber,
-      deadline: formatDateTimeWib(shipDeadline(order.paidAt, settings.ship_deadline_days)),
+      deadline,
       url: appLink(orderPath(order.orderNumber, "selling")),
     }),
+    notifyEffect(
+      order.sellerId,
+      order,
+      "Segera kirim pesanan",
+      `Kirim pesanan ${order.orderNumber} sebelum ${deadline} agar tidak dibatalkan otomatis.`,
+    ),
   ]);
 }
 
@@ -90,12 +98,19 @@ export async function handleAutoCompleteReminderJob(data: JobPayload): Promise<v
   if (!orderId) return;
   const order = await repository.findOrderById(orderId);
   if (order?.status !== "shipped" || !order.autoCompleteAt) return;
+  const autoCompleteAt = formatDateTimeWib(order.autoCompleteAt);
   await runEffects([
     emailEffect(order.buyerId, "auto_complete_reminder", {
       order_number: order.orderNumber,
-      auto_complete_at: formatDateTimeWib(order.autoCompleteAt),
+      auto_complete_at: autoCompleteAt,
       url: appLink(orderPath(order.orderNumber, "buying")),
     }),
+    notifyEffect(
+      order.buyerId,
+      order,
+      "Pesanan akan selesai otomatis",
+      `Pesanan ${order.orderNumber} selesai otomatis pada ${autoCompleteAt}. Ajukan komplain sebelum itu jika ada masalah.`,
+    ),
   ]);
 }
 
