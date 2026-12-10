@@ -3,7 +3,7 @@
 import { Home, type LucideIcon, MessageCircle, Plus, Search, UserRound } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEventStreamContext } from "@/components/realtime/event-stream";
+import { useUnreadCounts } from "@/components/realtime/event-stream";
 import { copy } from "@/lib/copy";
 import { useReturnPath } from "@/lib/hooks/use-return-path";
 import { activeNavKey, loginHref, type NavMatcher } from "@/lib/navigation";
@@ -52,7 +52,7 @@ function mobileItems(signedIn: boolean, returnPath: string): MobileItem[] {
 export function MobileNav({ signedIn }: { signedIn: boolean }) {
   const pathname = usePathname();
   const returnPath = useReturnPath();
-  const { counts } = useEventStreamContext();
+  const counts = useUnreadCounts();
   const items = mobileItems(signedIn, returnPath);
   const active = activeNavKey(pathname, items);
   return (

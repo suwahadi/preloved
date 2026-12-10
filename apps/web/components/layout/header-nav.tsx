@@ -4,7 +4,7 @@ import { Bell, Heart, MessageCircle, Plus } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect } from "react";
-import { useEventStreamContext } from "@/components/realtime/event-stream";
+import { useEventStreamContext, useUnreadCounts } from "@/components/realtime/event-stream";
 import { buttonVariants } from "@/components/ui/button";
 import { copy } from "@/lib/copy";
 import { activeNavKey, type NavMatcher } from "@/lib/navigation";
@@ -22,7 +22,8 @@ const headerMatchers: ReadonlyArray<NavMatcher<HeaderKey>> = [
 ];
 
 export function HeaderNav({ user }: { user: AccountMenuUser }) {
-  const { counts, refreshCounts } = useEventStreamContext();
+  const { refreshCounts } = useEventStreamContext();
+  const counts = useUnreadCounts();
   const pathname = usePathname();
   useEffect(() => {
     if (pathname) refreshCounts();

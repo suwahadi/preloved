@@ -10,6 +10,7 @@ import {
   useMemo,
   useRef,
   useState,
+  useSyncExternalStore,
 } from "react";
 import { api } from "@/lib/api/client";
 import { publicEnv } from "@/lib/env";
@@ -20,12 +21,39 @@ type StreamEventType = (typeof sseEventTypes)[number] | "ready";
 
 type UnreadCounts = { notifications: number; conversations: number };
 
+type CountsStore = {
+  get: () => UnreadCounts;
+  set: (next: UnreadCounts) => void;
+  listen: (listener: () => void) => () => void;
+};
+
 type StreamContextValue = {
   subscribe: (type: StreamEventType, handler: Handler) => () => void;
-  connected: boolean;
-  counts: UnreadCounts;
   refreshCounts: () => void;
+  countsStore: CountsStore;
 };
+
+const emptyCounts: UnreadCounts = { notifications: 0, conversations: 0 };
+
+function createCountsStore(): CountsStore {
+  let current = emptyCounts;
+  const listeners = new Set<() => void>();
+  return {
+    get: () => current,
+    set: (next) => {
+      if (next.notifications === current.notifications && next.conversations === current.conversations)
+        return;
+      current = next;
+      for (const listener of listeners) listener();
+    },
+    listen: (listener) => {
+      listeners.add(listener);
+      return () => {
+        listeners.delete(listener);
+      };
+    },
+  };
+}
 
 const StreamContext = createContext<StreamContextValue | null>(null);
 
@@ -53,8 +81,7 @@ async function fetchCounts(): Promise<UnreadCounts | null> {
 
 export function EventStreamProvider({ enabled, children }: { enabled: boolean; children: ReactNode }) {
   const listeners = useRef(new Map<StreamEventType, Set<Handler>>());
-  const [connected, setConnected] = useState(false);
-  const [counts, setCounts] = useState<UnreadCounts>({ notifications: 0, conversations: 0 });
+  const [countsStore] = useState(createCountsStore);
   const refreshTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const refreshCounts = useCallback(() => {
@@ -62,10 +89,10 @@ export function EventStreamProvider({ enabled, children }: { enabled: boolean; c
     if (refreshTimer.current) clearTimeout(refreshTimer.current);
     refreshTimer.current = setTimeout(() => {
       void fetchCounts().then((next) => {
-        if (next) setCounts(next);
+        if (next) countsStore.set(next);
       });
     }, 300);
-  }, [enabled]);
+  }, [enabled, countsStore]);
 
   const subscribe = useCallback((type: StreamEventType, handler: Handler) => {
     const set = listeners.current.get(type) ?? new Set<Handler>();
@@ -104,10 +131,8 @@ export function EventStreamProvider({ enabled, children }: { enabled: boolean; c
       next.onopen = () => {
         if (failures > 0) refreshCounts();
         failures = 0;
-        setConnected(true);
       };
       next.onerror = () => {
-        setConnected(false);
         if (next.readyState !== EventSource.CLOSED) return;
         next.close();
         scheduleReconnect();
@@ -136,7 +161,6 @@ export function EventStreamProvider({ enabled, children }: { enabled: boolean; c
       source?.close();
       window.removeEventListener("online", reconnectNow);
       document.removeEventListener("visibilitychange", onVisible);
-      setConnected(false);
     };
   }, [enabled, refreshCounts]);
 
@@ -148,21 +172,27 @@ export function EventStreamProvider({ enabled, children }: { enabled: boolean; c
   );
 
   const value = useMemo(
-    () => ({ subscribe, connected, counts, refreshCounts }),
-    [subscribe, connected, counts, refreshCounts],
+    () => ({ subscribe, refreshCounts, countsStore }),
+    [subscribe, refreshCounts, countsStore],
   );
   return <StreamContext.Provider value={value}>{children}</StreamContext.Provider>;
 }
 
 const fallback: StreamContextValue = {
   subscribe: () => () => undefined,
-  connected: false,
-  counts: { notifications: 0, conversations: 0 },
   refreshCounts: () => undefined,
+  countsStore: createCountsStore(),
 };
 
 export function useEventStreamContext(): StreamContextValue {
   return useContext(StreamContext) ?? fallback;
+}
+
+const serverCounts = (): UnreadCounts => emptyCounts;
+
+export function useUnreadCounts(): UnreadCounts {
+  const { countsStore } = useEventStreamContext();
+  return useSyncExternalStore(countsStore.listen, countsStore.get, serverCounts);
 }
 
 export function useStreamEvent(type: StreamEventType, handler: Handler): void {
