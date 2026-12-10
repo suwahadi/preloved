@@ -34,6 +34,7 @@ export const adminCopy = {
   },
   common: {
     filter: "Filter",
+    filterCount: (count: number) => `Filter (${count})`,
     all: "Semua",
     search: "Cari",
     searchPlaceholder: "Kata kunci",
