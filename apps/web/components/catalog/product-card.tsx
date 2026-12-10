@@ -53,7 +53,7 @@ export function ProductCard({
           initialFavorited={product.is_favorited}
           initialCount={product.favorite_count}
           signedIn={signedIn}
-          className="absolute bottom-2 right-2 z-10"
+          className="absolute right-2 top-2 z-10"
         />
       </div>
       <div className="flex flex-col gap-0.5 text-sm">
