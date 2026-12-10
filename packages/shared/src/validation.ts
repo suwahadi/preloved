@@ -73,3 +73,18 @@ export const IMAGE_UPLOAD_RESIZE_SIDE = 2000;
 export const IMAGE_MIN_SIDE = 300;
 export const IMAGE_MAX_ASPECT_RATIO = 4;
 export const ACCOUNT_DELETE_CONFIRMATION = "HAPUS";
+
+export const HERO_SLIDE_LIMITS = {
+  headingMax: 80,
+  bodyMax: 200,
+  buttonLabelMax: 30,
+  buttonHrefMax: 300,
+  maxActive: 8,
+  imageMinWidth: 1200,
+} as const;
+
+const INTERNAL_PATH_PATTERN = /^\/(?![/\\])[^\s\\]*$/;
+
+export function isInternalPath(value: string): boolean {
+  return value.length <= HERO_SLIDE_LIMITS.buttonHrefMax && INTERNAL_PATH_PATTERN.test(value);
+}

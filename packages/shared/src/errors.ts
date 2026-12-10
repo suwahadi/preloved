@@ -60,6 +60,8 @@ export const errorMessages = {
   REFUND_AMOUNT_INVALID: "Nominal refund tidak valid.",
   MASTER_DATA_IN_USE: "Data masih dipakai dan tidak bisa dihapus. Nonaktifkan saja.",
   CATEGORY_IMAGE_ROOT_ONLY: "Thumbnail hanya bisa diatur untuk kategori utama.",
+  HERO_SLIDE_LIMIT: "Maksimal 8 slide aktif. Nonaktifkan slide lain dulu.",
+  HERO_IMAGE_TOO_SMALL: "Gambar hero harus landscape dengan lebar minimal 1200 px.",
   REAUTH_REQUIRED: "Masuk ulang dengan Google, lalu coba lagi dalam 10 menit.",
   SLUG_TAKEN: "Slug sudah dipakai.",
   ACCOUNT_DELETE_BLOCKED:
