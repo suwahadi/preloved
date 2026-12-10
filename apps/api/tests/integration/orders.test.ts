@@ -282,6 +282,27 @@ describe("order chat", () => {
     expect(allowed.status).toBe(200);
     expect(allowed.body.data.id).toBeTruthy();
   });
+
+  test("the seller and buyer open the same conversation from the order, others get 404", async () => {
+    const { seller, buyer, order } = await paidOrder();
+    const path = "/api/v1/conversations/from-order";
+    const fromSeller = await seller.client.post<DataBody<{ id: string }>>(path, {
+      order_number: order.order_number,
+    });
+    expect(fromSeller.status).toBe(200);
+    const fromBuyer = await buyer.client.post<DataBody<{ id: string }>>(path, {
+      order_number: order.order_number,
+    });
+    expect(fromBuyer.status).toBe(200);
+    expect(fromBuyer.body.data.id).toBe(fromSeller.body.data.id);
+    const stranger = await registerUser(harness, { name: "Orang Lain" });
+    const denied = await stranger.client.post<ErrorBody>(path, { order_number: order.order_number });
+    expect(denied.status).toBe(404);
+    const detail = await seller.client.get<DataBody<{ buyer: { avatar_url: string | null } }>>(
+      `/api/v1/orders/${order.order_number}`,
+    );
+    expect(detail.body.data.buyer.avatar_url).toBeNull();
+  });
 });
 
 describe("payment webhook", () => {

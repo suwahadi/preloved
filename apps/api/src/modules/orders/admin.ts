@@ -64,7 +64,7 @@ export async function getAdminOrder(orderNumber: string): Promise<AdminOrderDeta
   const summary = presentAdminSummary(row);
   return {
     ...detail,
-    buyer: summary.buyer,
+    buyer: { ...summary.buyer, avatar_url: detail.buyer.avatar_url },
     seller: { ...summary.seller, avatar_url: detail.seller.avatar_url },
     shipping_address: row.shipping_address_snapshot,
     payment: null,

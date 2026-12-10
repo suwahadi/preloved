@@ -102,6 +102,10 @@ export const InboxQuerySchema = z.object({
 
 export const CreateConversationBodySchema = z.object({ product_id: z.uuid() }).openapi("CreateConversation");
 
+export const OrderConversationBodySchema = z
+  .object({ order_number: z.string().min(1).max(40) })
+  .openapi("OrderConversation");
+
 export const SendTextBodySchema = z
   .object({
     body: z

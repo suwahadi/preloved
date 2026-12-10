@@ -103,7 +103,7 @@ export const OrderEventSchema = z.object({
 });
 
 export const OrderDetailSchema = OrderSummarySchema.extend({
-  buyer: OrderPartySchema,
+  buyer: OrderPartySchema.extend({ avatar_url: z.string().nullable() }),
   seller: OrderPartySchema.extend({ avatar_url: z.string().nullable() }),
   offer_id: z.uuid().nullable(),
   shipping_address: AddressSnapshotSchema.nullable(),
@@ -267,7 +267,7 @@ export const AdminOrderLedgerEntrySchema = z.object({
 });
 
 export const AdminOrderDetailSchema = OrderDetailSchema.extend({
-  buyer: AdminPartySchema,
+  buyer: AdminPartySchema.extend({ avatar_url: z.string().nullable() }),
   seller: AdminPartySchema.extend({ avatar_url: z.string().nullable() }),
   payment_info: z
     .object({ payment_type: z.string().nullable(), transaction_status: z.string().nullable() })

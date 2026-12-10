@@ -191,6 +191,7 @@ export type OrderViewRow = {
   seller_username: string | null;
   seller_email: string;
   seller_avatar_media_id: string | null;
+  buyer_avatar_media_id: string | null;
   snap_token: string | null;
   snap_redirect_url: string | null;
   payment_type: string | null;
@@ -216,7 +217,7 @@ const orderViewSelect = sql`
     o.paid_at, o.shipped_at, o.completed_at, o.cancelled_at, o.auto_complete_at, o.created_at, o.updated_at,
     b.name as buyer_name, b.username as buyer_username, b.email as buyer_email,
     s.name as seller_name, s.username as seller_username, s.email as seller_email,
-    s.avatar_media_id as seller_avatar_media_id, pay.snap_token, pay.snap_redirect_url, pay.payment_type, pay.transaction_status,
+    s.avatar_media_id as seller_avatar_media_id, b.avatar_media_id as buyer_avatar_media_id, pay.snap_token, pay.snap_redirect_url, pay.payment_type, pay.transaction_status,
     m.key_prefix as image_key_prefix, m.width as image_width, m.height as image_height,
     o.refunded_at, d.id as dispute_id, d.status as dispute_status, d.refund_amount as dispute_refund_amount,
     r.rating as review_rating, r.comment as review_comment, r.status as review_status,

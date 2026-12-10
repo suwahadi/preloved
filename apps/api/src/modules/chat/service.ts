@@ -195,6 +195,30 @@ export async function createConversation(user: SessionUser, productId: string): 
   return getDetail(user.id, conversation.id);
 }
 
+export async function openOrderConversation(
+  user: SessionUser,
+  orderNumber: string,
+): Promise<ConversationDetail> {
+  const rows = (await db.execute(sql`
+    select product_id, buyer_id, seller_id from orders where order_number = ${orderNumber}
+  `)) as unknown as Array<{ product_id: string; buyer_id: string; seller_id: string }>;
+  const order = rows[0];
+  if (!order || (order.buyer_id !== user.id && order.seller_id !== user.id)) throw notFound();
+  const existing = (await db.execute(sql`
+    select id from conversations
+    where product_id = ${order.product_id} and buyer_id = ${order.buyer_id} and seller_id = ${order.seller_id}
+  `)) as unknown as Array<{ id: string }>;
+  if (existing[0]) return getDetail(user.id, existing[0].id);
+  if (await blocks.isBlockedBetween(order.buyer_id, order.seller_id)) throw new AppError("USER_BLOCKED", 403);
+  const conversation = await repository.findOrCreateConversation(
+    db,
+    order.product_id,
+    order.buyer_id,
+    order.seller_id,
+  );
+  return getDetail(user.id, conversation.id);
+}
+
 export async function listMessages(
   userId: string,
   conversationId: string,

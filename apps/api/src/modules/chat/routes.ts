@@ -22,6 +22,7 @@ import {
   CreateConversationBodySchema,
   InboxQuerySchema,
   MessageSchema,
+  OrderConversationBodySchema,
   ReadStateSchema,
   SendTextBodySchema,
   UnreadConversationsSchema,
@@ -75,6 +76,25 @@ export const chatRoutes = createRouter()
     }),
     async (c) =>
       c.json({ data: await service.createConversation(c.var.user, c.req.valid("json").product_id) }, 200),
+  )
+  .openapi(
+    createRoute({
+      method: "post",
+      path: "/conversations/from-order",
+      tags,
+      security: cookieAuth,
+      middleware: [requireVerified] as const,
+      request: jsonRequestBody(OrderConversationBodySchema),
+      responses: {
+        200: jsonContent(dataEnvelope(ConversationDetailSchema), "Percakapan pembeli dan penjual pesanan"),
+        ...errorResponses,
+      },
+    }),
+    async (c) =>
+      c.json(
+        { data: await service.openOrderConversation(c.var.user, c.req.valid("json").order_number) },
+        200,
+      ),
   )
   .openapi(
     createRoute({

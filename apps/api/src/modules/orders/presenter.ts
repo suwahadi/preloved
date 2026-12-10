@@ -94,7 +94,12 @@ export function presentDetail(
   const cancelReason = row.cancel_reason as OrderCancelReason | null;
   return {
     ...summary,
-    buyer: { id: row.buyer_id, name: row.buyer_name, username: row.buyer_username },
+    buyer: {
+      id: row.buyer_id,
+      name: row.buyer_name,
+      username: row.buyer_username,
+      avatar_url: avatarUrl(row.buyer_id, row.buyer_avatar_media_id),
+    },
     seller: {
       id: row.seller_id,
       name: row.seller_name,
