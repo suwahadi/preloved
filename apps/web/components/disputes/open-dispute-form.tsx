@@ -18,9 +18,10 @@ export const DISPUTE_MAX_IMAGES = 8;
 
 const reasonOptions = disputeReasons.map((value) => ({ value, label: disputeReasonLabels[value] }));
 
-export function OpenDisputeForm({ orderNumber }: { orderNumber: string }) {
+export function OpenDisputeForm({ orderNumber, onCancel }: { orderNumber: string; onCancel?: () => void }) {
   const router = useRouter();
-  const [open, setOpen] = useState(false);
+  const embedded = Boolean(onCancel);
+  const [open, setOpen] = useState(embedded);
   const [reason, setReason] = useState("");
   const [description, setDescription] = useState("");
   const photos = useImageSelection(DISPUTE_MAX_IMAGES);
@@ -58,8 +59,12 @@ export function OpenDisputeForm({ orderNumber }: { orderNumber: string }) {
     );
   }
   return (
-    <form onSubmit={onSubmit} className="flex flex-col gap-4 rounded-lg border border-border p-4" noValidate>
-      <h2 className="font-semibold">{copy.disputes.openTitle}</h2>
+    <form
+      onSubmit={onSubmit}
+      className={embedded ? "flex flex-col gap-4" : "flex flex-col gap-4 rounded-lg border border-border p-4"}
+      noValidate
+    >
+      {embedded ? null : <h2 className="font-semibold">{copy.disputes.openTitle}</h2>}
       <p className="text-sm text-muted-foreground">{copy.disputes.openBody}</p>
       <SelectField
         id="dispute-reason"
@@ -101,7 +106,7 @@ export function OpenDisputeForm({ orderNumber }: { orderNumber: string }) {
         >
           {copy.disputes.submit}
         </Button>
-        <Button type="button" variant="ghost" onClick={() => setOpen(false)}>
+        <Button type="button" variant="ghost" onClick={() => (onCancel ? onCancel() : setOpen(false))}>
           {copy.common.cancel}
         </Button>
       </div>

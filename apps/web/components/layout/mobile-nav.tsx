@@ -58,6 +58,7 @@ export function MobileNav({ signedIn }: { signedIn: boolean }) {
   return (
     <nav
       aria-label={copy.nav.bottomNavigation}
+      data-site-chrome=""
       className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-background pb-[env(safe-area-inset-bottom)] sm:hidden print:hidden"
     >
       <ul className="grid grid-cols-5">

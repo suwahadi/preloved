@@ -10,7 +10,10 @@ export { MobileNav } from "./mobile-nav";
 
 export function SiteHeader({ me }: { me: CurrentUser | null }) {
   return (
-    <header className="sticky top-0 z-30 border-b border-border bg-background/95 backdrop-blur print:hidden">
+    <header
+      data-site-chrome=""
+      className="sticky top-0 z-30 border-b border-border bg-background/95 backdrop-blur print:hidden"
+    >
       <div className="mx-auto flex h-14 max-w-6xl items-center gap-2 px-4 sm:gap-4">
         <Link href="/" className="min-w-0 truncate text-base font-semibold text-primary sm:shrink-0">
           {copy.common.appName}

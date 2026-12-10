@@ -56,7 +56,7 @@ test("tamu klik Beli, daftar, verifikasi email, lalu kembali ke checkout", async
   await shot(page, "02-verifikasi-hitung-mundur");
 
   await expect(page).toHaveURL(checkoutPath, { timeout: 10_000 });
-  await expect(page.getByRole("heading", { name: "Checkout" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Pembayaran", level: 1 })).toBeVisible();
   await expect(page.getByText(/Verifikasi email kamu dulu/)).toHaveCount(0);
   await shot(page, "03-checkout-setelah-verifikasi");
 });

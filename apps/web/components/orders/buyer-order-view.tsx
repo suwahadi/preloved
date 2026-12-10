@@ -1,0 +1,263 @@
+import { formatDateTimeWib, formatRupiah, type OrderStatus } from "@preloved/shared";
+import Link from "next/link";
+import type { ReactNode } from "react";
+import { Avatar } from "@/components/catalog/avatar";
+import { FocusPage, FocusSection, PriceLine } from "@/components/layout/focus-page";
+import { Alert } from "@/components/ui/alert";
+import { StarRating } from "@/components/ui/star-rating";
+import type { OrderDetail } from "@/lib/api/order-types";
+import { copy } from "@/lib/copy";
+import { cn } from "@/lib/utils";
+import { AddressPreview } from "./address-preview";
+import { BuyerOrderBar } from "./buyer-actions";
+import { ChatSellerButton } from "./chat-seller-button";
+import { ReviewForm } from "./review-form";
+import { type IllustrationIcon, type IllustrationTone, StatusIllustration } from "./status-illustration";
+
+const visuals: Record<OrderStatus, { tone: IllustrationTone; icon: IllustrationIcon }> = {
+  pending_payment: { tone: "warning", icon: "clock" },
+  paid: { tone: "success", icon: "box" },
+  shipped: { tone: "success", icon: "truck" },
+  disputed: { tone: "warning", icon: "alert" },
+  completed: { tone: "success", icon: "check" },
+  cancelled: { tone: "danger", icon: "x" },
+  expired: { tone: "danger", icon: "x" },
+  late_paid: { tone: "neutral", icon: "x" },
+  refunded: { tone: "neutral", icon: "check" },
+  partially_refunded: { tone: "neutral", icon: "check" },
+};
+
+function statusBody(order: OrderDetail): string {
+  const text = copy.orders.buyerStatus;
+  switch (order.status) {
+    case "pending_payment":
+      return text.pending_payment.body(formatDateTimeWib(order.payment_expires_at));
+    case "shipped":
+      return order.auto_complete_at
+        ? `${text.shipped.body} ${copy.orders.autoComplete(formatDateTimeWib(order.auto_complete_at))}`
+        : text.shipped.body;
+    case "cancelled":
+      return order.cancel_reason_label
+        ? copy.orders.cancelledReason(order.cancel_reason_label)
+        : text.cancelled.body;
+    default:
+      return text[order.status].body;
+  }
+}
+
+function reachedSteps(order: OrderDetail): number {
+  if (order.completed_at) return 3;
+  if (order.shipped_at) return 2;
+  return 1;
+}
+
+function OrderStepper({ reached }: { reached: number }) {
+  const labels = copy.orders.steps;
+  const steps = [labels.placed, labels.shipped, labels.received];
+  return (
+    <ol aria-label={copy.orders.progress} className="flex items-start">
+      {steps.map((label, index) => {
+        const done = index < reached;
+        return (
+          <li
+            key={label}
+            aria-current={index === reached - 1 ? "step" : undefined}
+            data-step-done={done ? "true" : "false"}
+            className="relative flex flex-1 flex-col items-center gap-1.5"
+          >
+            {index > 0 ? (
+              <span
+                aria-hidden="true"
+                className={cn(
+                  "absolute right-1/2 left-[-50%] top-3.5 h-0.5",
+                  done ? "bg-primary" : "bg-border",
+                )}
+              />
+            ) : null}
+            <span
+              className={cn(
+                "relative z-10 flex size-7 items-center justify-center rounded-full text-xs font-semibold",
+                done
+                  ? "bg-primary text-primary-foreground"
+                  : "border border-border bg-background text-muted-foreground",
+              )}
+            >
+              {index + 1}
+            </span>
+            <span className={cn("text-xs", done ? "font-medium text-foreground" : "text-muted-foreground")}>
+              {label}
+            </span>
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
+function InfoRow({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div className="flex items-start justify-between gap-4 text-sm">
+      <dt className="shrink-0 text-muted-foreground">{label}</dt>
+      <dd className="min-w-0 text-right">{children}</dd>
+    </div>
+  );
+}
+
+export function BuyerOrderView({ order }: { order: OrderDetail }) {
+  const visual = visuals[order.status];
+  const title = copy.orders.buyerStatus[order.status].title;
+  const address = order.shipping_address;
+  const comparePrice = order.product.compare_price;
+  return (
+    <FocusPage
+      title={copy.orders.detailTitle}
+      backHref="/account/orders"
+      bar={<BuyerOrderBar order={order} />}
+    >
+      <FocusSection className="flex flex-col gap-5">
+        <OrderStepper reached={reachedSteps(order)} />
+        <div className="flex flex-col items-center gap-3 text-center">
+          <StatusIllustration tone={visual.tone} icon={visual.icon} className="size-28" />
+          <div className="flex flex-col gap-1">
+            <h2 data-order-status-title="" className="text-lg font-semibold">
+              {title}
+            </h2>
+            <p className="text-sm text-muted-foreground">{statusBody(order)}</p>
+          </div>
+        </div>
+        <dl className="flex flex-col gap-2 border-t border-border pt-4">
+          <InfoRow label={copy.orders.purchaseDate}>{formatDateTimeWib(order.created_at)}</InfoRow>
+          <InfoRow label={copy.orders.orderNumber}>
+            <span className="font-mono">{order.order_number}</span>
+          </InfoRow>
+        </dl>
+      </FocusSection>
+      {order.refunded_at && order.dispute?.refund_amount ? (
+        <Alert variant="success">{copy.orders.refunded(formatRupiah(order.dispute.refund_amount))}</Alert>
+      ) : null}
+      {order.dispute ? (
+        <FocusSection>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <span className="text-sm font-medium">
+              {copy.orders.disputeStatus(order.dispute.status_label)}
+            </span>
+            <Link
+              href={`/disputes/${order.dispute.id}`}
+              className="text-sm font-medium text-primary hover:underline"
+            >
+              {copy.orders.viewDispute}
+            </Link>
+          </div>
+        </FocusSection>
+      ) : null}
+      <FocusSection title={copy.orders.product} labelId="order-product">
+        <div className="flex gap-3">
+          <div className="size-20 shrink-0 overflow-hidden rounded-md bg-muted">
+            {order.product.thumbnail ? (
+              <img
+                src={order.product.thumbnail.thumb}
+                alt=""
+                width={80}
+                height={80}
+                className="size-full object-cover"
+              />
+            ) : null}
+          </div>
+          <div className="flex min-w-0 flex-1 flex-col gap-0.5 text-sm">
+            <Link
+              href={`/products/${order.product.slug}`}
+              className="line-clamp-2 font-medium hover:underline"
+            >
+              {order.product.title}
+            </Link>
+            <p className="truncate text-muted-foreground">
+              {order.product.brand} · {order.product.size}
+            </p>
+            <PriceLine
+              price={formatRupiah(order.item_price)}
+              comparePrice={comparePrice ? formatRupiah(comparePrice) : null}
+            />
+          </div>
+        </div>
+      </FocusSection>
+      <FocusSection title={copy.orders.shippingTitle} labelId="order-shipping">
+        <dl className="flex flex-col gap-3">
+          <InfoRow label={copy.orders.address}>
+            {address ? <AddressPreview address={address} /> : copy.orders.addressHidden}
+          </InfoRow>
+          <InfoRow label={copy.orders.courier}>{order.courier_label ?? copy.orders.notYet}</InfoRow>
+          <InfoRow label={copy.orders.resi}>
+            {order.tracking_number ? (
+              <span className="font-mono">{order.tracking_number}</span>
+            ) : (
+              copy.orders.notYet
+            )}
+          </InfoRow>
+        </dl>
+      </FocusSection>
+      <FocusSection title={copy.orders.seller} labelId="order-seller">
+        <div className="flex items-center gap-3">
+          <Avatar name={order.seller.name} url={order.seller.avatar_url} size={44} />
+          <div className="flex min-w-0 flex-1 flex-col text-sm">
+            {order.seller.username ? (
+              <Link
+                href={`/sellers/${order.seller.username}`}
+                className="truncate font-medium hover:underline"
+              >
+                {order.seller.name}
+              </Link>
+            ) : (
+              <span className="truncate font-medium">{order.seller.name}</span>
+            )}
+            {order.origin_city ? (
+              <span className="truncate text-muted-foreground">{order.origin_city}</span>
+            ) : null}
+          </div>
+          <ChatSellerButton productId={order.product.id} />
+        </div>
+      </FocusSection>
+      <FocusSection title={copy.orders.paymentBreakdown} labelId="order-amounts">
+        <dl className="flex flex-col gap-2">
+          <InfoRow label={copy.orders.itemPrice}>
+            <span className="flex items-baseline justify-end gap-2">
+              {comparePrice ? (
+                <s className="text-xs text-muted-foreground">{formatRupiah(comparePrice)}</s>
+              ) : null}
+              {formatRupiah(order.item_price)}
+            </span>
+          </InfoRow>
+          <InfoRow label={copy.orders.shipping}>
+            {order.shipping_cost > 0 ? formatRupiah(order.shipping_cost) : copy.checkout.freeShipping}
+          </InfoRow>
+          <div className="flex items-start justify-between gap-4 border-t border-border pt-2 text-sm font-semibold">
+            <dt>{copy.orders.total}</dt>
+            <dd>{formatRupiah(order.total_amount)}</dd>
+          </div>
+        </dl>
+      </FocusSection>
+      {order.review ? (
+        <FocusSection title={copy.reviews.yours} labelId="order-review">
+          <p>
+            <StarRating rating={order.review.rating} />
+          </p>
+          {order.review.comment ? (
+            <p className="mt-1 text-sm whitespace-pre-line">{order.review.comment}</p>
+          ) : null}
+          {order.review.status === "hidden" ? (
+            <p className="mt-1 text-xs text-muted-foreground">{copy.reviews.hidden}</p>
+          ) : null}
+        </FocusSection>
+      ) : null}
+      {order.actions.review ? (
+        <div className="flex flex-col gap-2">
+          {order.review_deadline_at ? (
+            <p className="text-sm text-muted-foreground">
+              {copy.orders.reviewDeadline(formatDateTimeWib(order.review_deadline_at))}
+            </p>
+          ) : null}
+          <ReviewForm orderNumber={order.order_number} />
+        </div>
+      ) : null}
+    </FocusPage>
+  );
+}

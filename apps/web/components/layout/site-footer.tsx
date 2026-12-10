@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 
 export function SiteFooter({ mobileNavSpace }: { mobileNavSpace: boolean }) {
   return (
-    <footer className="mt-16 border-t border-border bg-muted print:hidden">
+    <footer data-site-chrome="" className="mt-16 border-t border-border bg-muted print:hidden">
       <div
         className={cn(
           "mx-auto flex max-w-6xl flex-col items-center gap-2 px-4 py-8 text-center text-[0.7875rem] text-muted-foreground sm:flex-row sm:justify-between sm:gap-3 sm:text-left sm:text-sm",

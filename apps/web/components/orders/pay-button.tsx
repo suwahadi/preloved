@@ -31,7 +31,12 @@ export function usePayment() {
       const result = await paySnap(token, nonce);
       if (result === "success") track("payment_success");
       await syncPayment(orderNumber);
-      router.push(`/account/orders/${orderNumber}`);
+      const reachedPayment = result === "success" || result === "pending";
+      router.push(
+        reachedPayment
+          ? `/checkout/success?order=${encodeURIComponent(orderNumber)}`
+          : `/account/orders/${orderNumber}`,
+      );
       router.refresh();
     } catch {
       if (redirectUrl) {

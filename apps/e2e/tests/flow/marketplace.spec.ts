@@ -186,8 +186,9 @@ test("alur lengkap: daftar, jual, nego, bayar, kirim, ulasan, tarik saldo, admin
   await test.step("pembeli checkout dan membayar", async () => {
     await buyerPage.reload();
     await buyerPage.getByRole("link", { name: "Checkout dengan harga ini" }).click();
-    await expect(buyerPage.getByRole("heading", { name: "Checkout" })).toBeVisible();
-    await expect(buyerPage.getByText("Harga nego")).toBeVisible();
+    await expect(buyerPage.getByRole("heading", { name: "Pembayaran", level: 1 })).toBeVisible();
+    await expect(buyerPage.getByText("1 barang (harga nego)")).toBeVisible();
+    await expect(buyerPage.getByText("Aman: dana ditahan sampai pesanan selesai")).toBeVisible();
     await shot(buyerPage, "checkout");
     await buyerPage.addInitScript(() => {
       Object.assign(window, {
@@ -200,11 +201,17 @@ test("alur lengkap: daftar, jual, nego, bayar, kirim, ulasan, tarik saldo, admin
       });
     });
     await buyerPage.getByRole("button", { name: "Bayar sekarang" }).click();
-    await expect(buyerPage).toHaveURL(/\/account\/orders\/ORD-/);
-    orderNumber = buyerPage.url().split("/account/orders/")[1]?.split(/[?#]/)[0] ?? "";
+    await expect(buyerPage).toHaveURL(/\/checkout\/success\?order=ORD-/);
+    orderNumber = new URL(buyerPage.url()).searchParams.get("order") ?? "";
+    await expect(buyerPage.getByRole("heading", { name: "Menunggu pembayaran" })).toBeVisible();
     await settlePayment(orderNumber);
     await buyerPage.reload();
-    await expect(buyerPage.getByText("Pembayaran diterima.")).toBeVisible();
+    await expect(buyerPage.getByRole("heading", { name: "Pembayaran sukses" })).toBeVisible();
+    await shot(buyerPage, "pembayaran-sukses");
+    await buyerPage.getByRole("link", { name: "Pembelian", exact: true }).click();
+    await expect(buyerPage).toHaveURL(new RegExp(`/account/orders/${orderNumber}$`));
+    await expect(buyerPage.getByRole("heading", { name: "Pesanan dibayar" })).toBeVisible();
+    await expect(buyerPage.locator("[data-step-done='true']")).toHaveCount(1);
     await shot(buyerPage, "pesanan-dibayar");
   });
 
@@ -219,6 +226,8 @@ test("alur lengkap: daftar, jual, nego, bayar, kirim, ulasan, tarik saldo, admin
 
   await test.step("pembeli konfirmasi terima dan memberi ulasan", async () => {
     await buyerPage.reload();
+    await expect(buyerPage.getByRole("heading", { name: "Pesanan dikirim" })).toBeVisible();
+    await expect(buyerPage.locator("[data-step-done='true']")).toHaveCount(2);
     await buyerPage.getByRole("button", { name: "Pesanan diterima" }).click();
     await confirmDialog(buyerPage, "Ya, sudah sesuai");
     await expect(buyerPage.getByRole("heading", { name: "Beri ulasan" })).toBeVisible();
@@ -227,7 +236,10 @@ test("alur lengkap: daftar, jual, nego, bayar, kirim, ulasan, tarik saldo, admin
     await buyerPage.getByLabel("Komentar (opsional)").fill("Barang sesuai deskripsi, penjual ramah.");
     await buyerPage.getByRole("button", { name: "Kirim ulasan" }).click();
     await expect(buyerPage.getByText("Ulasan kamu")).toBeVisible();
+    await expect(buyerPage.getByRole("heading", { name: "Pesanan selesai" })).toBeVisible();
     await shot(buyerPage, "ulasan-terkirim");
+    await buyerPage.getByRole("button", { name: "Chat penjual" }).click();
+    await expect(buyerPage).toHaveURL(/\/inbox\/[0-9a-f-]+$/);
   });
 
   await test.step("penjual menambah rekening dan menarik saldo", async () => {
