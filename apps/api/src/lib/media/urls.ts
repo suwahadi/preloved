@@ -19,6 +19,18 @@ export function avatarUrl(
   return mediaId ? publicMediaUrl(avatarKeyPrefix(userId, mediaId), variant) : null;
 }
 
+export function categoryImageKeyPrefix(categoryId: string, mediaId: string): string {
+  return `categories/${categoryId}/${mediaId}`;
+}
+
+export function categoryImageUrl(
+  categoryId: string,
+  mediaId: string | null,
+  variant: MediaVariant = "medium",
+): string | null {
+  return mediaId ? publicMediaUrl(categoryImageKeyPrefix(categoryId, mediaId), variant) : null;
+}
+
 export function privateMediaUrl(mediaId: string, variant: MediaVariant): string {
   const base = getEnv().API_URL.replace(/\/+$/, "");
   return `${base}/api/v1/media/private/${mediaId}/${variant}`;

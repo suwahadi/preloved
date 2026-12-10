@@ -6,6 +6,7 @@ export type CategoryNode = {
   name: string;
   slug: string;
   size_group: (typeof sizeGroups)[number] | null;
+  image_url: string | null;
   children: CategoryNode[];
 };
 
@@ -16,6 +17,7 @@ export const CategoryNodeSchema: z.ZodType<CategoryNode> = z
       name: z.string(),
       slug: z.string(),
       size_group: z.enum(sizeGroups).nullable(),
+      image_url: z.string().nullable(),
       children: z.array(CategoryNodeSchema),
     }),
   )

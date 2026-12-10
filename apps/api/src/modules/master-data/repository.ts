@@ -47,6 +47,11 @@ export async function listColors() {
     .orderBy(asc(colors.sortOrder), asc(colors.name));
 }
 
+export async function findCategory(id: string): Promise<CategoryRow | undefined> {
+  const [row] = await db.select().from(categories).where(eq(categories.id, id)).limit(1);
+  return row;
+}
+
 export async function lockCategory(tx: Transaction, id: string): Promise<CategoryRow | undefined> {
   const [row] = await tx.select().from(categories).where(eq(categories.id, id)).for("update");
   return row;

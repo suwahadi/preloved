@@ -21,6 +21,7 @@ export const AdminCategorySchema = z
     is_active: z.boolean(),
     sort_order: z.number().int(),
     product_count: z.number().int(),
+    image_url: z.string().nullable(),
     created_at: z.string(),
   })
   .openapi("AdminCategory");

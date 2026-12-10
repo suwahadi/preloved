@@ -2,10 +2,18 @@ import { slugify, toWibIso } from "@preloved/shared";
 import { eq } from "drizzle-orm";
 import { db, type Transaction } from "../../db/client";
 import { isForeignKeyViolation, isUniqueViolation } from "../../db/errors";
-import { categories, colors, sizes, styles } from "../../db/schema";
+import { categories, colors, mediaObjects, sizes, styles } from "../../db/schema";
 import { conflict, fieldError, notFound } from "../../lib/errors";
 import { jobs } from "../../lib/jobs/queue";
+import { categoryImageKeyPrefix, categoryImageUrl } from "../../lib/media/urls";
 import { writeAuditLog } from "../admin/audit";
+import {
+  deleteMediaAfterCommit,
+  enforceUploadRate,
+  markMediaForDeletion,
+  storeImage,
+  withStoredMedia,
+} from "../media/service";
 import { upsertRedirect } from "../moderation/repository";
 import * as repository from "./repository";
 import type {
@@ -87,6 +95,7 @@ function presentCategory(row: repository.CategoryRow, productCount: number): Adm
     is_active: row.isActive,
     sort_order: row.sortOrder,
     product_count: productCount,
+    image_url: categoryImageUrl(row.id, row.imageMediaId),
     created_at: toWibIso(row.createdAt),
   };
 }
@@ -176,11 +185,12 @@ export async function updateCategory(
 }
 
 export async function deleteCategory(actor: AdminActor, id: string, reason: string | null): Promise<void> {
-  await guarded(async (tx) => {
+  const previous = await guarded(async (tx) => {
     const current = await repository.lockCategory(tx, id);
     if (!current) throw notFound();
     if (await repository.categoryHasChildren(id, tx)) throw conflict("MASTER_DATA_IN_USE");
     await tx.delete(categories).where(eq(categories.id, id));
+    if (current.imageMediaId) await markMediaForDeletion(tx, [current.imageMediaId]);
     await audit(
       tx,
       actor,
@@ -188,7 +198,82 @@ export async function deleteCategory(actor: AdminActor, id: string, reason: stri
       { kind: "category", id, reason },
       { before: presentCategory(current, 0) },
     );
+    return current.imageMediaId;
   });
+  if (previous) await deleteMediaAfterCommit([previous]);
+}
+
+async function lockRootCategory(tx: Transaction, id: string): Promise<repository.CategoryRow> {
+  const current = await repository.lockCategory(tx, id);
+  if (!current) throw notFound();
+  if (current.parentId) throw conflict("CATEGORY_IMAGE_ROOT_ONLY");
+  return current;
+}
+
+export async function setCategoryImage(
+  actor: AdminActor,
+  id: string,
+  bytes: Uint8Array,
+): Promise<AdminCategory> {
+  const target = await repository.findCategory(id);
+  if (!target) throw notFound();
+  if (target.parentId) throw conflict("CATEGORY_IMAGE_ROOT_ONLY");
+  enforceUploadRate(actor.adminId);
+  const media = await storeImage({
+    bytes,
+    bucket: "public",
+    purpose: "category",
+    uploadedBy: actor.adminId,
+    keyPrefix: (mediaId) => categoryImageKeyPrefix(id, mediaId),
+  });
+  const { row, previous } = await withStoredMedia(media, () =>
+    db.transaction(async (tx) => {
+      const current = await lockRootCategory(tx, id);
+      await tx.insert(mediaObjects).values(media);
+      const [updated] = await tx
+        .update(categories)
+        .set({ imageMediaId: media.id })
+        .where(eq(categories.id, id))
+        .returning();
+      if (!updated) throw notFound();
+      if (current.imageMediaId) await markMediaForDeletion(tx, [current.imageMediaId]);
+      await audit(
+        tx,
+        actor,
+        "update",
+        { kind: "category", id, reason: null },
+        auditDiff(presentCategory(current, 0), presentCategory(updated, 0)),
+      );
+      return { row: updated, previous: current.imageMediaId };
+    }),
+  );
+  if (previous) await deleteMediaAfterCommit([previous]);
+  return presentCategory(row, await repository.usageCount("category", id));
+}
+
+export async function removeCategoryImage(actor: AdminActor, id: string): Promise<AdminCategory> {
+  const { row, previous } = await db.transaction(async (tx) => {
+    const current = await lockRootCategory(tx, id);
+    const [updated] = await tx
+      .update(categories)
+      .set({ imageMediaId: null })
+      .where(eq(categories.id, id))
+      .returning();
+    if (!updated) throw notFound();
+    if (current.imageMediaId) {
+      await markMediaForDeletion(tx, [current.imageMediaId]);
+      await audit(
+        tx,
+        actor,
+        "update",
+        { kind: "category", id, reason: null },
+        auditDiff(presentCategory(current, 0), presentCategory(updated, 0)),
+      );
+    }
+    return { row: updated, previous: current.imageMediaId };
+  });
+  if (previous) await deleteMediaAfterCommit([previous]);
+  return presentCategory(row, await repository.usageCount("category", id));
 }
 
 export async function handleReindexSearchJob(data: Record<string, unknown>): Promise<void> {

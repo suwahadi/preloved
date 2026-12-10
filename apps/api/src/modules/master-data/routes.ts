@@ -6,10 +6,13 @@ import {
   errorResponses,
   jsonContent,
   jsonRequestBody,
+  multipartRequestBody,
   UuidParamSchema,
+  uploadErrorResponses,
 } from "../../lib/openapi";
 import { requireAdmin } from "../../middleware/auth";
 import { auditContext } from "../admin/audit";
+import { readUploadFiles } from "../media/service";
 import {
   AdminCategorySchema,
   AdminColorSchema,
@@ -31,7 +34,10 @@ const tags = ["Admin"];
 const deleted = { 204: { description: "Dihapus" }, ...errorResponses };
 const deleteRequest = { params: UuidParamSchema, query: DeleteQuerySchema };
 
-function adminRoute<P extends string, M extends "get" | "post" | "patch" | "delete">(method: M, path: P) {
+function adminRoute<P extends string, M extends "get" | "post" | "put" | "patch" | "delete">(
+  method: M,
+  path: P,
+) {
   return { method, path, tags, security: cookieAuth, middleware: requireAdmin };
 }
 
@@ -91,6 +97,33 @@ export const masterDataRoutes = createRouter()
       );
       return c.body(null, 204);
     },
+  )
+  .openapi(
+    createRoute({
+      ...adminRoute("put", "/admin/categories/{id}/image"),
+      request: { params: UuidParamSchema, ...multipartRequestBody },
+      responses: {
+        ...single(AdminCategorySchema, "Thumbnail kategori diperbarui"),
+        ...uploadErrorResponses,
+      },
+    }),
+    async (c) => {
+      const [file] = await readUploadFiles(c, 1);
+      if (!file) throw new Error("upload missing");
+      return c.json(
+        { data: await service.setCategoryImage(auditContext(c), c.req.valid("param").id, file) },
+        200,
+      );
+    },
+  )
+  .openapi(
+    createRoute({
+      ...adminRoute("delete", "/admin/categories/{id}/image"),
+      request: { params: UuidParamSchema },
+      responses: single(AdminCategorySchema, "Thumbnail kategori dihapus"),
+    }),
+    async (c) =>
+      c.json({ data: await service.removeCategoryImage(auditContext(c), c.req.valid("param").id) }, 200),
   )
   .openapi(
     createRoute({ ...adminRoute("get", "/admin/styles"), responses: list(AdminStyleSchema, "Style") }),

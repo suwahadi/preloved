@@ -1,5 +1,6 @@
 import { formatCityName, normalizeName, randomBase36, type SizeGroup, slugify } from "@preloved/shared";
 import { fieldError, notFound } from "../../lib/errors";
+import { categoryImageUrl } from "../../lib/media/urls";
 import * as repository from "./repository";
 import type { CategoryNode } from "./schemas";
 
@@ -12,6 +13,7 @@ export async function getCategoryTree(): Promise<CategoryNode[]> {
       name: row.name,
       slug: row.slug,
       size_group: row.sizeGroup,
+      image_url: row.parentId === null ? categoryImageUrl(row.id, row.imageMediaId) : null,
       children: [],
     });
   }

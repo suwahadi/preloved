@@ -59,6 +59,7 @@ export const errorMessages = {
   DISPUTE_EVIDENCE_REQUIRED: "Lampirkan minimal satu foto bukti.",
   REFUND_AMOUNT_INVALID: "Nominal refund tidak valid.",
   MASTER_DATA_IN_USE: "Data masih dipakai dan tidak bisa dihapus. Nonaktifkan saja.",
+  CATEGORY_IMAGE_ROOT_ONLY: "Thumbnail hanya bisa diatur untuk kategori utama.",
   REAUTH_REQUIRED: "Masuk ulang dengan Google, lalu coba lagi dalam 10 menit.",
   SLUG_TAKEN: "Slug sudah dipakai.",
   ACCOUNT_DELETE_BLOCKED:

@@ -27,7 +27,14 @@ export type CityType = (typeof cityTypes)[number];
 export const mediaBuckets = ["public", "private"] as const;
 export type MediaBucket = (typeof mediaBuckets)[number];
 
-export const mediaPurposes = ["product", "avatar", "chat", "dispute", "withdrawal_proof"] as const;
+export const mediaPurposes = [
+  "product",
+  "avatar",
+  "chat",
+  "dispute",
+  "withdrawal_proof",
+  "category",
+] as const;
 export type MediaPurpose = (typeof mediaPurposes)[number];
 
 export const mediaStatuses = ["active", "pending_delete"] as const;

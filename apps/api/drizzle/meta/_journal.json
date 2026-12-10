@@ -36,6 +36,13 @@
       "when": 1796869016673,
       "tag": "0004_outbox_effects",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796880216994,
+      "tag": "0005_category_image",
+      "breakpoints": true
     }
   ]
 }
