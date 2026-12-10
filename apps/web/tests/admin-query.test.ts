@@ -20,6 +20,25 @@ describe("adminQuery", () => {
     expect(result.page).toBe(1);
   });
 
+  test("applies a default status and lets 'all' clear it", () => {
+    const enums = { status: ["pending", "active"] };
+    const fallback = adminQuery({}, enums, [], { status: "pending" });
+    expect(fallback.query).toEqual({ status: "pending" });
+    expect(fallback.values.status).toBe("pending");
+
+    const all = adminQuery({ status: "all", page: "2" }, enums, [], { status: "pending" });
+    expect(all.query).toEqual({ page: "2" });
+    expect(all.values.status).toBe("all");
+    expect(all.extra).toEqual({ status: "all" });
+
+    const invalid = adminQuery({ status: "hacked" }, enums, [], { status: "pending" });
+    expect(invalid.query).toEqual({ status: "pending" });
+
+    const noDefault = adminQuery({ status: "all" }, enums);
+    expect(noDefault.query).toEqual({});
+    expect(noDefault.values.status).toBeNull();
+  });
+
   test("caps long text", () => {
     const result = adminQuery({ q: "a".repeat(500) }, {}, ["q"]);
     expect(result.values.q?.length).toBe(120);

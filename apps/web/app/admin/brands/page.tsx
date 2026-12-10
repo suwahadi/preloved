@@ -12,7 +12,7 @@ import {
   StatusPill,
 } from "@/components/admin/admin-shell";
 import { BrandMergeForm } from "@/components/admin/brand-merge-form";
-import { adminQuery, type SearchParams } from "@/lib/admin-query";
+import { ALL_FILTER, adminQuery, type SearchParams } from "@/lib/admin-query";
 import { loadAdminBrands } from "@/lib/api/admin";
 import { adminCopy } from "@/lib/copy/admin";
 import { brandTone } from "@/lib/status-tones";
@@ -20,11 +20,9 @@ import { brandTone } from "@/lib/status-tones";
 export const metadata: Metadata = { title: adminCopy.nav.brands };
 
 export default async function AdminBrandsPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
-  const { query, page, values, extra } = adminQuery(
-    { status: "pending", ...(await searchParams) },
-    { status: brandStatuses },
-    ["q"],
-  );
+  const { query, page, values, extra } = adminQuery(await searchParams, { status: brandStatuses }, ["q"], {
+    status: "pending",
+  });
   const [result, active] = await Promise.all([
     loadAdminBrands(query),
     loadAdminBrands({ status: "active", limit: "100" }),
@@ -46,7 +44,7 @@ export default async function AdminBrandsPage({ searchParams }: { searchParams: 
         active={values.status ?? null}
         extra={values.q ? { q: values.q } : {}}
         options={[
-          { value: null, label: adminCopy.common.all },
+          { value: ALL_FILTER, label: adminCopy.common.all },
           ...brandStatuses.map((status) => ({ value: status, label: labels.brandStatus[status] })),
         ]}
       />
@@ -78,9 +76,9 @@ export default async function AdminBrandsPage({ searchParams }: { searchParams: 
                   </span>
                 ) : null}
               </Cell>
-              <Cell>
+              <Cell className="max-sm:grid-cols-1 max-sm:gap-y-1.5">
                 {brand.status === "merged" ? null : (
-                  <div className="flex flex-wrap items-start gap-2">
+                  <div className="flex flex-wrap items-start gap-2 max-sm:flex-col max-sm:items-stretch">
                     {brand.status === "pending" ? (
                       <AdminAction
                         kind="brand.approve"

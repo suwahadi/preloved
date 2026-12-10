@@ -65,7 +65,7 @@ export function BrandMergeForm({
   return (
     <form
       onSubmit={onSubmit}
-      className="flex min-w-64 flex-col gap-2 rounded-md border border-border p-3"
+      className="flex w-full flex-col gap-3 rounded-md border border-border bg-muted/30 p-3 sm:w-72"
       noValidate
     >
       <SelectField
@@ -90,12 +90,12 @@ export function BrandMergeForm({
       {merge.error && !merge.fieldErrors.target_id ? (
         <p className="text-sm text-destructive">{merge.error}</p>
       ) : null}
-      <div className="flex gap-2">
+      <div className="grid grid-cols-2 gap-2">
+        <Button type="button" size="sm" variant="outline" onClick={() => setOpen(false)}>
+          {adminCopy.common.cancel}
+        </Button>
         <Button type="submit" size="sm" disabled={!targetId || merge.pending}>
           {copy.mergeSubmit}
-        </Button>
-        <Button type="button" size="sm" variant="ghost" onClick={() => setOpen(false)}>
-          {adminCopy.common.cancel}
         </Button>
       </div>
     </form>

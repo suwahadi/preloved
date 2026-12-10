@@ -11,17 +11,25 @@ export type AdminQuery = {
 
 const TEXT_MAX = 120;
 
+export const ALL_FILTER = "all";
+
 export function adminQuery(
   params: SearchParams,
   enums: Record<string, readonly string[]> = {},
   text: readonly string[] = [],
+  defaults: Record<string, string> = {},
 ): AdminQuery {
   const page = pageParam(params.page);
   const query: Record<string, string> = {};
   const values: Record<string, string | null> = {};
   for (const [name, allowed] of Object.entries(enums)) {
-    const value = firstParam(params[name]);
-    values[name] = value && allowed.includes(value) ? value : null;
+    const fallback = defaults[name];
+    const value = firstParam(params[name]) ?? fallback;
+    if (fallback !== undefined && value === ALL_FILTER) {
+      values[name] = ALL_FILTER;
+      continue;
+    }
+    values[name] = value && allowed.includes(value) ? value : (fallback ?? null);
   }
   for (const name of text) {
     const value = firstParam(params[name])?.trim().slice(0, TEXT_MAX) ?? "";
@@ -31,7 +39,9 @@ export function adminQuery(
   for (const [name, value] of Object.entries(values)) {
     if (value) extra[name] = value;
   }
-  Object.assign(query, extra);
+  for (const [name, value] of Object.entries(extra)) {
+    if (value !== ALL_FILTER || defaults[name] === undefined) query[name] = value;
+  }
   if (page > 1) query.page = String(page);
   return { query, page, values, extra };
 }
