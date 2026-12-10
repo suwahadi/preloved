@@ -186,7 +186,7 @@ test("dashboard dan tabel admin: ikon tipis di kotak statistik, tabel jadi kartu
   await shot(page, "dashboard-desktop");
 
   await page.setViewportSize(phone);
-  for (const path of ["/admin/orders", "/admin/users", "/admin/legal", "/admin/audit-logs"]) {
+  for (const path of ["/admin/legal", "/admin/audit-logs"]) {
     await page.goto(path);
     await waitForContent(page);
     expect(await horizontalOverflow(page), path).toBeLessThanOrEqual(0);
@@ -202,12 +202,65 @@ test("dashboard dan tabel admin: ikon tipis di kotak statistik, tabel jadi kartu
       label ?? "",
     );
   }
-  await page.goto("/admin/orders");
+  const filterNav = 'main nav[aria-label="Filter"], main nav[aria-label="Status"]';
+  const cardPages = [
+    { path: "/admin/orders", detail: /\/admin\/orders\/ORD-[A-Z0-9-]+$/ },
+    { path: "/admin/users", detail: /\/admin\/users\/[0-9a-f-]{36}$/ },
+  ];
+  for (const { path, detail } of cardPages) {
+    await page.goto(path);
+    await waitForContent(page);
+    expect(await horizontalOverflow(page), path).toBeLessThanOrEqual(0);
+    await expect(page.locator("main table").first(), path).toBeHidden();
+    await expect(page.locator(filterNav).first(), path).toBeHidden();
+    await expect(page.locator("select#filter-status"), path).toBeVisible();
+    const card = page.locator(`main ul a[href^="${path}/"]`).first();
+    await expect(card, path).toBeVisible();
+    await expect(card.locator("svg").last(), path).toBeVisible();
+    await shot(page, `${path.slice(1).replace("/", "-")}-mobile`);
+    await card.click();
+    await expect(page, path).toHaveURL(detail);
+  }
+
+  await page.goto("/admin/users");
   await waitForContent(page);
-  await shot(page, "admin-orders-mobile");
+  const statusBox = await page.locator("select#filter-status").boundingBox();
+  const roleBox = await page.locator("select#filter-role").boundingBox();
+  expect(statusBox).not.toBeNull();
+  expect(roleBox).not.toBeNull();
+  if (statusBox && roleBox) {
+    expect(Math.abs(statusBox.y - roleBox.y)).toBeLessThan(1);
+    expect(Math.abs(statusBox.width - roleBox.width)).toBeLessThan(1);
+    expect(roleBox.x).toBeGreaterThan(statusBox.x + statusBox.width);
+  }
+  await page.locator("select#filter-role").selectOption({ label: "Admin" });
+  await expect(page).toHaveURL(/[?&]role=admin/);
+  await expect(page.locator("select#filter-role")).toHaveValue(/role=admin/);
+
+  await page.goto("/admin/products?status=active");
+  await waitForContent(page);
+  await expect(page.locator("select#filter-status")).toBeVisible();
+  await page.getByRole("button", { name: "Tolak", exact: true }).first().click();
+  const reason = page.getByLabel("Alasan (wajib, minimal 5 karakter)");
+  await expect(reason).toBeVisible();
+  expect(await horizontalOverflow(page)).toBeLessThanOrEqual(0);
+  const formBox = await page.locator("main form").filter({ has: reason }).boundingBox();
+  const rowBox = await page.locator("main tr").filter({ has: reason }).boundingBox();
+  expect(formBox).not.toBeNull();
+  expect(rowBox).not.toBeNull();
+  if (formBox && rowBox) {
+    expect(formBox.x + formBox.width).toBeLessThanOrEqual(rowBox.x + rowBox.width);
+    expect(formBox.width).toBeGreaterThan(rowBox.width * 0.8);
+  }
+  await shot(page, "admin-products-reject-mobile");
 
   await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto("/admin/orders");
+  await waitForContent(page);
   const orderCell = page.locator("main td[data-label]").first();
   expect(await orderCell.evaluate((element) => getComputedStyle(element).display)).toBe("table-cell");
   await expect(page.locator("main thead").first()).toBeVisible();
+  await expect(page.locator('main ul a[href^="/admin/orders/"]').first()).toBeHidden();
+  await expect(page.locator("select#filter-status")).toBeHidden();
+  await expect(page.locator(filterNav).first()).toBeVisible();
 });

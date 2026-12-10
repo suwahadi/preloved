@@ -16,10 +16,13 @@ export async function waitForContent(page: Page): Promise<void> {
 export async function expectEqualButtons(page: Page): Promise<void> {
   const buttons = page.getByRole("dialog").locator("[data-dialog-actions]").getByRole("button");
   await expect(buttons).toHaveCount(2);
-  const [first, second] = await Promise.all([buttons.nth(0).boundingBox(), buttons.nth(1).boundingBox()]);
-  if (!first || !second) throw new Error("tombol dialog tidak terlihat");
-  expect(Math.abs(first.width - second.width)).toBeLessThanOrEqual(1);
-  expect(Math.abs(first.y - second.y)).toBeLessThanOrEqual(1);
+  await expect
+    .poll(async () => {
+      const [first, second] = await Promise.all([buttons.nth(0).boundingBox(), buttons.nth(1).boundingBox()]);
+      if (!first || !second) return Number.POSITIVE_INFINITY;
+      return Math.max(Math.abs(first.width - second.width), Math.abs(first.y - second.y));
+    })
+    .toBeLessThanOrEqual(1);
 }
 
 export async function expectToast(page: Page, text: string | RegExp): Promise<void> {
