@@ -22,7 +22,6 @@ export function ProductCard({
   priority?: boolean;
 }) {
   const badge = statusBadge(product);
-  const location = product.location.city ?? product.location.province;
   return (
     <article className="group relative flex flex-col gap-2">
       <div className="relative aspect-[4/5] overflow-hidden rounded-lg bg-muted">
@@ -58,10 +57,12 @@ export function ProductCard({
         />
       </div>
       <div className="flex flex-col gap-0.5 text-sm">
-        <p className="flex flex-wrap items-baseline gap-x-2">
-          <span className="font-semibold">{formatRupiah(product.price)}</span>
+        <p data-card-prices="" className="flex min-w-0 items-baseline gap-x-2 whitespace-nowrap">
+          <span className="shrink-0 font-semibold">{formatRupiah(product.price)}</span>
           {product.original_price ? (
-            <s className="text-xs text-muted-foreground">{formatRupiah(product.original_price)}</s>
+            <s className="min-w-0 truncate text-xs text-muted-foreground">
+              {formatRupiah(product.original_price)}
+            </s>
           ) : null}
         </p>
         <h3 className="line-clamp-2 leading-snug">
@@ -72,15 +73,9 @@ export function ProductCard({
             {product.title}
           </Link>
         </h3>
-        <p className="flex flex-wrap gap-x-1 text-xs text-muted-foreground">
-          {[product.size.label, conditionLabels[product.condition], product.brand.name].map((part, index) => (
-            <span key={part} className="max-w-full truncate">
-              {index > 0 ? "· " : ""}
-              {part}
-            </span>
-          ))}
+        <p data-card-condition="" className="truncate text-xs text-muted-foreground">
+          {conditionLabels[product.condition]}
         </p>
-        {location ? <p className="text-xs text-muted-foreground">{location}</p> : null}
       </div>
     </article>
   );

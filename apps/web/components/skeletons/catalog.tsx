@@ -4,9 +4,9 @@ export function ProductCardSkeleton() {
   return (
     <div className="flex flex-col gap-2">
       <Skeleton className="aspect-[4/5] rounded-lg" />
+      <Skeleton className="h-4 w-2/3" />
       <Skeleton className="h-4 w-4/5" />
-      <Skeleton className="h-4 w-1/3" />
-      <Skeleton className="h-3 w-1/2" />
+      <Skeleton className="h-3 w-1/3" />
     </div>
   );
 }
@@ -78,6 +78,7 @@ export function SellerPageSkeleton() {
           <div className="flex flex-1 flex-col gap-2">
             <Skeleton className="h-7 w-48" />
             <Skeleton className="h-4 w-64" />
+            <Skeleton className="h-4 w-40" />
           </div>
           <Skeleton className="h-8 w-24" />
         </div>
@@ -85,8 +86,8 @@ export function SellerPageSkeleton() {
       </div>
       <div className="mx-auto max-w-6xl px-4 py-6">
         <div className="mb-4 flex items-center justify-between gap-3">
-          <Skeleton className="h-4 w-24" />
-          <Skeleton className="h-9 w-40" />
+          <Skeleton className="h-6 w-40" />
+          <Skeleton className="h-9 w-32" />
         </div>
         <ProductGridItemsSkeleton count={8} />
       </div>
