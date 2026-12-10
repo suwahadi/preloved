@@ -35,5 +35,6 @@
 | [0031](0031-tabel-admin-kartu-dan-rapikan-mobile.md) | Tabel admin sebagai kartu dan perapian tampilan mobile |
 | [0032](0032-sisa-perapian-mobile.md) | Sisa perapian mobile dan waktu relatif |
 | [0033](0033-audit-ulang-kerapian-desktop-mobile.md) | Audit ulang kerapian desktop dan mobile |
+| [0034](0034-temuan-opsional-form-produk-dan-lainnya.md) | Temuan opsional: form produk, bintang, ukuran admin, listing penjual, toolbar katalog |
 
 Format: konteks singkat, keputusan, konsekuensi. Tambahkan file baru dengan nomor berikutnya.

@@ -63,4 +63,4 @@ Jawaban pemilik di wizard:
 ## Konsekuensi
 
 - Tombol kecil lebih mudah diketuk di mobile. Baris tabel admin sedikit lebih tinggi di mobile.
-- Temuan opsional belum dikerjakan: pemisah ribuan di field Harga form produk, border combobox brand, grid checkbox style, kartu foto bertumpuk di edit produk, warna bintang, slug ganda di ukuran admin, dan tombol aksi dashboard produk.
+- Temuan opsional berikut dikerjakan di ADR 0034: pemisah ribuan di field Harga form produk, border combobox brand, grid checkbox style, kartu foto bertumpuk di edit produk, warna bintang, slug ganda di ukuran admin, dan tombol aksi dashboard produk.
