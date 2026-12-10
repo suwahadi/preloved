@@ -41,5 +41,6 @@
 | [0037](0037-hero-slider.md) | Hero slider di halaman depan |
 | [0038](0038-batas-login-env-halaman-statis-footer-mobile.md) | Batas login lewat env, halaman statis berbingkai, dan footer mobile rata tengah |
 | [0039](0039-brand-preloved-dan-header-tamu-mobile.md) | Brand "Preloved" dan header tamu di mobile |
+| [0040](0040-ikon-pwa-kartu-ringkas-dan-kota-toko.md) | Ikon PWA Preloved, kartu produk ringkas, dan kota toko |
 
 Format: konteks singkat, keputusan, konsekuensi. Tambahkan file baru dengan nomor berikutnya.
