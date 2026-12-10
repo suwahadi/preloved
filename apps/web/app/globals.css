@@ -9,6 +9,7 @@
   --color-input: oklch(0.84 0.012 260);
   --color-primary: oklch(0.45 0.12 160);
   --color-primary-foreground: oklch(0.99 0 0);
+  --color-hero-overlay: oklch(0.24 0.06 165);
   --color-destructive: oklch(0.55 0.2 25);
   --color-destructive-foreground: oklch(0.99 0 0);
   --color-warning: oklch(0.93 0.08 85);

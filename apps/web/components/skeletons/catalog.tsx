@@ -130,22 +130,50 @@ export function ProductDetailSkeleton() {
   );
 }
 
+export function HeroSliderSkeleton() {
+  return (
+    <div
+      data-hero-skeleton=""
+      className="relative h-[26rem] w-full animate-pulse bg-muted motion-reduce:animate-none sm:h-[28rem] lg:h-[32rem]"
+    >
+      <div className="mx-auto flex h-full max-w-6xl flex-col justify-center gap-3 px-4 py-16">
+        <div className="h-9 w-4/5 max-w-lg rounded-md bg-foreground/10 sm:h-12" />
+        <div className="h-9 w-3/5 max-w-md rounded-md bg-foreground/10 sm:h-12" />
+        <div className="mt-1 h-5 w-full max-w-md rounded-md bg-foreground/10" />
+        <div className="mt-3 h-11 w-36 rounded-md bg-foreground/10" />
+      </div>
+      <div className="absolute inset-x-0 bottom-0">
+        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 pb-5">
+          <div className="flex items-center gap-2">
+            <div className="h-1.5 w-6 rounded-full bg-foreground/15" />
+            <div className="size-1.5 rounded-full bg-foreground/10" />
+            <div className="size-1.5 rounded-full bg-foreground/10" />
+          </div>
+          <div className="flex items-center gap-2">
+            <div className="size-10 rounded-full bg-foreground/10" />
+            <div className="size-10 rounded-full bg-foreground/10" />
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export function HomeSkeleton() {
   return (
-    <SkeletonRegion className="mx-auto max-w-6xl px-4">
-      <div className="flex flex-col gap-4 py-10 sm:py-14">
-        <Skeleton className="h-10 w-full max-w-xl" />
-        <Skeleton className="h-5 w-full max-w-md" />
-      </div>
-      <Skeleton className="h-6 w-32" />
-      <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
-        {placeholderKeys(8).map((key) => (
-          <Skeleton key={key} className="h-20 rounded-lg" />
-        ))}
-      </div>
-      <div className="py-6">
-        <Skeleton className="mb-4 h-6 w-40" />
-        <ProductGridItemsSkeleton count={4} />
+    <SkeletonRegion>
+      <HeroSliderSkeleton />
+      <div className="mx-auto max-w-6xl px-4 pt-8">
+        <Skeleton className="h-6 w-32" />
+        <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+          {placeholderKeys(8).map((key) => (
+            <Skeleton key={key} className="h-20 rounded-lg" />
+          ))}
+        </div>
+        <div className="py-6">
+          <Skeleton className="mb-4 h-6 w-40" />
+          <ProductGridItemsSkeleton count={4} />
+        </div>
       </div>
     </SkeletonRegion>
   );

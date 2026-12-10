@@ -108,6 +108,13 @@ export const copy = {
     heroBody: "Temukan pakaian, sepatu, dan aksesoris bekas berkualitas dari penjual di seluruh Indonesia.",
     categoriesTitle: "Jelajahi kategori",
     comingSoon: "Listing produk segera hadir.",
+    slider: {
+      label: "Sorotan",
+      slide: (index: number, total: number) => `${index} dari ${total}`,
+      goTo: (index: number) => `Ke slide ${index}`,
+      previous: "Slide sebelumnya",
+      next: "Slide berikutnya",
+    },
   },
   auth: {
     loginTitle: "Masuk ke akun kamu",

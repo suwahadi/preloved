@@ -2,10 +2,18 @@
 
 import { updateTag } from "next/cache";
 import { getCurrentUser } from "@/lib/api/server";
-import { CATEGORIES_CACHE_TAG } from "@/lib/cache-tags";
+import { CATEGORIES_CACHE_TAG, HERO_SLIDES_CACHE_TAG } from "@/lib/cache-tags";
 
-export async function refreshCategoryCache(): Promise<void> {
+async function refreshTagAsAdmin(tag: string): Promise<void> {
   const me = await getCurrentUser();
   if (me?.user.role !== "admin") return;
-  updateTag(CATEGORIES_CACHE_TAG);
+  updateTag(tag);
+}
+
+export async function refreshCategoryCache(): Promise<void> {
+  await refreshTagAsAdmin(CATEGORIES_CACHE_TAG);
+}
+
+export async function refreshHeroSlidesCache(): Promise<void> {
+  await refreshTagAsAdmin(HERO_SLIDES_CACHE_TAG);
 }

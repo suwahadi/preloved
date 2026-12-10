@@ -3,7 +3,7 @@ import type { SitemapType } from "@preloved/shared";
 import type { InferResponseType } from "hono/client";
 import { cookies } from "next/headers";
 import { cache } from "react";
-import { CATEGORIES_CACHE_TAG } from "../cache-tags";
+import { CATEGORIES_CACHE_TAG, HERO_SLIDES_CACHE_TAG } from "../cache-tags";
 import { currentPage, type ListingQuery } from "../listing-query";
 import { loadPageWindow, type WindowOutcome } from "../listing-window";
 import { isApiError, unwrap } from "./errors";
@@ -17,6 +17,7 @@ export type ListingResult = { data: ProductCard[]; meta: ListingMeta };
 export type Facets = InferResponseType<Client["filters"]["$get"], 200>["data"];
 export type ProductDetail = InferResponseType<Client["products"][":slug"]["$get"], 200>["data"];
 export type CategoryNode = InferResponseType<Client["categories"]["$get"], 200>["data"][number];
+export type HeroSlide = InferResponseType<Client["hero-slides"]["$get"], 200>["data"][number];
 export type SellerProfile = InferResponseType<Client["sellers"][":username"]["$get"], 200>["data"];
 export type SellerReview = InferResponseType<
   Client["sellers"][":username"]["reviews"]["$get"],
@@ -46,6 +47,20 @@ export const loadCategories = cache(async (): Promise<CategoryNode[]> => {
   try {
     const body = await unwrap(
       publicApi.categories.$get({}, { init: { next: { revalidate: 3600, tags: [CATEGORIES_CACHE_TAG] } } }),
+    );
+    return body.data;
+  } catch {
+    return [];
+  }
+});
+
+export const loadHeroSlides = cache(async (): Promise<HeroSlide[]> => {
+  try {
+    const body = await unwrap(
+      publicApi["hero-slides"].$get(
+        {},
+        { init: { next: { revalidate: 3600, tags: [HERO_SLIDES_CACHE_TAG] } } },
+      ),
     );
     return body.data;
   } catch {
