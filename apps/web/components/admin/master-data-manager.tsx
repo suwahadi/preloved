@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { type FormEvent, useState } from "react";
+import { CategoryImageField, CategoryThumb } from "@/components/admin/category-image-field";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -10,6 +11,7 @@ import { FormField } from "@/components/ui/form-field";
 import { SelectField } from "@/components/ui/select-field";
 import { api } from "@/lib/api/client";
 import { expectOk, unwrap } from "@/lib/api/errors";
+import { refreshCategoryCache } from "@/lib/cache-actions";
 import { adminCopy } from "@/lib/copy/admin";
 import { useAction } from "@/lib/hooks/use-action";
 
@@ -32,6 +34,7 @@ export type MasterItem = {
   productCount: number;
   values: MasterValues;
   swatch?: string;
+  image?: { url: string | null };
 };
 
 function text(values: MasterValues, name: string): string {
@@ -161,9 +164,14 @@ function MasterForm({
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (await submit.run()) {
-      onDone();
-      router.refresh();
+      await afterChange();
     }
+  }
+
+  async function afterChange() {
+    if (kind === "categories") await refreshCategoryCache();
+    onDone();
+    router.refresh();
   }
 
   async function onDelete() {
@@ -176,8 +184,7 @@ function MasterForm({
     });
     if (!confirmed) return;
     if (await destroy.run()) {
-      onDone();
-      router.refresh();
+      await afterChange();
     }
   }
 
@@ -301,6 +308,13 @@ export function MasterDataManager({
                     style={{ backgroundColor: item.swatch }}
                   />
                 ) : null}
+                {item.image ? (
+                  <CategoryThumb
+                    url={item.image.url}
+                    name={item.title}
+                    className="aspect-[4/3] w-14 shrink-0 rounded-md"
+                  />
+                ) : null}
                 <div className="min-w-0">
                   <p className="font-medium">{item.title}</p>
                   <p className="text-xs text-muted-foreground">
@@ -322,6 +336,9 @@ export function MasterDataManager({
                 initial={initial}
                 onDone={() => setEditing(null)}
               />
+            ) : null}
+            {editing === item.id && item.image ? (
+              <CategoryImageField categoryId={item.id} name={item.title} initialUrl={item.image.url} />
             ) : null}
           </li>
         ))}

@@ -1,3 +1,4 @@
+import { ImageIcon } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { ProductGrid } from "@/components/catalog/product-card";
@@ -77,11 +78,28 @@ export default async function HomePage() {
             <li key={category.id}>
               <Link
                 href={`/categories/${category.slug}`}
-                className="block h-full rounded-lg border border-border p-4 hover:bg-muted"
+                className="group flex h-full flex-col overflow-hidden rounded-lg border border-border hover:bg-muted"
               >
-                <span className="font-medium">{category.name}</span>
-                <span className="mt-1 line-clamp-2 block text-xs text-muted-foreground">
-                  {category.children.map((child) => child.name).join(", ")}
+                <span className="block aspect-[4/3] overflow-hidden bg-muted">
+                  {category.image_url ? (
+                    <img
+                      src={category.image_url}
+                      alt=""
+                      loading="lazy"
+                      decoding="async"
+                      className="size-full object-cover transition-transform duration-300 group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+                    />
+                  ) : (
+                    <span className="flex size-full items-center justify-center text-muted-foreground">
+                      <ImageIcon aria-hidden="true" className="size-8" strokeWidth={1.5} />
+                    </span>
+                  )}
+                </span>
+                <span className="block p-3">
+                  <span className="font-medium">{category.name}</span>
+                  <span className="mt-1 line-clamp-2 block text-xs text-muted-foreground">
+                    {category.children.map((child) => child.name).join(", ")}
+                  </span>
                 </span>
               </Link>
             </li>

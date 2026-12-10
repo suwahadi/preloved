@@ -3,6 +3,7 @@ import type { SitemapType } from "@preloved/shared";
 import type { InferResponseType } from "hono/client";
 import { cookies } from "next/headers";
 import { cache } from "react";
+import { CATEGORIES_CACHE_TAG } from "../cache-tags";
 import { currentPage, type ListingQuery } from "../listing-query";
 import { loadPageWindow, type WindowOutcome } from "../listing-window";
 import { isApiError, unwrap } from "./errors";
@@ -43,7 +44,9 @@ function notFoundOrThrow(error: unknown): null {
 
 export const loadCategories = cache(async (): Promise<CategoryNode[]> => {
   try {
-    const body = await unwrap(publicApi.categories.$get({}, { init: { next: { revalidate: 3600 } } }));
+    const body = await unwrap(
+      publicApi.categories.$get({}, { init: { next: { revalidate: 3600, tags: [CATEGORIES_CACHE_TAG] } } }),
+    );
     return body.data;
   } catch {
     return [];
