@@ -65,12 +65,10 @@ function OrderRow({ order, basePath }: { order: OrderSummary; basePath: string }
         </div>
         <p className="mt-1 line-clamp-2 text-sm font-medium">{order.product.title}</p>
         <p className="mt-0.5 font-mono text-xs text-muted-foreground">{order.order_number}</p>
-        <p className="flex flex-wrap gap-x-1.5 text-xs text-muted-foreground">
-          <span>{order.counterpart.name}</span>
-          <time dateTime={order.created_at} className="whitespace-nowrap">
-            {formatShortDateTimeWib(order.created_at)}
-          </time>
-        </p>
+        <p className="truncate text-xs text-muted-foreground">{order.counterpart.name}</p>
+        <time dateTime={order.created_at} className="block text-xs text-muted-foreground">
+          {formatShortDateTimeWib(order.created_at)}
+        </time>
       </div>
       <p className="shrink-0 text-sm font-semibold">{formatRupiah(order.total_amount)}</p>
     </Link>

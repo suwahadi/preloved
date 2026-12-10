@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { PrintButton } from "@/components/orders/print-button";
 import { loadInvoice } from "@/lib/api/orders";
 import { copy } from "@/lib/copy";
+import { paymentTypeLabel } from "@/lib/copy/payments";
 
 export const metadata: Metadata = {
   title: copy.orders.invoiceTitle,
@@ -12,16 +13,6 @@ export const metadata: Metadata = {
 };
 
 type Params = Promise<{ orderNumber: string }>;
-
-const paymentLabels: Record<string, string> = {
-  bank_transfer: "Transfer bank (VA)",
-  echannel: "Mandiri Bill",
-  qris: "QRIS",
-  gopay: "GoPay",
-  shopeepay: "ShopeePay",
-  credit_card: "Kartu kredit",
-  cstore: "Gerai retail",
-};
 
 export default async function InvoicePage({ params }: { params: Params }) {
   const { orderNumber } = await params;
@@ -71,12 +62,12 @@ export default async function InvoicePage({ params }: { params: Params }) {
             <dt className="font-semibold">{copy.orders.paidAt}</dt>
             <dd>{formatDateTimeWib(invoice.paid_at)}</dd>
           </div>
-          <div>
-            <dt className="font-semibold">{copy.orders.paymentMethod}</dt>
-            <dd>
-              {invoice.payment_type ? (paymentLabels[invoice.payment_type] ?? invoice.payment_type) : "-"}
-            </dd>
-          </div>
+          {invoice.payment_type ? (
+            <div>
+              <dt className="font-semibold">{copy.orders.paymentMethod}</dt>
+              <dd>{paymentTypeLabel(invoice.payment_type)}</dd>
+            </div>
+          ) : null}
         </dl>
         <table className="w-full text-sm">
           <thead>

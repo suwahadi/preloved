@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { describeUserAgent } from "../components/account/sessions-list";
-import { parseMarkdown, safeHref } from "../lib/markdown";
+import { parseMarkdown, safeHref, withoutLeadingTitle } from "../lib/markdown";
 import {
   activeNavKey,
   loginHref,
@@ -109,6 +109,13 @@ describe("markdown", () => {
       { type: "list", ordered: false, items: ["satu", "dua"] },
       { type: "list", ordered: true, items: ["pertama", "kedua"] },
     ]);
+  });
+
+  test("drops a leading heading that repeats the page title", () => {
+    const blocks = parseMarkdown("# Syarat &  Ketentuan\n\nIsi.");
+    expect(withoutLeadingTitle(blocks, "Syarat & Ketentuan")).toEqual([{ type: "paragraph", text: "Isi." }]);
+    expect(withoutLeadingTitle(blocks, "Kebijakan Privasi")).toEqual(blocks);
+    expect(withoutLeadingTitle(parseMarkdown("## Syarat & Ketentuan"), "Syarat & Ketentuan")).toHaveLength(1);
   });
 
   test("blocks unsafe link protocols", () => {

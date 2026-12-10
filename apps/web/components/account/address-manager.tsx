@@ -291,16 +291,18 @@ export function AddressManager({ addresses, provinces }: { addresses: Address[];
             </li>
           ) : (
             <li key={address.id} className="rounded-lg border border-border p-4 text-sm">
-              <div className="flex flex-wrap items-center gap-2">
-                <p className="font-semibold">{address.label}</p>
-                {address.is_default_shipping ? (
-                  <StatusBadge tone="info">{copy.addresses.defaultShipping}</StatusBadge>
-                ) : null}
-                {address.is_default_origin ? (
-                  <StatusBadge tone="info">{copy.addresses.defaultOrigin}</StatusBadge>
-                ) : null}
-              </div>
-              <p className="mt-1">
+              <p className="font-semibold">{address.label}</p>
+              {address.is_default_shipping || address.is_default_origin ? (
+                <div className="mt-1.5 flex flex-wrap gap-2">
+                  {address.is_default_shipping ? (
+                    <StatusBadge tone="info">{copy.addresses.defaultShipping}</StatusBadge>
+                  ) : null}
+                  {address.is_default_origin ? (
+                    <StatusBadge tone="info">{copy.addresses.defaultOrigin}</StatusBadge>
+                  ) : null}
+                </div>
+              ) : null}
+              <p className="mt-2">
                 {address.recipient_name} · {address.phone}
               </p>
               <p className="text-muted-foreground">

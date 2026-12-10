@@ -27,7 +27,7 @@ export async function LegalPage({ type, title }: { type: LegalType; title: strin
         {copy.legal.version(document.version, formatDateWib(document.published_at))}
       </p>
       <div className="mt-8">
-        <Markdown source={document.content_md} />
+        <Markdown source={document.content_md} omitTitle={title} />
       </div>
     </article>
   );

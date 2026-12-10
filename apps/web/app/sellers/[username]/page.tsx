@@ -91,7 +91,7 @@ export default async function SellerPage({
               {copy.seller.editProfile}
             </Link>
           ) : (
-            <div className="flex flex-wrap items-start gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <FollowButton
                 username={seller.username}
                 initialFollowing={seller.is_following}
@@ -101,13 +101,18 @@ export default async function SellerPage({
               {me ? (
                 <>
                   <BlockButton userId={seller.id} initialBlocked={blockedIds.has(seller.id)} size="sm" />
-                  <ReportButton targetType="user" targetId={seller.id} compact />
+                  <ReportButton
+                    targetType="user"
+                    targetId={seller.id}
+                    compact
+                    className="size-10 justify-center rounded-md hover:bg-muted sm:size-8"
+                  />
                 </>
               ) : null}
             </div>
           )}
         </div>
-        <dl className="mt-6 grid grid-cols-3 gap-3 rounded-lg border border-border p-4 text-center text-sm sm:max-w-lg">
+        <dl className="mt-6 grid grid-cols-3 divide-x divide-border rounded-lg border border-border py-4 text-center text-sm">
           <div>
             <dt className="text-muted-foreground">{copy.seller.listings}</dt>
             <dd className="text-lg font-semibold">{seller.active_listing_count}</dd>
@@ -118,10 +123,16 @@ export default async function SellerPage({
           </div>
           <div>
             <dt className="text-muted-foreground">{copy.seller.reviews}</dt>
-            <dd className="text-lg font-semibold">
-              {seller.rating_average !== null ? seller.rating_average.toFixed(1) : "–"}
-              <span className="text-xs font-normal text-muted-foreground"> ({seller.rating_count})</span>
-            </dd>
+            {seller.rating_average !== null && seller.rating_count > 0 ? (
+              <dd className="text-lg font-semibold">
+                {seller.rating_average.toFixed(1)}
+                <span className="text-xs font-normal text-muted-foreground"> ({seller.rating_count})</span>
+              </dd>
+            ) : (
+              <dd className="flex h-7 items-center justify-center text-sm text-muted-foreground">
+                {copy.seller.noRatingYet}
+              </dd>
+            )}
           </div>
         </dl>
       </section>

@@ -141,7 +141,7 @@ export function OrderDetailView({
       </section>
       <section aria-labelledby="order-amounts" className="rounded-lg border border-border p-4">
         <h2 id="order-amounts" className="mb-2 font-semibold">
-          {copy.orders.total}
+          {copy.orders.paymentBreakdown}
         </h2>
         <dl className="grid grid-cols-[1fr_auto] gap-y-1 text-sm">
           <Row label={copy.orders.itemPrice} value={formatRupiah(order.item_price)} />

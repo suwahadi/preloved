@@ -72,8 +72,13 @@ export function ProductCard({
             {product.title}
           </Link>
         </h3>
-        <p className="text-xs text-muted-foreground">
-          {[product.size.label, conditionLabels[product.condition], product.brand.name].join(" · ")}
+        <p className="flex flex-wrap gap-x-1 text-xs text-muted-foreground">
+          {[product.size.label, conditionLabels[product.condition], product.brand.name].map((part, index) => (
+            <span key={part} className="max-w-full truncate">
+              {index > 0 ? "· " : ""}
+              {part}
+            </span>
+          ))}
         </p>
         {location ? <p className="text-xs text-muted-foreground">{location}</p> : null}
       </div>

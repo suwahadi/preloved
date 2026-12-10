@@ -122,10 +122,28 @@ function withOccurrenceKeys(items: string[]): { id: string; value: string }[] {
   });
 }
 
-export function Markdown({ source }: { source: string }) {
+function normalizeTitle(value: string): string {
+  return value.trim().replace(/\s+/g, " ").toLocaleLowerCase("id-ID");
+}
+
+export function withoutLeadingTitle(blocks: MarkdownBlock[], title: string): MarkdownBlock[] {
+  const [first, ...rest] = blocks;
+  if (
+    first?.type === "heading" &&
+    first.level === 1 &&
+    normalizeTitle(first.text) === normalizeTitle(title)
+  ) {
+    return rest;
+  }
+  return blocks;
+}
+
+export function Markdown({ source, omitTitle }: { source: string; omitTitle?: string }) {
+  const parsed = parseMarkdown(source);
+  const blocks = omitTitle ? withoutLeadingTitle(parsed, omitTitle) : parsed;
   return (
     <div className="flex flex-col gap-3 leading-relaxed">
-      {parseMarkdown(source).map((block, index) => {
+      {blocks.map((block, index) => {
         const key = `${block.type}-${index}`;
         if (block.type === "heading") {
           const Tag = `h${Math.min(block.level + 1, 4)}` as "h2" | "h3" | "h4";

@@ -14,14 +14,14 @@ export function SiteFooter({ mobileNavSpace }: { mobileNavSpace: boolean }) {
         <p>
           © {new Date().getFullYear()} {copy.common.appName}
         </p>
-        <nav aria-label="Tautan legal" className="flex flex-wrap gap-x-4 gap-y-2">
-          <Link href="/terms" className="hover:text-foreground">
+        <nav aria-label="Tautan legal" className="-my-2 flex flex-wrap gap-x-4">
+          <Link href="/terms" className="py-2 hover:text-foreground">
             {copy.nav.terms}
           </Link>
-          <Link href="/privacy" className="hover:text-foreground">
+          <Link href="/privacy" className="py-2 hover:text-foreground">
             {copy.nav.privacy}
           </Link>
-          <Link href="/prohibited-items" className="hover:text-foreground">
+          <Link href="/prohibited-items" className="py-2 hover:text-foreground">
             {copy.nav.prohibitedItems}
           </Link>
         </nav>

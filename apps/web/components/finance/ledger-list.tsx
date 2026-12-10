@@ -72,7 +72,7 @@ export function LedgerList({ initial, bucket }: { initial: LedgerPage; bucket: s
                   <time dateTime={entry.created_at} className="whitespace-nowrap">
                     {formatShortDateTimeWib(entry.created_at)}
                   </time>
-                  {entry.order_number ? (
+                  {entry.order_number && !entry.description.includes(entry.order_number) ? (
                     <span className="whitespace-nowrap font-mono">{entry.order_number}</span>
                   ) : null}
                 </p>
