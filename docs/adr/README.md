@@ -37,5 +37,6 @@
 | [0033](0033-audit-ulang-kerapian-desktop-mobile.md) | Audit ulang kerapian desktop dan mobile |
 | [0034](0034-temuan-opsional-form-produk-dan-lainnya.md) | Temuan opsional: form produk, bintang, ukuran admin, listing penjual, toolbar katalog |
 | [0035](0035-numberfield-uang-dan-konteks-stream-stabil.md) | NumberField untuk field uang lain dan konteks stream yang stabil |
+| [0036](0036-admin-mobile-filter-dropdown-dan-kartu-klik.md) | Admin mobile: filter dropdown, kartu yang bisa diklik, dan form Tolak |
 
 Format: konteks singkat, keputusan, konsekuensi. Tambahkan file baru dengan nomor berikutnya.
