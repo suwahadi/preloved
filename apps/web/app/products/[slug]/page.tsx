@@ -1,4 +1,5 @@
 import { conditionLabels, formatDateWib, formatRupiah, genderLabels } from "@preloved/shared";
+import { ShoppingBag } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -9,6 +10,7 @@ import { ProductGallery } from "@/components/catalog/product-gallery";
 import { ProductViewBeacon } from "@/components/catalog/product-view-beacon";
 import { RecentlyViewed } from "@/components/catalog/recently-viewed";
 import { SellerSummary } from "@/components/catalog/seller-summary";
+import { ShareButton } from "@/components/catalog/share-button";
 import { StartChatButtons } from "@/components/chat/start-chat-buttons";
 import { ReportButton } from "@/components/moderation/report-button";
 import { JsonLd } from "@/components/seo/json-ld";
@@ -165,6 +167,7 @@ export default async function ProductPage({ params }: { params: Params }) {
                     }
                     className={buttonVariants({ className: "w-full sm:w-auto" })}
                   >
+                    <ShoppingBag aria-hidden="true" className="size-4" />
                     {copy.checkout.buyNow}
                   </Link>
                 ) : null}
@@ -178,13 +181,19 @@ export default async function ProductPage({ params }: { params: Params }) {
                 />
               </>
             ) : null}
-            <FavoriteButton
-              productId={product.id}
-              initialFavorited={product.is_favorited}
-              initialCount={product.favorite_count}
-              signedIn={Boolean(me)}
-              className="h-10 self-start rounded-md border border-border bg-background px-3 text-sm shadow-none hover:bg-muted sm:self-auto"
-            />
+            <div data-product-quick-actions="" className="flex items-center gap-2 self-end sm:self-auto">
+              <FavoriteButton
+                productId={product.id}
+                initialFavorited={product.is_favorited}
+                initialCount={product.favorite_count}
+                signedIn={Boolean(me)}
+                className="h-10 rounded-md border border-border bg-background px-3 text-sm shadow-none hover:bg-muted"
+              />
+              <ShareButton
+                title={product.title}
+                className="size-10 rounded-md border border-border bg-background hover:bg-muted"
+              />
+            </div>
           </div>
           <section aria-labelledby="details-title">
             <h2 id="details-title" className="text-base font-semibold">

@@ -1,6 +1,6 @@
 "use client";
 
-import { MessageCircle } from "lucide-react";
+import { Handshake, MessageCircle } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -42,6 +42,7 @@ export function StartChatButtons({
             href={loginHref(withIntent(productPath, "offer", productId))}
             className={buttonVariants({ variant: "outline", className: responsiveButtonClass })}
           >
+            <Handshake aria-hidden="true" className="size-4" />
             {copy.inbox.makeOffer}
           </Link>
         ) : null}
@@ -73,6 +74,7 @@ export function StartChatButtons({
             disabled={start.pending}
             onClick={() => open(true)}
           >
+            <Handshake aria-hidden="true" className="size-4" />
             {copy.inbox.makeOffer}
           </Button>
         ) : null}

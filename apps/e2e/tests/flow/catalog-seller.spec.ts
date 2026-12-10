@@ -52,6 +52,13 @@ async function expectSimpleCards(page: Page): Promise<void> {
     const info = card.locator("[data-card-prices]").locator("..");
     await expect(info.locator(":scope > *")).toHaveCount(3);
     await expect(info.locator(":scope > h3")).toHaveCount(1);
+    const cardBox = await card.boundingBox();
+    const heartBox = await card.getByRole("button", { name: /wishlist/ }).boundingBox();
+    expect(cardBox && heartBox).toBeTruthy();
+    if (cardBox && heartBox) {
+      expect(heartBox.y - cardBox.y).toBeLessThan(16);
+      expect(cardBox.x + cardBox.width - (heartBox.x + heartBox.width)).toBeLessThan(16);
+    }
     const condition = ((await card.locator("[data-card-condition]").textContent()) ?? "").trim();
     expect(conditions).toContain(condition);
     const prices = card.locator("[data-card-prices]");
@@ -78,6 +85,65 @@ test("kartu produk ringkas: harga dan harga coret sebaris, judul, kondisi", asyn
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   expect(overflow).toBeLessThanOrEqual(0);
   await shot(page, "02-kartu-mobile", false);
+});
+
+test("aksi detail produk: ikon Beli dan Tawar, wishlist dan bagikan rata kanan di mobile", async ({
+  browser,
+}) => {
+  const context = await browser.newContext({
+    viewport: { width: 375, height: 812 },
+    permissions: ["clipboard-read", "clipboard-write"],
+  });
+  await context.addInitScript(() => {
+    Object.defineProperty(navigator, "share", { value: undefined, configurable: true });
+  });
+  const page = await context.newPage();
+  const result = await apiCall<{ data: SearchItem[] }>(page.request, "GET", "/search?sort=newest&limit=60");
+  let slug: string | null = null;
+  for (const item of result.data.filter((product) => product.status === "active")) {
+    const detail = await apiCall<{ data: { is_negotiable: boolean; seller: { on_vacation: boolean } } }>(
+      page.request,
+      "GET",
+      `/products/${item.slug}`,
+    );
+    if (detail.data.is_negotiable && !detail.data.seller.on_vacation) {
+      slug = item.slug;
+      break;
+    }
+  }
+  if (!slug) throw new Error("tidak ada produk aktif yang bisa ditawar");
+  await page.goto(`/products/${slug}`);
+
+  await expect(
+    page.getByRole("link", { name: "Beli sekarang" }).locator("svg.lucide-shopping-bag"),
+  ).toHaveCount(1);
+  await expect(page.getByRole("link", { name: "Tawar" }).locator("svg.lucide-handshake")).toHaveCount(1);
+
+  const quick = page.locator("[data-product-quick-actions]");
+  const heart = quick.getByRole("button", { name: /wishlist/ });
+  const share = quick.getByRole("button", { name: "Bagikan" });
+  const heartBox = await heart.boundingBox();
+  const shareBox = await share.boundingBox();
+  const mainBox = await page.getByRole("link", { name: "Beli sekarang" }).boundingBox();
+  expect(heartBox && shareBox && mainBox).toBeTruthy();
+  if (heartBox && shareBox && mainBox) {
+    expect(shareBox.x).toBeGreaterThan(heartBox.x + heartBox.width);
+    expect(Math.abs(shareBox.x + shareBox.width - (mainBox.x + mainBox.width))).toBeLessThan(2);
+    expect(Math.abs(shareBox.y - heartBox.y)).toBeLessThan(2);
+  }
+  await quick.scrollIntoViewIfNeeded();
+  await shot(page, "07-aksi-detail-mobile", false);
+
+  await share.click();
+  await expect(page.getByText("Tautan produk disalin.")).toBeVisible();
+  const copied = await page.evaluate(() => navigator.clipboard.readText());
+  expect(copied).toBe(new URL(`/products/${slug}`, page.url()).toString());
+
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.reload();
+  await page.getByRole("link", { name: "Beli sekarang" }).scrollIntoViewIfNeeded();
+  await shot(page, "08-aksi-detail-desktop", false);
+  await context.close();
 });
 
 test("info penjual di detail produk: nama, ulasan, kota", async ({ page }) => {
