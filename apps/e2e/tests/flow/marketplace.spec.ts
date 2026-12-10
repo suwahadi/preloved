@@ -217,11 +217,15 @@ test("alur lengkap: daftar, jual, nego, bayar, kirim, ulasan, tarik saldo, admin
 
   await test.step("penjual mengirim pesanan", async () => {
     await sellerPage.goto(`/dashboard/orders/${orderNumber}`);
-    await sellerPage.getByLabel("Kurir").selectOption({ label: "JNE" });
-    await sellerPage.getByLabel("Nomor resi").fill(`JNE${suffix.toUpperCase()}01`);
-    await shot(sellerPage, "input-resi");
+    await expect(sellerPage.getByRole("heading", { name: "Siap dikirim" })).toBeVisible();
     await sellerPage.getByRole("button", { name: "Kirim pesanan" }).click();
-    await expect(sellerPage.getByText(/Nomor resi:/)).toBeVisible();
+    const shipSheet = sellerPage.getByRole("dialog");
+    await shipSheet.getByLabel("Kurir").selectOption({ label: "JNE" });
+    await shipSheet.getByLabel("Nomor resi").fill(`JNE${suffix.toUpperCase()}01`);
+    await shot(sellerPage, "input-resi");
+    await shipSheet.getByRole("button", { name: "Kirim pesanan" }).click();
+    await expect(sellerPage.getByRole("heading", { name: "Pesanan dikirim" })).toBeVisible();
+    await expect(sellerPage.getByText(`JNE${suffix.toUpperCase()}01`)).toBeVisible();
   });
 
   await test.step("pembeli konfirmasi terima dan memberi ulasan", async () => {

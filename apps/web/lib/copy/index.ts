@@ -288,13 +288,37 @@ export const copy = {
     category: "Kategori",
     location: "Lokasi",
     shipping: "Ongkir",
-    description: "Deskripsi",
-    details: "Detail produk",
+    details: "Detail",
+    uploaded: "Diunggah",
+    protection: {
+      title: "Garansi pembelian",
+      summary: "Dana ditahan sampai pesanan selesai. Ada masalah? Ajukan komplain untuk refund.",
+      sheetTitle: "Cara kerja garansi pembelian",
+      points: [
+        {
+          title: "Dana ditahan Preloved",
+          body: "Pembayaran kamu tidak langsung diteruskan ke penjual. Dana baru diteruskan setelah pesanan selesai.",
+        },
+        {
+          title: "Penjual wajib kirim tepat waktu",
+          body: "Jika penjual tidak memasukkan resi sebelum batas waktu, pesanan batal otomatis dan dana kembali ke saldo kamu.",
+        },
+        {
+          title: "Cek barang sebelum konfirmasi",
+          body: "Klik Pesanan diterima jika barang sesuai. Jika tidak ada tindakan, pesanan selesai otomatis sesuai batas waktu di halaman pesanan.",
+        },
+        {
+          title: "Ajukan komplain jika ada masalah",
+          body: "Barang tidak sesuai, cacat, palsu, salah kirim, atau tidak sampai? Ajukan komplain dengan bukti sebelum pesanan selesai. Admin meninjau dan memutuskan refund penuh, refund sebagian, atau dana diteruskan ke penjual.",
+        },
+      ],
+      note: "Refund masuk ke saldo Preloved dan bisa ditarik ke rekening kamu.",
+      terms: "Baca Syarat & Ketentuan",
+    },
     negotiable: "Bisa nego",
     notNegotiable: "Harga pas",
     views: (count: number) => `${count.toLocaleString("id-ID")} kali dilihat`,
     favorites: (count: number) => `${count.toLocaleString("id-ID")} orang menyimpan`,
-    publishedAt: (date: string) => `Diunggah ${date}`,
     soldNotice: "Produk ini sudah terjual. Lihat produk serupa di bawah.",
     reservedNotice: "Produk ini sedang dalam transaksi pembeli lain.",
     vacationNotice: (date: string) =>
@@ -743,8 +767,16 @@ export const copy = {
     resi: "Resi",
     chat: "Chat",
     chatSeller: "Chat penjual",
+    chatBuyer: "Chat pembeli",
     moreActions: "Aksi lainnya",
     complain: "Ajukan komplain",
+    complainTitle: "Ada masalah dengan barang?",
+    complainBody: (date: string) => `Ajukan komplain sebelum ${date}. Dana ditahan sampai komplain selesai.`,
+    complainLater: "Bisa diajukan setelah pesanan dikirim.",
+    complainOpened: "Komplain sudah diajukan.",
+    complainClosed: "Masa komplain sudah berakhir.",
+    complainUnavailable: "Tidak tersedia untuk pesanan ini.",
+    cancelSellerTitle: "Batalkan pesanan",
     buyerStatus: {
       pending_payment: { title: "Menunggu pembayaran", body: (date: string) => `Bayar sebelum ${date}.` },
       paid: { title: "Pesanan dibayar", body: "Penjual sedang menyiapkan pengiriman." },
@@ -761,6 +793,36 @@ export const copy = {
       partially_refunded: {
         title: "Dana dikembalikan sebagian",
         body: "Sebagian dana dikembalikan ke saldo kamu.",
+      },
+    },
+    sellerStatus: {
+      pending_payment: {
+        title: "Menunggu pembayaran",
+        body: (date: string) => `Pesanan batal otomatis jika pembeli tidak membayar sebelum ${date}.`,
+      },
+      paid: {
+        title: "Siap dikirim",
+        body: (date: string | null) =>
+          date
+            ? `Kirim barang lalu input nomor resi sebelum ${date}.`
+            : "Kirim barang lalu input nomor resi.",
+      },
+      shipped: { title: "Pesanan dikirim", body: "Menunggu pembeli menerima barang." },
+      disputed: {
+        title: "Komplain diproses",
+        body: "Pembeli mengajukan komplain. Beri tanggapan di halaman sengketa.",
+      },
+      completed: { title: "Pesanan selesai", body: "Dana pesanan sudah diteruskan ke saldo kamu." },
+      cancelled: { title: "Pesanan dibatalkan", body: "Pesanan ini sudah dibatalkan." },
+      expired: { title: "Pesanan kedaluwarsa", body: "Pembeli tidak membayar sampai batas waktu." },
+      late_paid: {
+        title: "Pembayaran terlambat",
+        body: "Pembayaran pembeli masuk setelah batas waktu dan sudah dikembalikan ke pembeli.",
+      },
+      refunded: { title: "Dana dikembalikan ke pembeli", body: "Komplain selesai dengan refund penuh." },
+      partially_refunded: {
+        title: "Refund sebagian",
+        body: "Komplain selesai dengan refund sebagian ke pembeli.",
       },
     },
   },

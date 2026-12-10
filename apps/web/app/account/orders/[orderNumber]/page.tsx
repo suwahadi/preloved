@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
-import { BuyerOrderView } from "@/components/orders/buyer-order-view";
+import { OrderView } from "@/components/orders/order-view";
 import { LiveRefresh } from "@/components/realtime/live-refresh";
 import { loadOrder } from "@/lib/api/orders";
 import { copy } from "@/lib/copy";
@@ -20,7 +20,7 @@ export default async function BuyerOrderPage({ params }: { params: Params }) {
   return (
     <>
       <LiveRefresh events={["order.updated"]} />
-      <BuyerOrderView order={order} />
+      <OrderView order={order} />
     </>
   );
 }

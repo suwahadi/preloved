@@ -1,14 +1,12 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
-import { DashboardShell } from "@/components/account/account-nav";
-import { OrderDetailView } from "@/components/orders/order-detail-view";
-import { SellerActions } from "@/components/orders/seller-actions";
+import { OrderView } from "@/components/orders/order-view";
 import { LiveRefresh } from "@/components/realtime/live-refresh";
 import { loadOrder } from "@/lib/api/orders";
 import { copy } from "@/lib/copy";
 
 export const metadata: Metadata = {
-  title: copy.orders.incoming,
+  title: copy.orders.detailTitle,
   robots: { index: false, follow: false },
 };
 
@@ -20,9 +18,9 @@ export default async function SellerOrderPage({ params }: { params: Params }) {
   if (!order) notFound();
   if (order.role === "buying") redirect(`/account/orders/${order.order_number}`);
   return (
-    <DashboardShell active="/dashboard/orders" title={order.product.title}>
+    <>
       <LiveRefresh events={["order.updated"]} />
-      <OrderDetailView order={order} actions={<SellerActions order={order} />} />
-    </DashboardShell>
+      <OrderView order={order} />
+    </>
   );
 }

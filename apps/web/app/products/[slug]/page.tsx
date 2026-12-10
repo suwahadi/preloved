@@ -1,5 +1,5 @@
-import { conditionLabels, formatDateWib, formatRupiah, genderLabels } from "@preloved/shared";
-import { ShoppingBag } from "lucide-react";
+import { conditionLabels, formatDateWib, formatRupiah, formatTimeAgo, genderLabels } from "@preloved/shared";
+import { ChevronRight, ShoppingBag } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -8,6 +8,7 @@ import { FavoriteButton } from "@/components/catalog/favorite-button";
 import { ProductRow } from "@/components/catalog/product-card";
 import { ProductGallery } from "@/components/catalog/product-gallery";
 import { ProductViewBeacon } from "@/components/catalog/product-view-beacon";
+import { PurchaseProtection } from "@/components/catalog/purchase-protection";
 import { RecentlyViewed } from "@/components/catalog/recently-viewed";
 import { SellerSummary } from "@/components/catalog/seller-summary";
 import { ShareButton } from "@/components/catalog/share-button";
@@ -24,6 +25,8 @@ import { breadcrumbJsonLd } from "@/lib/listing-seo";
 import { loginHref } from "@/lib/navigation";
 
 type Params = Promise<{ slug: string }>;
+
+type DetailRow = { label: string; value: string; href?: string; swatch?: string | null };
 
 function productJsonLd(product: ProductDetail) {
   const isNew = product.condition === "new_with_tags" || product.condition === "new_without_tags";
@@ -91,18 +94,42 @@ export default async function ProductPage({ params }: { params: Params }) {
     { name: product.title, path: `/products/${product.slug}` },
   ];
   const location = [product.location.city, product.location.province].filter(Boolean).join(", ");
-  const facts: Array<[string, string]> = [
-    [copy.product.condition, conditionLabels[product.condition]],
-    [copy.product.size, product.size.label],
-    [copy.product.brand, product.brand.name],
-    [copy.product.color, product.color.name],
-    [copy.product.gender, genderLabels[product.gender]],
-    [copy.product.category, product.category.name],
-    [copy.product.styles, product.styles.map((style) => style.name).join(", ")],
-    ...(product.weight_grams
-      ? [[copy.product.weight, `${product.weight_grams} gram`] as [string, string]]
+  const facts: DetailRow[] = [
+    { label: copy.product.brand, value: product.brand.name, href: `/brands/${product.brand.slug}` },
+    {
+      label: copy.product.category,
+      value: product.category.name,
+      href: `/categories/${product.category.slug}`,
+    },
+    { label: copy.product.size, value: product.size.label, href: `/search?size=${product.size.slug}` },
+    {
+      label: copy.product.condition,
+      value: conditionLabels[product.condition],
+      href: `/search?condition=${product.condition}`,
+    },
+    {
+      label: copy.product.color,
+      value: product.color.name,
+      href: `/search?color=${product.color.slug}`,
+      swatch: product.color.hex,
+    },
+    ...(product.styles.length > 0
+      ? [
+          {
+            label: copy.product.styles,
+            value: product.styles.map((style) => style.name).join(", "),
+            href: `/search?style=${product.styles.map((style) => style.slug).join(",")}`,
+          },
+        ]
       : []),
-    ...(location ? [[copy.product.location, location] as [string, string]] : []),
+    { label: copy.product.gender, value: genderLabels[product.gender] },
+    ...(product.weight_grams
+      ? [{ label: copy.product.weight, value: `${product.weight_grams.toLocaleString("id-ID")} gram` }]
+      : []),
+    ...(location ? [{ label: copy.product.location, value: location }] : []),
+    ...(product.published_at
+      ? [{ label: copy.product.uploaded, value: formatTimeAgo(product.published_at) }]
+      : []),
   ];
   const firstImage = product.images[0];
   return (
@@ -195,37 +222,42 @@ export default async function ProductPage({ params }: { params: Params }) {
               />
             </div>
           </div>
-          <section aria-labelledby="details-title">
+          <section aria-labelledby="details-title" className="flex flex-col gap-4">
             <h2 id="details-title" className="text-base font-semibold">
               {copy.product.details}
             </h2>
-            <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-6 gap-y-1.5 text-sm">
-              {facts.map(([label, value]) => (
-                <div key={label} className="contents">
-                  <dt className="text-muted-foreground">{label}</dt>
-                  <dd>
-                    {label === copy.product.brand ? (
-                      <Link href={`/brands/${product.brand.slug}`} className="hover:underline">
-                        {value}
+            <div className="flex flex-col gap-2">
+              <p className="whitespace-pre-line text-sm leading-relaxed">{product.description}</p>
+              <p className="text-xs text-muted-foreground">{copy.product.views(product.view_count)}</p>
+            </div>
+            <dl data-product-facts="" className="divide-y divide-border border-y border-border text-sm">
+              {facts.map((fact) => (
+                <div key={fact.label} className="relative flex items-center justify-between gap-4 py-3">
+                  <dt className="shrink-0 text-muted-foreground">{fact.label}</dt>
+                  <dd className="flex min-w-0 items-center justify-end gap-2 text-right font-medium">
+                    {fact.swatch ? (
+                      <span
+                        aria-hidden="true"
+                        className="size-3.5 shrink-0 rounded-full border border-border"
+                        style={{ backgroundColor: fact.swatch }}
+                      />
+                    ) : null}
+                    {fact.href ? (
+                      <Link
+                        href={fact.href}
+                        className="flex min-w-0 items-center gap-1 after:absolute after:inset-0 hover:underline"
+                      >
+                        <span className="truncate">{fact.value}</span>
+                        <ChevronRight aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
                       </Link>
                     ) : (
-                      value
+                      <span className="truncate">{fact.value}</span>
                     )}
                   </dd>
                 </div>
               ))}
             </dl>
-          </section>
-          <section aria-labelledby="description-title">
-            <h2 id="description-title" className="text-base font-semibold">
-              {copy.product.description}
-            </h2>
-            <p className="mt-2 whitespace-pre-line text-sm leading-relaxed">{product.description}</p>
-            <p className="mt-3 text-xs text-muted-foreground">
-              {product.published_at ? copy.product.publishedAt(formatDateWib(product.published_at)) : null}
-              {" · "}
-              {copy.product.views(product.view_count)}
-            </p>
+            <PurchaseProtection />
           </section>
           <SellerSummary seller={product.seller_profile} />
           {me && !product.is_owner ? (

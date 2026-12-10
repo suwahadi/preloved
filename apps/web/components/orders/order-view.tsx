@@ -1,4 +1,4 @@
-import { formatDateTimeWib, formatRupiah, type OrderStatus } from "@preloved/shared";
+import { formatCompactDateTimeWib, formatRupiah, type OrderStatus } from "@preloved/shared";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { Avatar } from "@/components/catalog/avatar";
@@ -9,9 +9,10 @@ import type { OrderDetail } from "@/lib/api/order-types";
 import { copy } from "@/lib/copy";
 import { cn } from "@/lib/utils";
 import { AddressPreview } from "./address-preview";
-import { BuyerOrderBar } from "./buyer-actions";
-import { ChatSellerButton } from "./chat-seller-button";
+import { BuyerOrderBar, DisputeLauncher } from "./buyer-actions";
+import { OrderChatButton } from "./order-chat";
 import { ReviewForm } from "./review-form";
+import { SellerOrderBar } from "./seller-actions";
 import { type IllustrationIcon, type IllustrationTone, StatusIllustration } from "./status-illustration";
 
 const visuals: Record<OrderStatus, { tone: IllustrationTone; icon: IllustrationIcon }> = {
@@ -27,21 +28,54 @@ const visuals: Record<OrderStatus, { tone: IllustrationTone; icon: IllustrationI
   partially_refunded: { tone: "neutral", icon: "check" },
 };
 
-function statusBody(order: OrderDetail): string {
+function autoCompleteNote(order: OrderDetail): string {
+  return order.auto_complete_at
+    ? ` ${copy.orders.autoComplete(formatCompactDateTimeWib(order.auto_complete_at))}`
+    : "";
+}
+
+function cancelNote(order: OrderDetail, fallback: string): string {
+  return order.cancel_reason_label ? copy.orders.cancelledReason(order.cancel_reason_label) : fallback;
+}
+
+function buyerStatus(order: OrderDetail): { title: string; body: string } {
   const text = copy.orders.buyerStatus;
   switch (order.status) {
     case "pending_payment":
-      return text.pending_payment.body(formatDateTimeWib(order.payment_expires_at));
+      return {
+        title: text.pending_payment.title,
+        body: text.pending_payment.body(formatCompactDateTimeWib(order.payment_expires_at)),
+      };
     case "shipped":
-      return order.auto_complete_at
-        ? `${text.shipped.body} ${copy.orders.autoComplete(formatDateTimeWib(order.auto_complete_at))}`
-        : text.shipped.body;
+      return { title: text.shipped.title, body: `${text.shipped.body}${autoCompleteNote(order)}` };
     case "cancelled":
-      return order.cancel_reason_label
-        ? copy.orders.cancelledReason(order.cancel_reason_label)
-        : text.cancelled.body;
+      return { title: text.cancelled.title, body: cancelNote(order, text.cancelled.body) };
     default:
-      return text[order.status].body;
+      return text[order.status];
+  }
+}
+
+function sellerStatus(order: OrderDetail): { title: string; body: string } {
+  const text = copy.orders.sellerStatus;
+  switch (order.status) {
+    case "pending_payment":
+      return {
+        title: text.pending_payment.title,
+        body: text.pending_payment.body(formatCompactDateTimeWib(order.payment_expires_at)),
+      };
+    case "paid":
+      return {
+        title: text.paid.title,
+        body: text.paid.body(
+          order.ship_deadline_at ? formatCompactDateTimeWib(order.ship_deadline_at) : null,
+        ),
+      };
+    case "shipped":
+      return { title: text.shipped.title, body: `${text.shipped.body}${autoCompleteNote(order)}` };
+    case "cancelled":
+      return { title: text.cancelled.title, body: cancelNote(order, text.cancelled.body) };
+    default:
+      return text[order.status];
   }
 }
 
@@ -103,16 +137,40 @@ function InfoRow({ label, children }: { label: string; children: ReactNode }) {
   );
 }
 
-export function BuyerOrderView({ order }: { order: OrderDetail }) {
+function PartySection({ order, isSeller }: { order: OrderDetail; isSeller: boolean }) {
+  const party = isSeller ? order.buyer : order.seller;
+  const city = isSeller ? (order.shipping_address?.city_name ?? null) : order.origin_city;
+  return (
+    <FocusSection title={isSeller ? copy.orders.buyer : copy.orders.seller} labelId="order-party">
+      <div className="flex items-center gap-3">
+        <Avatar name={party.name} url={party.avatar_url} size={44} />
+        <div className="flex min-w-0 flex-1 flex-col text-sm">
+          {party.username && !isSeller ? (
+            <Link href={`/sellers/${party.username}`} className="truncate font-medium hover:underline">
+              {party.name}
+            </Link>
+          ) : (
+            <span className="truncate font-medium">{party.name}</span>
+          )}
+          {city ? <span className="truncate text-muted-foreground">{city}</span> : null}
+        </div>
+        <OrderChatButton orderNumber={order.order_number} />
+      </div>
+    </FocusSection>
+  );
+}
+
+export function OrderView({ order }: { order: OrderDetail }) {
+  const isSeller = order.role === "selling";
   const visual = visuals[order.status];
-  const title = copy.orders.buyerStatus[order.status].title;
+  const status = isSeller ? sellerStatus(order) : buyerStatus(order);
   const address = order.shipping_address;
   const comparePrice = order.product.compare_price;
   return (
     <FocusPage
       title={copy.orders.detailTitle}
-      backHref="/account/orders"
-      bar={<BuyerOrderBar order={order} />}
+      backHref={isSeller ? "/dashboard/orders" : "/account/orders"}
+      bar={isSeller ? <SellerOrderBar order={order} /> : <BuyerOrderBar order={order} />}
     >
       <FocusSection className="flex flex-col gap-5">
         <OrderStepper reached={reachedSteps(order)} />
@@ -120,19 +178,21 @@ export function BuyerOrderView({ order }: { order: OrderDetail }) {
           <StatusIllustration tone={visual.tone} icon={visual.icon} className="size-28" />
           <div className="flex flex-col gap-1">
             <h2 data-order-status-title="" className="text-lg font-semibold">
-              {title}
+              {status.title}
             </h2>
-            <p className="text-sm text-muted-foreground">{statusBody(order)}</p>
+            <p className="text-sm text-muted-foreground">{status.body}</p>
           </div>
         </div>
         <dl className="flex flex-col gap-2 border-t border-border pt-4">
-          <InfoRow label={copy.orders.purchaseDate}>{formatDateTimeWib(order.created_at)}</InfoRow>
+          <InfoRow label={copy.orders.purchaseDate}>
+            <span className="whitespace-nowrap">{formatCompactDateTimeWib(order.created_at)}</span>
+          </InfoRow>
           <InfoRow label={copy.orders.orderNumber}>
             <span className="font-mono">{order.order_number}</span>
           </InfoRow>
         </dl>
       </FocusSection>
-      {order.refunded_at && order.dispute?.refund_amount ? (
+      {order.refunded_at && order.dispute?.refund_amount && !isSeller ? (
         <Alert variant="success">{copy.orders.refunded(formatRupiah(order.dispute.refund_amount))}</Alert>
       ) : null}
       {order.dispute ? (
@@ -195,27 +255,19 @@ export function BuyerOrderView({ order }: { order: OrderDetail }) {
           </InfoRow>
         </dl>
       </FocusSection>
-      <FocusSection title={copy.orders.seller} labelId="order-seller">
-        <div className="flex items-center gap-3">
-          <Avatar name={order.seller.name} url={order.seller.avatar_url} size={44} />
-          <div className="flex min-w-0 flex-1 flex-col text-sm">
-            {order.seller.username ? (
-              <Link
-                href={`/sellers/${order.seller.username}`}
-                className="truncate font-medium hover:underline"
-              >
-                {order.seller.name}
-              </Link>
-            ) : (
-              <span className="truncate font-medium">{order.seller.name}</span>
-            )}
-            {order.origin_city ? (
-              <span className="truncate text-muted-foreground">{order.origin_city}</span>
-            ) : null}
+      {!isSeller && order.actions.dispute ? (
+        <FocusSection title={copy.orders.complainTitle} labelId="order-complain">
+          <div className="flex flex-col gap-3">
+            <p className="text-sm text-muted-foreground">
+              {copy.orders.complainBody(
+                order.auto_complete_at ? formatCompactDateTimeWib(order.auto_complete_at) : "",
+              )}
+            </p>
+            <DisputeLauncher orderNumber={order.order_number} />
           </div>
-          <ChatSellerButton productId={order.product.id} />
-        </div>
-      </FocusSection>
+        </FocusSection>
+      ) : null}
+      <PartySection order={order} isSeller={isSeller} />
       <FocusSection title={copy.orders.paymentBreakdown} labelId="order-amounts">
         <dl className="flex flex-col gap-2">
           <InfoRow label={copy.orders.itemPrice}>
@@ -233,10 +285,21 @@ export function BuyerOrderView({ order }: { order: OrderDetail }) {
             <dt>{copy.orders.total}</dt>
             <dd>{formatRupiah(order.total_amount)}</dd>
           </div>
+          {isSeller && order.platform_fee_amount !== null ? (
+            <InfoRow
+              label={copy.orders.platformFee}
+            >{`− ${formatRupiah(order.platform_fee_amount)}`}</InfoRow>
+          ) : null}
+          {isSeller && order.seller_net_amount !== null ? (
+            <div className="flex items-start justify-between gap-4 border-t border-border pt-2 text-sm font-semibold">
+              <dt>{copy.orders.netAmount}</dt>
+              <dd className="text-primary">{formatRupiah(order.seller_net_amount)}</dd>
+            </div>
+          ) : null}
         </dl>
       </FocusSection>
       {order.review ? (
-        <FocusSection title={copy.reviews.yours} labelId="order-review">
+        <FocusSection title={isSeller ? copy.reviews.received : copy.reviews.yours} labelId="order-review">
           <p>
             <StarRating rating={order.review.rating} />
           </p>
@@ -252,7 +315,7 @@ export function BuyerOrderView({ order }: { order: OrderDetail }) {
         <div className="flex flex-col gap-2">
           {order.review_deadline_at ? (
             <p className="text-sm text-muted-foreground">
-              {copy.orders.reviewDeadline(formatDateTimeWib(order.review_deadline_at))}
+              {copy.orders.reviewDeadline(formatCompactDateTimeWib(order.review_deadline_at))}
             </p>
           ) : null}
           <ReviewForm orderNumber={order.order_number} />
