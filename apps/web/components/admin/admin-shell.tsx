@@ -1,3 +1,4 @@
+import type { LucideIcon } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { AdminNavigation, type AdminPath } from "@/components/admin/admin-nav";
@@ -145,13 +146,30 @@ export function Cell({ children, className }: { children: ReactNode; className?:
   return <td className={cn("px-3 py-2 align-top", className)}>{children}</td>;
 }
 
-export function StatGrid({ items }: { items: ReadonlyArray<{ label: string; value: ReactNode }> }) {
+export type StatItem = { label: string; value: ReactNode; icon?: LucideIcon };
+
+export function StatGrid({ items }: { items: ReadonlyArray<StatItem> }) {
   return (
     <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-      {items.map((item) => (
-        <div key={item.label} className="rounded-lg border border-border p-3">
-          <dt className="text-xs text-muted-foreground">{item.label}</dt>
-          <dd className="mt-1 text-lg font-semibold">{item.value}</dd>
+      {items.map(({ label, value, icon: Icon }) => (
+        <div
+          key={label}
+          className={cn(
+            "relative isolate min-w-0 overflow-hidden rounded-lg border border-border p-3",
+            Icon && "min-h-24 pr-10",
+          )}
+        >
+          <dt className="text-xs text-muted-foreground">{label}</dt>
+          <dd className="mt-1 break-words text-base font-semibold sm:text-lg">
+            {Icon ? (
+              <Icon
+                aria-hidden="true"
+                strokeWidth={1.5}
+                className="pointer-events-none absolute -right-2 -bottom-2 -z-10 size-14 text-foreground opacity-10"
+              />
+            ) : null}
+            {value}
+          </dd>
         </div>
       ))}
     </dl>
