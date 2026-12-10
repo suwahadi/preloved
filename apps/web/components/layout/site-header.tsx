@@ -11,12 +11,12 @@ export { MobileNav } from "./mobile-nav";
 export function SiteHeader({ me }: { me: CurrentUser | null }) {
   return (
     <header className="sticky top-0 z-30 border-b border-border bg-background/95 backdrop-blur print:hidden">
-      <div className="mx-auto flex h-14 max-w-6xl items-center gap-4 px-4">
-        <Link href="/" className="shrink-0 text-base font-semibold text-primary">
+      <div className="mx-auto flex h-14 max-w-6xl items-center gap-2 px-4 sm:gap-4">
+        <Link href="/" className="min-w-0 truncate text-base font-semibold text-primary sm:shrink-0">
           {copy.common.appName}
         </Link>
         <SearchBar id="site-search-desktop" className="hidden flex-1 sm:block" />
-        <nav aria-label={copy.nav.mainNavigation} className="ml-auto flex items-center gap-0.5">
+        <nav aria-label={copy.nav.mainNavigation} className="ml-auto flex shrink-0 items-center gap-0.5">
           <MobileSearchToggle />
           {me ? (
             <HeaderNav

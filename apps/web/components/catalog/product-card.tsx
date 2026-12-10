@@ -58,7 +58,7 @@ export function ProductCard({
         />
       </div>
       <div className="flex flex-col gap-0.5 text-sm">
-        <p className="flex items-baseline gap-2">
+        <p className="flex flex-wrap items-baseline gap-x-2">
           <span className="font-semibold">{formatRupiah(product.price)}</span>
           {product.original_price ? (
             <s className="text-xs text-muted-foreground">{formatRupiah(product.original_price)}</s>
