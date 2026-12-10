@@ -8,6 +8,7 @@ import {
   FileText,
   Flag,
   FolderTree,
+  GalleryHorizontal,
   LayoutDashboard,
   PackageSearch,
   Palette,
@@ -63,6 +64,7 @@ const adminGroups = [
   {
     label: nav.groups.system,
     links: [
+      { href: "/admin/hero-slides", label: nav.heroSlides, icon: GalleryHorizontal },
       { href: "/admin/legal", label: nav.legal, icon: FileText },
       { href: "/admin/audit-logs", label: nav.auditLogs, icon: ScrollText },
       { href: "/admin/exports", label: nav.exports, icon: Download },

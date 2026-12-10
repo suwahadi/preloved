@@ -24,6 +24,7 @@ export type AdminReportDetail = InferResponseType<Admin["reports"][":id"]["$get"
 export type AdminReviewsPage = InferResponseType<Admin["reviews"]["$get"], 200>;
 export type AdminBrandsPage = InferResponseType<Admin["brands"]["$get"], 200>;
 export type AdminCategory = InferResponseType<Admin["categories"]["$get"], 200>["data"][number];
+export type AdminHeroSlide = InferResponseType<Admin["hero-slides"]["$get"], 200>["data"][number];
 export type AdminStyle = InferResponseType<Admin["styles"]["$get"], 200>["data"][number];
 export type AdminSize = InferResponseType<Admin["sizes"]["$get"], 200>["data"][number];
 export type AdminColor = InferResponseType<Admin["colors"]["$get"], 200>["data"][number];
@@ -121,6 +122,10 @@ export async function loadAdminBrands(query: Query): Promise<AdminBrandsPage> {
 
 export async function loadAdminCategories(): Promise<AdminCategory[]> {
   return (await unwrap((await admin()).categories.$get())).data;
+}
+
+export async function loadAdminHeroSlides(): Promise<AdminHeroSlide[]> {
+  return (await unwrap((await admin())["hero-slides"].$get())).data;
 }
 
 export async function loadAdminStyles(): Promise<AdminStyle[]> {
