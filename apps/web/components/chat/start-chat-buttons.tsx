@@ -10,6 +10,8 @@ import { copy } from "@/lib/copy";
 import { useAction } from "@/lib/hooks/use-action";
 import { loginHref, withIntent } from "@/lib/navigation";
 
+const responsiveButtonClass = "flex-1 sm:h-8 sm:flex-none sm:px-3";
+
 export function StartChatButtons({
   productId,
   productSlug,
@@ -27,10 +29,10 @@ export function StartChatButtons({
   if (!signedIn) {
     const productPath = `/products/${productSlug}`;
     return (
-      <div className="flex flex-wrap gap-2">
+      <div className="flex gap-2">
         <Link
           href={loginHref(withIntent(productPath, "chat", productId))}
-          className={buttonVariants({ variant: "outline", size: "sm" })}
+          className={buttonVariants({ variant: "outline", className: responsiveButtonClass })}
         >
           <MessageCircle aria-hidden="true" className="size-4" />
           {copy.inbox.startChat}
@@ -38,7 +40,7 @@ export function StartChatButtons({
         {canOffer ? (
           <Link
             href={loginHref(withIntent(productPath, "offer", productId))}
-            className={buttonVariants({ size: "sm" })}
+            className={buttonVariants({ className: responsiveButtonClass })}
           >
             {copy.inbox.makeOffer}
           </Link>
@@ -54,13 +56,18 @@ export function StartChatButtons({
 
   return (
     <div className="flex flex-col gap-1">
-      <div className="flex flex-wrap gap-2">
-        <Button variant="outline" size="sm" disabled={start.pending} onClick={() => open(false)}>
+      <div className="flex gap-2">
+        <Button
+          variant="outline"
+          className={responsiveButtonClass}
+          disabled={start.pending}
+          onClick={() => open(false)}
+        >
           <MessageCircle aria-hidden="true" className="size-4" />
           {copy.inbox.startChat}
         </Button>
         {canOffer ? (
-          <Button size="sm" disabled={start.pending} onClick={() => open(true)}>
+          <Button className={responsiveButtonClass} disabled={start.pending} onClick={() => open(true)}>
             {copy.inbox.makeOffer}
           </Button>
         ) : null}

@@ -6,13 +6,13 @@ import { Pagination } from "@/components/catalog/pagination";
 import { ListingActions } from "@/components/dashboard/listing-actions";
 import { Alert } from "@/components/ui/alert";
 import { buttonVariants } from "@/components/ui/button";
+import { filterPillClass, filterRowClass } from "@/components/ui/filter-pills";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { loadOwnerProducts } from "@/lib/api/account";
 import { getCurrentUser } from "@/lib/api/server";
 import { copy } from "@/lib/copy";
 import { firstParam, type SearchParams } from "@/lib/search-params";
 import { productTone } from "@/lib/status-tones";
-import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
   title: copy.dashboard.listingsTitle,
@@ -45,16 +45,13 @@ export default async function MyProductsPage({ searchParams }: { searchParams: S
           </Link>
         </Alert>
       ) : null}
-      <nav aria-label={copy.listingForm.statusLabel} className="flex gap-2 overflow-x-auto pb-1">
+      <nav aria-label={copy.listingForm.statusLabel} className={filterRowClass}>
         {tabs.map((tab) => (
           <Link
             key={tab || "all"}
             href={tab ? `/dashboard/products?status=${tab}` : "/dashboard/products"}
             aria-current={status === tab ? "page" : undefined}
-            className={cn(
-              "whitespace-nowrap rounded-full border border-border px-3 py-1 text-sm",
-              status === tab ? "bg-foreground text-background" : "hover:bg-muted",
-            )}
+            className={filterPillClass(status === tab)}
           >
             {tab ? productStatusLabels[tab] : copy.dashboard.allStatuses}
           </Link>
@@ -115,7 +112,7 @@ export default async function MyProductsPage({ searchParams }: { searchParams: S
                 {product.status === "active" || product.status === "reserved" || product.status === "sold" ? (
                   <Link
                     href={`/products/${product.slug}`}
-                    className={buttonVariants({ variant: "ghost", size: "sm" })}
+                    className={buttonVariants({ variant: "outline", size: "sm" })}
                   >
                     {copy.dashboard.view}
                   </Link>

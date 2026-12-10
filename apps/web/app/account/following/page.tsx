@@ -4,6 +4,7 @@ import { AccountShell } from "@/components/account/account-nav";
 import { Avatar } from "@/components/catalog/avatar";
 import { ProductGrid } from "@/components/catalog/product-card";
 import { buttonVariants } from "@/components/ui/button";
+import { EmptyNote } from "@/components/ui/empty-note";
 import { loadFeed, loadFollowing } from "@/lib/api/account";
 import { copy } from "@/lib/copy";
 import { firstParam, type SearchParams } from "@/lib/search-params";
@@ -23,7 +24,7 @@ export default async function FollowingPage({ searchParams }: { searchParams: Se
           {copy.following.sellersTitle}
         </h2>
         {following.data.length === 0 ? (
-          <p className="mt-2 text-sm text-muted-foreground">{copy.following.emptySellers}</p>
+          <EmptyNote className="mt-3">{copy.following.emptySellers}</EmptyNote>
         ) : (
           <ul className="mt-3 flex gap-4 overflow-x-auto pb-2">
             {following.data.map((seller) => (
@@ -48,7 +49,7 @@ export default async function FollowingPage({ searchParams }: { searchParams: Se
           {copy.following.feedTitle}
         </h2>
         {feed.data.length === 0 ? (
-          <p className="text-sm text-muted-foreground">{copy.following.emptyFeed}</p>
+          <EmptyNote>{copy.following.emptyFeed}</EmptyNote>
         ) : (
           <ProductGrid products={feed.data} signedIn />
         )}

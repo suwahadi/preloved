@@ -145,7 +145,7 @@ export default async function ProductPage({ params }: { params: Params }) {
               {copy.product.vacationNotice(formatDateWib(product.seller.vacation_ends_at))}
             </Alert>
           ) : null}
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
             {product.is_owner ? (
               <>
                 <p className="text-sm text-muted-foreground">{copy.product.ownerNotice}</p>
@@ -163,7 +163,7 @@ export default async function ProductPage({ params }: { params: Params }) {
                     href={
                       me ? `/checkout?product=${product.id}` : loginHref(`/checkout?product=${product.id}`)
                     }
-                    className={buttonVariants({ size: "sm" })}
+                    className={buttonVariants({ className: "w-full sm:h-8 sm:w-auto sm:px-3" })}
                   >
                     {copy.checkout.buyNow}
                   </Link>
@@ -183,7 +183,7 @@ export default async function ProductPage({ params }: { params: Params }) {
               initialFavorited={product.is_favorited}
               initialCount={product.favorite_count}
               signedIn={Boolean(me)}
-              className="border border-border px-3 py-1.5 text-sm shadow-none"
+              className="self-start border border-border px-3 py-1.5 text-sm shadow-none sm:self-auto"
             />
           </div>
           <section aria-labelledby="details-title">

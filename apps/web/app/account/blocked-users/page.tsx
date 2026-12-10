@@ -4,6 +4,7 @@ import Link from "next/link";
 import { AccountShell } from "@/components/account/account-nav";
 import { Avatar } from "@/components/catalog/avatar";
 import { BlockButton } from "@/components/moderation/block-button";
+import { EmptyNote } from "@/components/ui/empty-note";
 import { loadBlockedUsers } from "@/lib/api/chat";
 import { copy } from "@/lib/copy";
 
@@ -18,7 +19,7 @@ export default async function BlockedUsersPage() {
     <AccountShell active="/account/blocked-users" title={copy.blocks.title}>
       <p className="text-sm text-muted-foreground">{copy.blocks.body}</p>
       {users.length === 0 ? (
-        <p className="text-sm text-muted-foreground">{copy.blocks.empty}</p>
+        <EmptyNote>{copy.blocks.empty}</EmptyNote>
       ) : (
         <ul className="divide-y divide-border rounded-lg border border-border">
           {users.map((user) => (

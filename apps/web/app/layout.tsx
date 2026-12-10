@@ -40,7 +40,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   const analyticsEnabled = Boolean(publicEnv.analyticsOrigin && publicEnv.umamiWebsiteId) && !isAdmin;
   return (
     <html lang="id">
-      <body className="flex min-h-dvh flex-col pb-16 sm:pb-0">
+      <body className="flex min-h-dvh flex-col">
         <NonceProvider nonce={nonce}>
           <a
             href="#main"
@@ -56,7 +56,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
                 <main id="main" className="flex-1">
                   {children}
                 </main>
-                <SiteFooter />
+                <SiteFooter mobileNavSpace={!isAdmin} />
                 {isAdmin ? null : <MobileNav signedIn={Boolean(me)} />}
                 <Suspense fallback={null}>
                   <IntentRunner signedIn={Boolean(me)} />

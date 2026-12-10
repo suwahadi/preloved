@@ -6,6 +6,7 @@ import { type FormEvent, useState } from "react";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { useConfirm } from "@/components/ui/confirm-dialog";
+import { EmptyNote } from "@/components/ui/empty-note";
 import { FormField } from "@/components/ui/form-field";
 import { SelectField } from "@/components/ui/select-field";
 import { StatusBadge } from "@/components/ui/status-badge";
@@ -153,9 +154,7 @@ export function BankAccountManager({ accounts }: { accounts: BankAccount[] }) {
   return (
     <div className="flex flex-col gap-4">
       <p className="text-sm text-muted-foreground">{copy.bankAccounts.body}</p>
-      {accounts.length === 0 ? (
-        <p className="text-sm text-muted-foreground">{copy.bankAccounts.empty}</p>
-      ) : null}
+      {accounts.length === 0 ? <EmptyNote>{copy.bankAccounts.empty}</EmptyNote> : null}
       <ul className="flex flex-col gap-3">
         {accounts.map((account) => (
           <li key={account.id} className="flex flex-col gap-2 rounded-lg border border-border p-4 text-sm">

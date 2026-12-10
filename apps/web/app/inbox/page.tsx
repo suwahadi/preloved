@@ -32,7 +32,6 @@ function ConversationRow({ conversation }: { conversation: ConversationSummary }
         <div className="flex items-baseline justify-between gap-2">
           <p className={cn("truncate text-sm", conversation.unread_count > 0 && "font-semibold")}>
             {conversation.counterpart.name}
-            <span className="text-muted-foreground"> · {conversation.product.title}</span>
           </p>
           {conversation.last_message_at ? (
             <time dateTime={conversation.last_message_at} className="shrink-0 text-xs text-muted-foreground">
@@ -40,6 +39,7 @@ function ConversationRow({ conversation }: { conversation: ConversationSummary }
             </time>
           ) : null}
         </div>
+        <p className="truncate text-xs text-muted-foreground">{conversation.product.title}</p>
         <p
           className={cn(
             "truncate text-sm text-muted-foreground",

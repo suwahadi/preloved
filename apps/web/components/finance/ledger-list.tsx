@@ -1,8 +1,8 @@
 "use client";
 
 import {
-  formatDateTimeWib,
   formatRupiah,
+  formatShortDateTimeWib,
   ledgerEntryTypeLabels,
   walletBucketLabels,
   walletBuckets,
@@ -11,12 +11,13 @@ import Link from "next/link";
 import { useState } from "react";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { EmptyNote } from "@/components/ui/empty-note";
+import { filterPillClass, filterRowClass } from "@/components/ui/filter-pills";
 import { api } from "@/lib/api/client";
 import { unwrap } from "@/lib/api/errors";
 import type { LedgerEntry, LedgerPage } from "@/lib/api/finance";
 import { copy } from "@/lib/copy";
 import { useAction } from "@/lib/hooks/use-action";
-import { cn } from "@/lib/utils";
 
 export function LedgerList({ initial, bucket }: { initial: LedgerPage; bucket: string | null }) {
   const [entries, setEntries] = useState<LedgerEntry[]>(initial.data);
@@ -45,23 +46,20 @@ export function LedgerList({ initial, bucket }: { initial: LedgerPage; bucket: s
       <h2 id="ledger-title" className="text-lg font-semibold">
         {copy.wallet.history}
       </h2>
-      <nav aria-label={copy.wallet.history} className="flex flex-wrap gap-2">
+      <nav aria-label={copy.wallet.history} className={filterRowClass}>
         {filters.map((filter) => (
           <Link
             key={filter.label}
             href={filter.value ? `/account/wallet?bucket=${filter.value}` : "/account/wallet"}
             aria-current={filter.value === bucket ? "page" : undefined}
-            className={cn(
-              "rounded-full border border-border px-3 py-1 text-sm",
-              filter.value === bucket && "bg-foreground text-background",
-            )}
+            className={filterPillClass(filter.value === bucket)}
           >
             {filter.label}
           </Link>
         ))}
       </nav>
       {entries.length === 0 ? (
-        <p className="text-sm text-muted-foreground">{copy.wallet.emptyHistory}</p>
+        <EmptyNote>{copy.wallet.emptyHistory}</EmptyNote>
       ) : (
         <ul className="divide-y divide-border rounded-lg border border-border">
           {entries.map((entry) => (
@@ -69,13 +67,13 @@ export function LedgerList({ initial, bucket }: { initial: LedgerPage; bucket: s
               <div className="min-w-0">
                 <p className="font-medium">{ledgerEntryTypeLabels[entry.entry_type]}</p>
                 <p className="text-muted-foreground">{entry.description}</p>
-                <p className="text-xs text-muted-foreground">
-                  {walletBucketLabels[entry.bucket]} · {formatDateTimeWib(entry.created_at)}
+                <p className="flex flex-wrap gap-x-1.5 text-xs text-muted-foreground">
+                  <span>{walletBucketLabels[entry.bucket]}</span>
+                  <time dateTime={entry.created_at} className="whitespace-nowrap">
+                    {formatShortDateTimeWib(entry.created_at)}
+                  </time>
                   {entry.order_number ? (
-                    <>
-                      {" · "}
-                      <span className="font-mono">{entry.order_number}</span>
-                    </>
+                    <span className="whitespace-nowrap font-mono">{entry.order_number}</span>
                   ) : null}
                 </p>
               </div>

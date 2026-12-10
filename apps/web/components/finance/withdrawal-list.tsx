@@ -1,4 +1,5 @@
 import { formatDateTimeWib, formatRupiah, withdrawalStatusLabels } from "@preloved/shared";
+import { EmptyNote } from "@/components/ui/empty-note";
 import { StatusBadge } from "@/components/ui/status-badge";
 import type { Withdrawal } from "@/lib/api/finance";
 import { copy } from "@/lib/copy";
@@ -6,7 +7,7 @@ import { withdrawalTone } from "@/lib/status-tones";
 
 export function WithdrawalList({ withdrawals }: { withdrawals: Withdrawal[] }) {
   if (withdrawals.length === 0) {
-    return <p className="text-sm text-muted-foreground">{copy.withdrawals.empty}</p>;
+    return <EmptyNote>{copy.withdrawals.empty}</EmptyNote>;
   }
   return (
     <ul className="divide-y divide-border rounded-lg border border-border">

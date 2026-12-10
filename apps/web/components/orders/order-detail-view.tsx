@@ -183,14 +183,20 @@ export function OrderDetailView({ order, actions }: { order: OrderDetail; action
         <h2 id="order-timeline" className="mb-2 font-semibold">
           {copy.orders.timeline}
         </h2>
-        <ol className="flex flex-col gap-2 text-sm">
+        <ol className="flex flex-col gap-3 text-sm sm:gap-2">
           {order.events.map((event) => (
-            <li key={`${event.to_status}-${event.created_at}`} className="flex justify-between gap-3">
-              <span>
-                {event.label} ·{" "}
-                <span className="text-muted-foreground">{copy.orders.actor[event.actor_type]}</span>
+            <li
+              key={`${event.to_status}-${event.created_at}`}
+              className="flex flex-col gap-0.5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-3"
+            >
+              <span className="flex flex-wrap items-baseline gap-x-1.5">
+                <span className="font-medium">{event.label}</span>
+                <span className="text-xs text-muted-foreground">{copy.orders.actor[event.actor_type]}</span>
               </span>
-              <time dateTime={event.created_at} className="text-muted-foreground">
+              <time
+                dateTime={event.created_at}
+                className="text-xs text-muted-foreground sm:shrink-0 sm:text-right sm:text-sm"
+              >
                 {formatDateTimeWib(event.created_at)}
               </time>
             </li>
