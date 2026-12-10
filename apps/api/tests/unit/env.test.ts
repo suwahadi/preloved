@@ -56,7 +56,11 @@ describe("provider URL overrides", () => {
       );
       expect(() =>
         parseEnv(
-          source({ APP_ENV: appEnv, BREVO_API_KEY: "xkeysib-test", EMAIL_FROM_ADDRESS: "no-reply@staging.example.com" }),
+          source({
+            APP_ENV: appEnv,
+            BREVO_API_KEY: "xkeysib-test",
+            EMAIL_FROM_ADDRESS: "no-reply@staging.example.com",
+          }),
         ),
       ).toThrow(/EMAIL_FROM_ADDRESS must be a real sender/);
       const env = parseEnv(
