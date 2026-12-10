@@ -567,6 +567,7 @@ export const copy = {
     emptyHint: "Mulai chat dari halaman produk untuk bertanya ke penjual.",
     unread: (count: number) => `${count} belum dibaca`,
     back: "Kembali ke chat",
+    moreActions: "Aksi lainnya",
     antiBypass:
       "Jangan bertransaksi di luar platform. Pembayaran di luar aplikasi tidak dilindungi rekening bersama dan dana kamu bisa hilang.",
     placeholder: "Tulis pesan...",

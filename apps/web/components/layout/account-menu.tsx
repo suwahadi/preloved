@@ -2,8 +2,9 @@
 
 import { ChevronDown, type LucideIcon, Package, ShieldCheck, Store, UserRound, Wallet } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useId, useRef, useState } from "react";
+import { useCallback, useId, useRef, useState } from "react";
 import { copy } from "@/lib/copy";
+import { useDismiss } from "@/lib/hooks/use-dismiss";
 import { cn } from "@/lib/utils";
 import { LogoutButton } from "./logout-button";
 import { headerItemActiveClass, headerItemClass, NavIcon } from "./nav-item";
@@ -31,24 +32,8 @@ export function AccountMenu({ user, active }: { user: AccountMenuUser; active: b
   const containerRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const panelId = useId();
-
-  useEffect(() => {
-    if (!open) return;
-    const handlePointer = (event: PointerEvent) => {
-      if (event.target instanceof Node && !containerRef.current?.contains(event.target)) setOpen(false);
-    };
-    const handleKey = (event: KeyboardEvent) => {
-      if (event.key !== "Escape") return;
-      setOpen(false);
-      triggerRef.current?.focus();
-    };
-    document.addEventListener("pointerdown", handlePointer);
-    document.addEventListener("keydown", handleKey);
-    return () => {
-      document.removeEventListener("pointerdown", handlePointer);
-      document.removeEventListener("keydown", handleKey);
-    };
-  }, [open]);
+  const close = useCallback(() => setOpen(false), []);
+  useDismiss(open, close, containerRef, triggerRef);
 
   return (
     <div ref={containerRef} className="relative">

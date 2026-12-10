@@ -1,7 +1,7 @@
 "use client";
 
 import { Flag } from "lucide-react";
-import { type FormEvent, useId, useRef, useState } from "react";
+import { type FormEvent, type Ref, useId, useImperativeHandle, useRef, useState } from "react";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { SelectField, TextareaField } from "@/components/ui/select-field";
@@ -15,16 +15,20 @@ import { cn } from "@/lib/utils";
 
 const reasons = Object.entries(copy.report.reasons) as Array<[keyof typeof copy.report.reasons, string]>;
 
+export type ReportDialogHandle = { open: () => void };
+
 export function ReportButton({
   targetType,
   targetId,
   compact = false,
   className,
+  ref,
 }: {
   targetType: ReportTargetType;
   targetId: string;
   compact?: boolean;
   className?: string;
+  ref?: Ref<ReportDialogHandle>;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const id = useId();
@@ -43,6 +47,8 @@ export function ReportButton({
     submit.reset();
     dialog.current?.showModal();
   }
+
+  useImperativeHandle(ref, () => ({ open }));
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();

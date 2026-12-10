@@ -4,8 +4,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { Avatar } from "@/components/catalog/avatar";
 import { ChatThread } from "@/components/chat/chat-thread";
-import { BlockButton } from "@/components/moderation/block-button";
-import { ReportButton } from "@/components/moderation/report-button";
+import { ThreadActions } from "@/components/chat/thread-actions";
 import { Alert } from "@/components/ui/alert";
 import { loadConversation, loadMessages } from "@/lib/api/chat";
 import { isApiError } from "@/lib/api/errors";
@@ -55,7 +54,7 @@ export default async function ConversationPage({
       <Link href="/inbox" className="text-sm text-muted-foreground hover:underline">
         ← {copy.inbox.back}
       </Link>
-      <header className="flex flex-wrap items-center gap-3">
+      <header className="flex items-center gap-3">
         <Avatar name={counterpart.name} url={counterpart.avatar_url} />
         <div className="min-w-0 flex-1">
           <h1 className="truncate text-lg font-semibold">
@@ -71,10 +70,7 @@ export default async function ConversationPage({
             <p className="text-xs text-muted-foreground">@{counterpart.username}</p>
           ) : null}
         </div>
-        <div className="flex items-center gap-3">
-          <ReportButton targetType="user" targetId={counterpart.id} />
-          <BlockButton userId={counterpart.id} initialBlocked={detail.blocked_by_me} />
-        </div>
+        <ThreadActions userId={counterpart.id} initialBlocked={detail.blocked_by_me} />
       </header>
       <Link
         href={`/products/${detail.product.slug}`}

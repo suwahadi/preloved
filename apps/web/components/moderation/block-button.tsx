@@ -9,15 +9,7 @@ import { unwrap } from "@/lib/api/errors";
 import { copy } from "@/lib/copy";
 import { useAction } from "@/lib/hooks/use-action";
 
-export function BlockButton({
-  userId,
-  initialBlocked,
-  size = "sm",
-}: {
-  userId: string;
-  initialBlocked: boolean;
-  size?: "sm" | "default";
-}) {
+export function useBlockToggle(userId: string, initialBlocked: boolean) {
   const router = useRouter();
   const [blocked, setBlocked] = useState(initialBlocked);
   const confirm = useConfirm();
@@ -30,7 +22,7 @@ export function BlockButton({
     { successToast: (result) => (result.data.blocked ? text.done : text.undone), errorToast: true },
   );
 
-  async function onClick() {
+  async function run() {
     const next = !blocked;
     if (next) {
       const confirmed = await confirm({
@@ -48,10 +40,28 @@ export function BlockButton({
     }
   }
 
+  return {
+    blocked,
+    pending: toggle.pending,
+    label: blocked ? copy.blocks.unblock : copy.blocks.block,
+    run,
+  };
+}
+
+export function BlockButton({
+  userId,
+  initialBlocked,
+  size = "sm",
+}: {
+  userId: string;
+  initialBlocked: boolean;
+  size?: "sm" | "default";
+}) {
+  const block = useBlockToggle(userId, initialBlocked);
   return (
     <div className="flex flex-col items-start gap-1">
-      <Button variant="outline" size={size} disabled={toggle.pending} onClick={onClick}>
-        {blocked ? copy.blocks.unblock : copy.blocks.block}
+      <Button variant="outline" size={size} disabled={block.pending} onClick={block.run}>
+        {block.label}
       </Button>
     </div>
   );
