@@ -21,13 +21,17 @@ const credentials: Record<Exclude<Role, "guest">, { email: string; password: str
   admin: { email: admin.email, password: admin.password },
 };
 
+type SessionState = Awaited<ReturnType<BrowserContext["storageState"]>>;
+const sessions = new Map<Exclude<Role, "guest">, SessionState>();
+
 async function contextFor(browser: Browser, viewport: Viewport, role: Role): Promise<BrowserContext> {
-  const context = await browser.newContext({
-    ...viewports[viewport],
-    locale: "id-ID",
-    timezoneId: "Asia/Jakarta",
-  });
-  if (role !== "guest") await loginViaApi(context, credentials[role].email, credentials[role].password);
+  const options = { ...viewports[viewport], locale: "id-ID", timezoneId: "Asia/Jakarta" };
+  if (role === "guest") return browser.newContext(options);
+  const saved = sessions.get(role);
+  if (saved) return browser.newContext({ ...options, storageState: saved });
+  const context = await browser.newContext(options);
+  await loginViaApi(context, credentials[role].email, credentials[role].password);
+  sessions.set(role, await context.storageState());
   return context;
 }
 
@@ -161,6 +165,7 @@ async function discoverPages(browser: Browser): Promise<AuditPage[]> {
     { name: "admin-styles", path: "/admin/styles", role: "admin" },
     { name: "admin-keywords", path: "/admin/keywords", role: "admin" },
     { name: "admin-settings", path: "/admin/settings", role: "admin" },
+    { name: "admin-hero-slides", path: "/admin/hero-slides", role: "admin" },
     { name: "admin-legal", path: "/admin/legal", role: "admin" },
     { name: "admin-exports", path: "/admin/exports", role: "admin" },
     { name: "admin-audit-logs", path: "/admin/audit-logs", role: "admin" },
