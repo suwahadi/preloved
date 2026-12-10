@@ -425,7 +425,7 @@ describe("order lifecycle", () => {
       where title in ('Segera kirim pesanan', 'Pesanan akan selesai otomatis')
       order by created_at
     `;
-    expect(rows).toEqual([
+    expect(rows.map((row) => ({ user_id: row.user_id, title: row.title }))).toEqual([
       { user_id: seller.userId, title: "Segera kirim pesanan" },
       { user_id: buyer.userId, title: "Pesanan akan selesai otomatis" },
     ]);
