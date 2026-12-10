@@ -3,6 +3,7 @@ import type { CurrentUser } from "@/lib/api/server";
 import { copy } from "@/lib/copy";
 import { GuestAuthLinks } from "./guest-auth-links";
 import { HeaderNav } from "./header-nav";
+import { MobileSearchToggle } from "./mobile-search-toggle";
 import { SearchBar } from "./search-bar";
 
 export { MobileNav } from "./mobile-nav";
@@ -16,6 +17,7 @@ export function SiteHeader({ me }: { me: CurrentUser | null }) {
         </Link>
         <SearchBar id="site-search-desktop" className="hidden flex-1 sm:block" />
         <nav aria-label={copy.nav.mainNavigation} className="ml-auto flex items-center gap-0.5">
+          <MobileSearchToggle />
           {me ? (
             <HeaderNav
               user={{ name: me.user.name, email: me.user.email, isAdmin: me.user.role === "admin" }}
@@ -24,9 +26,6 @@ export function SiteHeader({ me }: { me: CurrentUser | null }) {
             <GuestAuthLinks />
           )}
         </nav>
-      </div>
-      <div className="px-4 pb-2 sm:hidden">
-        <SearchBar id="site-search-mobile" />
       </div>
     </header>
   );

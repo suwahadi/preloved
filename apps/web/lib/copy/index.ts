@@ -204,6 +204,8 @@ export const copy = {
     searchPlaceholder: "Cari kemeja, sneakers, brand...",
     searchLabel: "Cari produk",
     searchSubmit: "Cari",
+    searchOpen: "Buka pencarian",
+    searchClose: "Tutup pencarian",
     latestTitle: "Baru diunggah",
     popularTitle: "Sedang populer",
     recentTitle: "Terakhir kamu lihat",

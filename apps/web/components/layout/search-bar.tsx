@@ -1,10 +1,21 @@
 import { Search } from "lucide-react";
+import type { Ref } from "react";
 import { copy } from "@/lib/copy";
 
-export function SearchBar({ id, className }: { id: string; className?: string }) {
+export function SearchBar({
+  id,
+  className,
+  inputRef,
+  onSubmit,
+}: {
+  id: string;
+  className?: string;
+  inputRef?: Ref<HTMLInputElement>;
+  onSubmit?: () => void;
+}) {
   return (
     <search className={className}>
-      <form action="/search" method="get">
+      <form action="/search" method="get" onSubmit={onSubmit}>
         <label htmlFor={id} className="sr-only">
           {copy.catalog.searchLabel}
         </label>
@@ -14,6 +25,7 @@ export function SearchBar({ id, className }: { id: string; className?: string })
             className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
           />
           <input
+            ref={inputRef}
             id={id}
             type="search"
             name="q"
