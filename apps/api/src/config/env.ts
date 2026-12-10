@@ -1,6 +1,8 @@
 import { IMAGE_UPLOAD_MAX_MB } from "@preloved/shared";
 import { z } from "zod";
 
+export const LOGIN_RATE_LIMIT_DEFAULT = 10;
+
 const booleanString = z
   .enum(["true", "false", "1", "0", ""])
   .default("false")
@@ -67,6 +69,7 @@ export const envSchema = z.object({
   CHAT_MAX_IMAGES: z.coerce.number().int().positive().default(5),
   DISPUTE_MAX_IMAGES: z.coerce.number().int().positive().default(8),
   UPLOAD_RATE_PER_HOUR: z.coerce.number().int().positive().default(60),
+  LOGIN_RATE_LIMIT_MAX: z.coerce.number().int().positive().default(LOGIN_RATE_LIMIT_DEFAULT),
 
   MIDTRANS_IS_PRODUCTION: booleanString,
   MIDTRANS_SERVER_KEY: optionalString,
@@ -138,6 +141,11 @@ export function parseEnv(source: Record<string, string | undefined>): Env {
   if (isProductionLike && (senderDomain === "example.com" || senderDomain.endsWith(".example.com"))) {
     throw new Error(
       "Invalid environment configuration:\nEMAIL_FROM_ADDRESS must be a real sender address in production and staging",
+    );
+  }
+  if (isProductionLike && env.LOGIN_RATE_LIMIT_MAX > LOGIN_RATE_LIMIT_DEFAULT) {
+    throw new Error(
+      `Invalid environment configuration:\nLOGIN_RATE_LIMIT_MAX must not exceed ${LOGIN_RATE_LIMIT_DEFAULT} in production and staging`,
     );
   }
   return env;

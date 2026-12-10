@@ -75,7 +75,7 @@ Status:
 
 | Endpoint | PRD | Kode | Status |
 |---|---|---|---|
-| Login | 10/15 menit per IP+akun | sama | OK |
+| Login | 10/15 menit per IP+akun | `LOGIN_RATE_LIMIT_MAX` (default 10, maks 10 di staging dan produksi) | OK |
 | Register | 5/jam per IP | sama | OK |
 | Forgot password, resend verification | 3/jam per email, 10/jam per IP | sama | OK |
 | Upload | 60 file/jam per user | `UPLOAD_RATE_PER_HOUR` | OK |

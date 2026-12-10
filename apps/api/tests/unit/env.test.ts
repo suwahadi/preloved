@@ -75,3 +75,27 @@ describe("provider URL overrides", () => {
     expect(() => parseEnv(source({ APP_ENV: "development", BREVO_API_URL: "not a url" }))).toThrow();
   });
 });
+
+describe("login rate limit", () => {
+  const productionSource = { BREVO_API_KEY: "xkeysib-test", EMAIL_FROM_ADDRESS: "halo@preloved.id" };
+
+  test("defaults to 10 per window", () => {
+    expect(parseEnv(source({ APP_ENV: "development" })).LOGIN_RATE_LIMIT_MAX).toBe(10);
+  });
+
+  test("can be raised in development and test", () => {
+    expect(parseEnv(source({ APP_ENV: "test", LOGIN_RATE_LIMIT_MAX: "100" })).LOGIN_RATE_LIMIT_MAX).toBe(100);
+  });
+
+  test("cannot exceed 10 in staging and production", () => {
+    for (const appEnv of ["staging", "production"]) {
+      expect(() =>
+        parseEnv(source({ ...productionSource, APP_ENV: appEnv, LOGIN_RATE_LIMIT_MAX: "11" })),
+      ).toThrow(/LOGIN_RATE_LIMIT_MAX must not exceed 10/);
+      expect(
+        parseEnv(source({ ...productionSource, APP_ENV: appEnv, LOGIN_RATE_LIMIT_MAX: "5" }))
+          .LOGIN_RATE_LIMIT_MAX,
+      ).toBe(5);
+    }
+  });
+});

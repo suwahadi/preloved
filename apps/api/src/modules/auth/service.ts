@@ -1,5 +1,6 @@
 import { emailSchema, safeNextPath } from "@preloved/shared";
 import { and, eq, isNull, sql } from "drizzle-orm";
+import { getEnv } from "../../config/env";
 import { db } from "../../db/client";
 import { oauthAccounts, sessions, users } from "../../db/schema";
 import { appLink } from "../../lib/app-url";
@@ -180,7 +181,7 @@ export async function login(
   meta: RequestMeta,
 ): Promise<AuthResult> {
   const email = input.email.trim().toLowerCase();
-  enforceRateLimit("login", `${meta.ip}:${email}`, 10, 15 * 60_000);
+  enforceRateLimit("login", `${meta.ip}:${email}`, getEnv().LOGIN_RATE_LIMIT_MAX, 15 * 60_000);
   const lockRemaining = loginLockRemainingMs(email, meta.ip);
   if (lockRemaining > 0) {
     logger.security("login_locked", { ip: meta.ip });

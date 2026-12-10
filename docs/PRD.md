@@ -1606,7 +1606,7 @@ Disimpan in-memory (satu instance API). Kunci berdasarkan IP client dan/atau use
 
 | Endpoint | Batas |
 |---|---|
-| Login | 10 / 15 menit per IP + akun (di luar jeda bertahap) |
+| Login | 10 / 15 menit per IP + akun (di luar jeda bertahap). `LOGIN_RATE_LIMIT_MAX`, default 10. Di staging dan produksi tidak boleh lebih dari 10. Stack E2E memakai 100. |
 | Register | 5 / jam per IP |
 | Forgot password, resend verification | 3 / jam per email, 10 / jam per IP |
 | Upload | 60 file / jam per user |
