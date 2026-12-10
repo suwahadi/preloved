@@ -217,7 +217,7 @@ export const adminCopy = {
     pending: "Tertahan (escrow)",
     available: "Tersedia",
     locked: "Dalam penarikan",
-    withdrawalQueue: (count: number, amount: string) => `${count} penarikan antre · ${amount}`,
+    withdrawalQueue: (count: number) => `${count} penarikan antre`,
     lastReconciliation: "Rekonsiliasi terakhir",
     noReconciliation: "Belum pernah dijalankan.",
     usersListings: "Pengguna & listing",

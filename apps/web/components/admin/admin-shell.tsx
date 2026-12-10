@@ -1,9 +1,10 @@
 import type { LucideIcon } from "lucide-react";
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { Children, cloneElement, isValidElement, type ReactNode } from "react";
 import { AdminNavigation, type AdminPath } from "@/components/admin/admin-nav";
 import { Pagination } from "@/components/catalog/pagination";
 import { Button } from "@/components/ui/button";
+import { filterPillClass, filterRowClass } from "@/components/ui/filter-pills";
 import { Input } from "@/components/ui/input";
 import { adminCopy } from "@/lib/copy/admin";
 import { cn } from "@/lib/utils";
@@ -47,10 +48,7 @@ export function FilterLinks({
   extra?: Record<string, string>;
 }) {
   return (
-    <nav
-      aria-label={adminCopy.common.filter}
-      className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0"
-    >
+    <nav aria-label={adminCopy.common.filter} className={filterRowClass}>
       {options.map((option) => {
         const params = new URLSearchParams(extra);
         if (option.value) params.set(param, option.value);
@@ -61,10 +59,7 @@ export function FilterLinks({
             key={option.value ?? "all"}
             href={query ? `${path}?${query}` : path}
             aria-current={selected ? "page" : undefined}
-            className={cn(
-              "shrink-0 whitespace-nowrap rounded-full border border-border px-3 py-1 text-sm hover:bg-muted",
-              selected && "border-primary bg-primary text-primary-foreground hover:bg-primary",
-            )}
+            className={filterPillClass(selected)}
           >
             {option.label}
           </Link>
@@ -123,11 +118,52 @@ export function EmptyState({ children }: { children: ReactNode }) {
   );
 }
 
-export function DataTable({ head, children }: { head: ReadonlyArray<string>; children: ReactNode }) {
+type CellProps = { children?: ReactNode; className?: string; label?: string; lead?: boolean };
+type RowProps = { children?: ReactNode; className?: string };
+
+const mobileRowClass =
+  "max-sm:flex max-sm:flex-col max-sm:gap-1.5 max-sm:rounded-lg max-sm:border max-sm:border-border max-sm:p-3";
+
+function labelRows(rows: ReactNode, head: ReadonlyArray<string>): ReactNode {
+  return Children.map(rows, (row) => {
+    if (!isValidElement<RowProps>(row) || row.type !== "tr") return row;
+    let position = 0;
+    const cells = Children.map(row.props.children, (cell) => {
+      if (!isValidElement<CellProps>(cell) || cell.type !== Cell) return cell;
+      const index = position;
+      position += 1;
+      return cloneElement(cell, index === 0 ? { lead: true } : { label: head[index] ?? "" });
+    });
+    return cloneElement(row, { className: cn(mobileRowClass, row.props.className) }, cells);
+  });
+}
+
+export function DataTable({
+  head,
+  children,
+  fit = false,
+  stack = true,
+}: {
+  head: ReadonlyArray<string>;
+  children: ReactNode;
+  fit?: boolean;
+  stack?: boolean;
+}) {
   return (
-    <div className="overflow-x-auto rounded-lg border border-border">
-      <table className="w-full min-w-[44rem] text-left text-sm">
-        <thead className="bg-muted text-xs text-muted-foreground">
+    <div
+      className={cn(
+        "rounded-lg border border-border",
+        stack ? "max-sm:rounded-none max-sm:border-0 sm:overflow-x-auto" : "overflow-x-auto",
+      )}
+    >
+      <table
+        className={cn(
+          "w-full text-left text-sm",
+          stack && "max-sm:block",
+          !fit && (stack ? "sm:min-w-[44rem]" : "min-w-[44rem]"),
+        )}
+      >
+        <thead className={cn("bg-muted text-xs text-muted-foreground", stack && "max-sm:sr-only")}>
           <tr>
             {head.map((label) => (
               <th key={label} scope="col" className="px-3 py-2 font-medium">
@@ -136,14 +172,35 @@ export function DataTable({ head, children }: { head: ReadonlyArray<string>; chi
             ))}
           </tr>
         </thead>
-        <tbody className="divide-y divide-border">{children}</tbody>
+        <tbody
+          className={cn(
+            "divide-y divide-border",
+            stack && "max-sm:flex max-sm:flex-col max-sm:gap-2 max-sm:divide-y-0",
+          )}
+        >
+          {stack ? labelRows(children, head) : children}
+        </tbody>
       </table>
     </div>
   );
 }
 
-export function Cell({ children, className }: { children: ReactNode; className?: string }) {
-  return <td className={cn("px-3 py-2 align-top", className)}>{children}</td>;
+export function Cell({ children, className, label, lead = false }: CellProps) {
+  return (
+    <td
+      data-label={label}
+      className={cn(
+        "px-3 py-2 align-top",
+        (lead || label !== undefined) && "max-sm:p-0 max-sm:whitespace-normal",
+        lead && "max-sm:border-b max-sm:border-border max-sm:pb-2",
+        label !== undefined &&
+          "max-sm:grid max-sm:grid-cols-[7.5rem_minmax(0,1fr)] max-sm:gap-x-3 max-sm:before:text-muted-foreground max-sm:before:content-[attr(data-label)] max-sm:has-[>div:empty]:hidden",
+        className,
+      )}
+    >
+      {label === undefined ? children : <div className="min-w-0 break-words">{children}</div>}
+    </td>
+  );
 }
 
 export type StatItem = { label: string; value: ReactNode; icon?: LucideIcon };
@@ -200,7 +257,7 @@ export { StatusBadge as StatusPill } from "@/components/ui/status-badge";
 
 export function DefinitionList({ items }: { items: ReadonlyArray<{ label: string; value: ReactNode }> }) {
   return (
-    <dl className="grid grid-cols-[minmax(120px,auto)_1fr] gap-x-4 gap-y-1.5 text-sm">
+    <dl className="grid grid-cols-[7.5rem_minmax(0,1fr)] gap-x-3 gap-y-1.5 text-sm sm:grid-cols-[10rem_minmax(0,1fr)] sm:gap-x-4">
       {items.map((item) => (
         <div key={item.label} className="contents">
           <dt className="text-muted-foreground">{item.label}</dt>

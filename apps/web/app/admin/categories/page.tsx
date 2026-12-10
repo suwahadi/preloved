@@ -59,7 +59,7 @@ export default async function AdminCategoriesPage() {
           sort_order: String(category.sort_order),
           is_active: category.is_active,
         },
-        ...(parent ? {} : { image: { url: category.image_url } }),
+        ...(parent ? { nested: true } : { image: { url: category.image_url } }),
       };
     });
   return (

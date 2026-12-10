@@ -1,5 +1,6 @@
 "use client";
 
+import { CornerDownRight } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { type FormEvent, useState } from "react";
 import { CategoryImageField, CategoryThumb } from "@/components/admin/category-image-field";
@@ -35,6 +36,7 @@ export type MasterItem = {
   values: MasterValues;
   swatch?: string;
   image?: { url: string | null };
+  nested?: boolean;
 };
 
 function text(values: MasterValues, name: string): string {
@@ -314,6 +316,14 @@ export function MasterDataManager({
                     name={item.title}
                     className="aspect-[4/3] w-14 shrink-0 rounded-md"
                   />
+                ) : null}
+                {item.nested ? (
+                  <span
+                    aria-hidden="true"
+                    className="flex w-14 shrink-0 justify-end pr-1 text-muted-foreground"
+                  >
+                    <CornerDownRight className="size-4" strokeWidth={1.75} />
+                  </span>
                 ) : null}
                 <div className="min-w-0">
                   <p className="font-medium">{item.title}</p>

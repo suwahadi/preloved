@@ -1,4 +1,4 @@
-import { formatDateTimeWib, formatDateWib, formatRupiah } from "@preloved/shared";
+import { formatDateTimeWib, formatDateWib, formatRupiah, formatShortDateTimeWib } from "@preloved/shared";
 import {
   Activity,
   Banknote,
@@ -19,8 +19,15 @@ import {
 } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { AdminShell, FilterLinks, Section, StatGrid, StatusPill } from "@/components/admin/admin-shell";
-import { DashboardTable } from "@/components/admin/dashboard-table";
+import {
+  AdminShell,
+  Cell,
+  DataTable,
+  FilterLinks,
+  Section,
+  StatGrid,
+  StatusPill,
+} from "@/components/admin/admin-shell";
 import { adminQuery, type SearchParams } from "@/lib/admin-query";
 import { type DashboardPeriod, loadAdminDashboard, loadSystemMetrics } from "@/lib/api/admin";
 import { adminCopy } from "@/lib/copy/admin";
@@ -69,25 +76,27 @@ export default async function AdminDashboardPage({ searchParams }: { searchParam
           ]}
         />
         <div className="grid gap-4 lg:grid-cols-2">
-          <DashboardTable
-            head={[copy.ordersByStatus, copy.count]}
-            rows={tx.orders_by_status.map((row) => ({
-              key: row.status,
-              cells: [
-                <Link key="status" href={`/admin/orders?status=${row.status}`} className="hover:underline">
-                  {row.label}
-                </Link>,
-                row.count,
-              ],
-            }))}
-          />
-          <DashboardTable
-            head={[copy.daily, copy.gmv, copy.paidOrders]}
-            rows={tx.daily.map((row) => ({
-              key: row.date,
-              cells: [formatDateWib(row.date), formatRupiah(row.gmv), row.paid_orders],
-            }))}
-          />
+          <DataTable fit stack={false} head={[copy.ordersByStatus, copy.count]}>
+            {tx.orders_by_status.map((row) => (
+              <tr key={row.status}>
+                <Cell>
+                  <Link href={`/admin/orders?status=${row.status}`} className="hover:underline">
+                    {row.label}
+                  </Link>
+                </Cell>
+                <Cell>{row.count}</Cell>
+              </tr>
+            ))}
+          </DataTable>
+          <DataTable fit stack={false} head={[copy.daily, copy.gmv, copy.paidOrders]}>
+            {tx.daily.map((row) => (
+              <tr key={row.date}>
+                <Cell>{formatDateWib(row.date)}</Cell>
+                <Cell>{formatRupiah(row.gmv)}</Cell>
+                <Cell>{row.paid_orders}</Cell>
+              </tr>
+            ))}
+          </DataTable>
         </div>
       </Section>
       <Section title={copy.moneyHeld}>
@@ -100,29 +109,29 @@ export default async function AdminDashboardPage({ searchParams }: { searchParam
               label: adminCopy.nav.withdrawals,
               icon: Banknote,
               value: (
-                <Link href="/admin/withdrawals?status=requested" className="text-sm hover:underline">
-                  {copy.withdrawalQueue(
-                    money.withdrawal_queue.count,
-                    formatRupiah(money.withdrawal_queue.amount),
-                  )}
+                <Link href="/admin/withdrawals?status=requested" className="hover:underline">
+                  {formatRupiah(money.withdrawal_queue.amount)}
+                  <span className="block text-xs font-normal text-muted-foreground">
+                    {copy.withdrawalQueue(money.withdrawal_queue.count)}
+                  </span>
                 </Link>
               ),
             },
           ]}
         />
-        <p className="text-sm">
-          {copy.lastReconciliation}:{" "}
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
+          <span className="text-muted-foreground">{copy.lastReconciliation}</span>
           {last ? (
-            <Link href="/admin/reconciliation" className="hover:underline">
+            <Link href="/admin/reconciliation" className="flex flex-wrap items-center gap-2 hover:underline">
               <StatusPill tone={reconciliationTone[last.status]}>
                 {adminCopy.labels.reconciliationStatus[last.status]}
-              </StatusPill>{" "}
-              {formatDateTimeWib(last.run_at)}
+              </StatusPill>
+              <span className="whitespace-nowrap">{formatShortDateTimeWib(last.run_at)}</span>
             </Link>
           ) : (
-            copy.noReconciliation
+            <span>{copy.noReconciliation}</span>
           )}
-        </p>
+        </div>
       </Section>
       <Section title={copy.usersListings}>
         <StatGrid
@@ -137,25 +146,30 @@ export default async function AdminDashboardPage({ searchParams }: { searchParam
         {people.risky_sellers.length === 0 ? (
           <p className="text-sm text-muted-foreground">{adminCopy.common.empty}</p>
         ) : (
-          <DashboardTable
+          <DataTable
+            fit
             head={[adminCopy.common.user, copy.sellerOrders, copy.disputeRatio, copy.cancelRatio]}
-            rows={people.risky_sellers.map((seller) => ({
-              key: seller.seller_id,
-              cells: [
-                <span key="seller">
+          >
+            {people.risky_sellers.map((seller) => (
+              <tr key={seller.seller_id}>
+                <Cell>
                   <Link href={`/admin/users/${seller.seller_id}`} className="hover:underline">
                     {seller.name}
                   </Link>
                   {seller.username ? (
                     <span className="text-muted-foreground"> @{seller.username}</span>
                   ) : null}
-                </span>,
-                seller.orders,
-                `${percent(seller.dispute_ratio)} (${seller.disputes})`,
-                `${percent(seller.cancellation_ratio)} (${seller.cancellations})`,
-              ],
-            }))}
-          />
+                </Cell>
+                <Cell>{seller.orders}</Cell>
+                <Cell>
+                  {percent(seller.dispute_ratio)} ({seller.disputes})
+                </Cell>
+                <Cell>
+                  {percent(seller.cancellation_ratio)} ({seller.cancellations})
+                </Cell>
+              </tr>
+            ))}
+          </DataTable>
         )}
       </Section>
       <Section title={copy.system}>
@@ -167,33 +181,31 @@ export default async function AdminDashboardPage({ searchParams }: { searchParam
             { label: copy.failedJobs, value: system.failed_jobs ?? adminCopy.common.none, icon: ServerCrash },
           ]}
         />
-        <p className="flex flex-wrap items-center gap-2 text-sm">
-          {copy.checks}:
-          {(["database", "storage", "jobs"] as const).map((check) => (
-            <StatusPill key={check} tone={system.checks[check] ? "success" : "danger"}>
-              {check} · {system.checks[check] ? copy.healthy : copy.unhealthy}
-            </StatusPill>
-          ))}
-          <span className="text-muted-foreground">
+        <div className="flex flex-col gap-2 text-sm sm:flex-row sm:flex-wrap sm:items-center">
+          <span className="text-muted-foreground">{copy.checks}</span>
+          <span className="flex flex-wrap gap-2">
+            {(["database", "storage", "jobs"] as const).map((check) => (
+              <StatusPill key={check} tone={system.checks[check] ? "success" : "danger"}>
+                {check} · {system.checks[check] ? copy.healthy : copy.unhealthy}
+              </StatusPill>
+            ))}
+          </span>
+          <span className="text-muted-foreground sm:ml-auto">
             {copy.release}: {system.release ?? adminCopy.common.none}
           </span>
-        </p>
+        </div>
         {slowRoutes.length > 0 ? (
-          <DashboardTable
-            head={[copy.slowRoutes, copy.requests, copy.errorRate, "p50", "p95"]}
-            rows={slowRoutes.map((route) => ({
-              key: route.route,
-              cells: [
-                <span key="route" className="break-all font-mono text-xs">
-                  {route.route}
-                </span>,
-                route.count,
-                percent(route.error_rate),
-                `${route.p50_ms} ms`,
-                `${route.p95_ms} ms`,
-              ],
-            }))}
-          />
+          <DataTable fit head={[copy.slowRoutes, copy.requests, copy.errorRate, "p50", "p95"]}>
+            {slowRoutes.map((route) => (
+              <tr key={route.route}>
+                <Cell className="break-all font-mono text-xs">{route.route}</Cell>
+                <Cell>{route.count}</Cell>
+                <Cell>{percent(route.error_rate)}</Cell>
+                <Cell>{route.p50_ms} ms</Cell>
+                <Cell>{route.p95_ms} ms</Cell>
+              </tr>
+            ))}
+          </DataTable>
         ) : null}
       </Section>
     </AdminShell>
