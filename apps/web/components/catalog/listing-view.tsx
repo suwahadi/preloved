@@ -42,6 +42,14 @@ export function ListingView({
   const sortHrefs = Object.fromEntries(
     sorts.map((sort) => [sort, listingHref(path, visibleQuery, { sort })]),
   ) as Record<string, string>;
+  const filterProps = {
+    path,
+    query: visibleQuery,
+    facets,
+    fixed,
+    sorts,
+    defaultSort: query.q ? "relevance" : "newest",
+  };
   return (
     <div className="mx-auto max-w-6xl px-4 py-6">
       <div className="flex flex-col gap-2">
@@ -51,23 +59,19 @@ export function ListingView({
       <ListingNavigationProvider>
         <div className={showFilters ? "mt-6 grid gap-6 lg:grid-cols-[272px_1fr] lg:gap-8" : "mt-6"}>
           {showFilters ? (
-            <aside>
-              <FilterPanel
-                path={path}
-                query={visibleQuery}
-                facets={facets}
-                fixed={fixed}
-                sorts={sorts}
-                defaultSort={query.q ? "relevance" : "newest"}
-              />
+            <aside className="hidden lg:block">
+              <FilterPanel {...filterProps} variant="sidebar" />
             </aside>
           ) : null}
           <section aria-label={copy.catalog.resultsLabel}>
-            <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-              <p role="status" className="text-sm text-muted-foreground">
+            <div className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-2">
+              {showFilters ? <FilterPanel {...filterProps} variant="overlay" /> : null}
+              <p role="status" className="text-sm text-muted-foreground max-sm:order-last max-sm:w-full">
                 {result ? copy.catalog.resultCount(result.meta.total) : null}
               </p>
-              <SortSelect value={activeSort} options={sorts} hrefs={sortHrefs} />
+              <div className="ml-auto">
+                <SortSelect value={activeSort} options={sorts} hrefs={sortHrefs} />
+              </div>
             </div>
             <ListingResultsFrame>
               {"error" in outcome ? <Alert variant="warning">{outcome.error}</Alert> : null}
