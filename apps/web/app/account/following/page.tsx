@@ -18,7 +18,7 @@ export default async function FollowingPage({ searchParams }: { searchParams: Se
   const cursor = firstParam((await searchParams).cursor);
   const [following, feed] = await Promise.all([loadFollowing(), loadFeed(cursor)]);
   return (
-    <AccountShell active="/account/following" title={copy.following.title} wide>
+    <AccountShell active="/account/following" title={copy.following.title}>
       <section aria-labelledby="following-sellers">
         <h2 id="following-sellers" className="text-lg font-semibold">
           {copy.following.sellersTitle}

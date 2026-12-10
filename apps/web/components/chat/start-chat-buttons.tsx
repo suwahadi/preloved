@@ -10,7 +10,7 @@ import { copy } from "@/lib/copy";
 import { useAction } from "@/lib/hooks/use-action";
 import { loginHref, withIntent } from "@/lib/navigation";
 
-const responsiveButtonClass = "flex-1 sm:h-8 sm:flex-none sm:px-3";
+const responsiveButtonClass = "flex-1 sm:flex-none";
 
 export function StartChatButtons({
   productId,
@@ -40,7 +40,7 @@ export function StartChatButtons({
         {canOffer ? (
           <Link
             href={loginHref(withIntent(productPath, "offer", productId))}
-            className={buttonVariants({ className: responsiveButtonClass })}
+            className={buttonVariants({ variant: "outline", className: responsiveButtonClass })}
           >
             {copy.inbox.makeOffer}
           </Link>
@@ -67,7 +67,12 @@ export function StartChatButtons({
           {copy.inbox.startChat}
         </Button>
         {canOffer ? (
-          <Button className={responsiveButtonClass} disabled={start.pending} onClick={() => open(true)}>
+          <Button
+            variant="outline"
+            className={responsiveButtonClass}
+            disabled={start.pending}
+            onClick={() => open(true)}
+          >
             {copy.inbox.makeOffer}
           </Button>
         ) : null}

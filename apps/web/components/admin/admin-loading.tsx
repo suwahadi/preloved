@@ -8,7 +8,7 @@ import { AdminNavigation, adminPathFor } from "./admin-nav";
 export function AdminLoading() {
   const pathname = usePathname();
   return (
-    <div className="mx-auto grid max-w-7xl gap-6 px-4 py-6 lg:grid-cols-[220px_1fr] lg:gap-8 lg:py-8">
+    <div className="mx-auto grid max-w-6xl gap-6 px-4 py-6 lg:grid-cols-[220px_1fr] lg:gap-8 lg:py-8">
       <AdminNavigation active={adminPathFor(pathname)} />
       <SkeletonRegion className="flex min-w-0 flex-col gap-6">
         <Skeleton className="h-8 w-56" />

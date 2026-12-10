@@ -11,11 +11,13 @@ const buttonStyles = cva(
         outline: "border border-border bg-background hover:bg-muted",
         ghost: "hover:bg-muted",
         destructive: "bg-destructive text-destructive-foreground hover:bg-destructive/90",
+        "destructive-outline":
+          "border border-destructive/40 bg-background text-destructive hover:bg-destructive/10",
         link: "text-primary underline-offset-4 hover:underline",
       },
       size: {
         default: "h-10 px-4 py-2",
-        sm: "h-8 px-3",
+        sm: "h-10 px-3 sm:h-8",
         lg: "h-11 px-6",
       },
     },

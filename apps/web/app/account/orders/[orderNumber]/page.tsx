@@ -20,7 +20,7 @@ export default async function BuyerOrderPage({ params }: { params: Params }) {
   if (!order) notFound();
   if (order.role === "selling") redirect(`/dashboard/orders/${order.order_number}`);
   return (
-    <AccountShell active="/account/orders" title={order.product.title} wide>
+    <AccountShell active="/account/orders" title={order.product.title}>
       <LiveRefresh events={["order.updated"]} />
       <OrderDetailView order={order} actions={<BuyerActions order={order} />} />
     </AccountShell>

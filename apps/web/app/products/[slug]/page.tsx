@@ -163,7 +163,7 @@ export default async function ProductPage({ params }: { params: Params }) {
                     href={
                       me ? `/checkout?product=${product.id}` : loginHref(`/checkout?product=${product.id}`)
                     }
-                    className={buttonVariants({ className: "w-full sm:h-8 sm:w-auto sm:px-3" })}
+                    className={buttonVariants({ className: "w-full sm:w-auto" })}
                   >
                     {copy.checkout.buyNow}
                   </Link>
@@ -183,7 +183,7 @@ export default async function ProductPage({ params }: { params: Params }) {
               initialFavorited={product.is_favorited}
               initialCount={product.favorite_count}
               signedIn={Boolean(me)}
-              className="self-start border border-border px-3 py-1.5 text-sm shadow-none sm:self-auto"
+              className="h-10 self-start rounded-md border border-border bg-background px-3 text-sm shadow-none hover:bg-muted sm:self-auto"
             />
           </div>
           <section aria-labelledby="details-title">

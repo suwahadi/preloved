@@ -23,7 +23,7 @@ export default async function WishlistPage({ searchParams }: { searchParams: Sea
   if ("error" in outcome) throw new Error(outcome.error);
   const { result, firstPage } = outcome;
   return (
-    <AccountShell active="/account/wishlist" title={copy.wishlist.title} wide>
+    <AccountShell active="/account/wishlist" title={copy.wishlist.title}>
       {result.data.length === 0 ? (
         <div className="rounded-lg border border-dashed border-border p-10 text-center">
           <p className="text-sm text-muted-foreground">{copy.wishlist.empty}</p>

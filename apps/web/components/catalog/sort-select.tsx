@@ -29,7 +29,7 @@ export function SortSelect({
           setSelected({ source: value, current: next });
           navigate(href, { scroll: false });
         }}
-        className="h-9 rounded-md border border-input bg-background px-2 text-sm"
+        className="h-10 rounded-md border border-input bg-background px-2 text-sm sm:h-9"
       >
         {options.map((option) => (
           <option key={option} value={option}>

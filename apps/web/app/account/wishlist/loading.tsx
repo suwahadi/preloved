@@ -3,7 +3,7 @@ import { ProductGridItemsSkeleton } from "@/components/skeletons/catalog";
 
 export default function Loading() {
   return (
-    <ShellLoading wide>
+    <ShellLoading>
       <ProductGridItemsSkeleton count={8} />
     </ShellLoading>
   );

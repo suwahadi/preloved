@@ -16,7 +16,7 @@ export default async function MyOrdersPage({ searchParams }: { searchParams: Sea
   const { status, page } = parseOrderFilters(await searchParams);
   const orders = await loadOrderWindow("buying", status, page);
   return (
-    <AccountShell active="/account/orders" title={copy.orders.myOrders} wide>
+    <AccountShell active="/account/orders" title={copy.orders.myOrders}>
       <LiveRefresh events={["order.updated"]} />
       <OrderStatusTabs basePath="/account/orders" active={status} />
       <OrderList page={orders.page} firstPage={orders.firstPage} basePath="/account/orders" status={status} />
