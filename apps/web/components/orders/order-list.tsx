@@ -8,8 +8,14 @@ import type { OrderSummary, OrdersPage } from "@/lib/api/order-types";
 import { copy } from "@/lib/copy";
 import { orderTone } from "@/lib/status-tones";
 
-export function OrderStatusBadge({ status }: { status: OrderStatus }) {
-  return <StatusBadge tone={orderTone[status]}>{orderStatusLabels[status]}</StatusBadge>;
+export function OrderStatusBadge({
+  status,
+  labels = orderStatusLabels,
+}: {
+  status: OrderStatus;
+  labels?: Record<OrderStatus, string>;
+}) {
+  return <StatusBadge tone={orderTone[status]}>{labels[status]}</StatusBadge>;
 }
 
 export const orderFilterStatuses: OrderStatus[] = [

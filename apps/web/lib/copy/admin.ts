@@ -293,6 +293,8 @@ export const adminCopy = {
     transactionStatus: "Status Midtrans",
     buyer: "Pembeli",
     seller: "Penjual",
+    disputeStatus: (label: string) => `Sengketa: ${label}`,
+    viewDispute: "Lihat sengketa",
   },
   heroSlides: {
     intro:

@@ -1,10 +1,11 @@
-import { formatDateTimeWib, formatRupiah } from "@preloved/shared";
+import { adminOrderStatusLabels, formatDateTimeWib, formatRupiah } from "@preloved/shared";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { Alert } from "@/components/ui/alert";
 import { StarRating } from "@/components/ui/star-rating";
 import type { OrderDetail } from "@/lib/api/order-types";
 import { copy } from "@/lib/copy";
+import { adminCopy } from "@/lib/copy/admin";
 import { OrderStatusBadge } from "./order-list";
 
 function statusNotice(order: OrderDetail): { variant: "info" | "warning" | "success"; text: string } | null {
@@ -57,7 +58,7 @@ export function OrderDetailView({
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-center gap-3">
-        <OrderStatusBadge status={order.status} />
+        <OrderStatusBadge status={order.status} labels={adminOrderStatusLabels} />
         {showOrderNumber ? (
           <span className="text-sm text-muted-foreground">
             {copy.orders.orderNumber}: <span className="font-mono">{order.order_number}</span>
@@ -70,12 +71,14 @@ export function OrderDetailView({
       ) : null}
       {order.dispute ? (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border p-4">
-          <span className="text-sm font-medium">{copy.orders.disputeStatus(order.dispute.status_label)}</span>
+          <span className="text-sm font-medium">
+            {adminCopy.orders.disputeStatus(order.dispute.status_label)}
+          </span>
           <Link
             href={`/disputes/${order.dispute.id}`}
             className="text-sm font-medium text-primary hover:underline"
           >
-            {copy.orders.viewDispute}
+            {adminCopy.orders.viewDispute}
           </Link>
         </div>
       ) : null}

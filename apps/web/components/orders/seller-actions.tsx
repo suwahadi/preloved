@@ -9,11 +9,12 @@ import {
   sellerCancelReasonLabels,
   sellerCancelReasons,
 } from "@preloved/shared";
-import { MessageCircle, PencilLine, Truck, XCircle } from "lucide-react";
+import { MessageCircle, PencilLine, ShieldAlert, Truck, XCircle } from "lucide-react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { type FormEvent, useCallback, useState } from "react";
 import { Alert } from "@/components/ui/alert";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { useConfirm } from "@/components/ui/confirm-dialog";
 import { FormField } from "@/components/ui/form-field";
 import { SelectField, TextareaField } from "@/components/ui/select-field";
@@ -23,6 +24,7 @@ import { unwrap } from "@/lib/api/errors";
 import type { OrderDetail } from "@/lib/api/order-types";
 import { copy } from "@/lib/copy";
 import { useAction } from "@/lib/hooks/use-action";
+import { noBreak } from "@/lib/utils";
 import { OrderBar, type OrderMenuItem } from "./order-bar";
 import { useOrderChat } from "./order-chat";
 
@@ -66,7 +68,7 @@ function ShipForm({ orderNumber, deadline, onDone }: FormProps & { deadline: str
     <form onSubmit={onSubmit} className="flex flex-col gap-3" noValidate>
       {deadline ? (
         <p className="text-sm text-muted-foreground">
-          {copy.orders.shipBefore(formatCompactDateTimeWib(deadline))}
+          {copy.orders.shipBefore(noBreak(formatCompactDateTimeWib(deadline)))}
         </p>
       ) : null}
       <SelectField
@@ -177,7 +179,7 @@ function CancelForm({ orderNumber, onDone }: FormProps) {
           {copy.common.cancel}
         </Button>
         <Button type="submit" variant="destructive" disabled={cancel.pending}>
-          {copy.orders.cancelSeller}
+          {copy.orders.cancelSellerSubmit}
         </Button>
       </div>
     </form>
@@ -241,7 +243,8 @@ export function SellerOrderBar({ order }: { order: OrderDetail }) {
   const close = useCallback(() => setSheet(null), []);
   const { actions } = order;
   const canEditTracking = actions.edit_tracking && Boolean(order.tracking_number);
-  const primaryKind = actions.ship ? "ship" : canEditTracking ? "tracking" : "chat";
+  const disputeHref = order.status === "disputed" && order.dispute ? `/disputes/${order.dispute.id}` : null;
+  const primaryKind = actions.ship ? "ship" : canEditTracking ? "tracking" : disputeHref ? "dispute" : "chat";
 
   const items: OrderMenuItem[] = [];
   if (primaryKind !== "chat") {
@@ -268,6 +271,11 @@ export function SellerOrderBar({ order }: { order: OrderDetail }) {
         <PencilLine aria-hidden="true" className="size-4" />
         {copy.orders.editTracking}
       </Button>
+    ) : primaryKind === "dispute" && disputeHref ? (
+      <Link href={disputeHref} className={buttonVariants({ size: "lg", className: "flex-1" })}>
+        <ShieldAlert aria-hidden="true" className="size-4" />
+        {copy.orders.viewDispute}
+      </Link>
     ) : (
       <Button size="lg" className="flex-1" disabled={chat.pending} onClick={chat.open}>
         <MessageCircle aria-hidden="true" className="size-4" />

@@ -1,4 +1,9 @@
-import { formatDateTimeWib, formatRupiah, formatShortDateTimeWib, orderStatusLabels } from "@preloved/shared";
+import {
+  adminOrderStatusLabels,
+  formatDateTimeWib,
+  formatRupiah,
+  formatShortDateTimeWib,
+} from "@preloved/shared";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -170,7 +175,9 @@ export default async function AdminUserPage({ params }: { params: Promise<{ id: 
                   </span>
                 </Cell>
                 <Cell>
-                  <StatusPill tone={orderTone[order.status]}>{orderStatusLabels[order.status]}</StatusPill>
+                  <StatusPill tone={orderTone[order.status]}>
+                    {adminOrderStatusLabels[order.status]}
+                  </StatusPill>
                 </Cell>
                 <Cell>{formatRupiah(order.total_amount)}</Cell>
                 <Cell className="whitespace-nowrap">{formatShortDateTimeWib(order.created_at)}</Cell>

@@ -1,13 +1,17 @@
 import { formatCompactDateTimeWib, formatRupiah, type OrderStatus } from "@preloved/shared";
+import { ShieldAlert } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { Avatar } from "@/components/catalog/avatar";
 import { FocusPage, FocusSection, PriceLine } from "@/components/layout/focus-page";
 import { Alert } from "@/components/ui/alert";
+import { buttonVariants } from "@/components/ui/button";
 import { StarRating } from "@/components/ui/star-rating";
+import { StatusBadge } from "@/components/ui/status-badge";
 import type { OrderDetail } from "@/lib/api/order-types";
 import { copy } from "@/lib/copy";
-import { cn } from "@/lib/utils";
+import { disputeTone } from "@/lib/status-tones";
+import { cn, noBreak } from "@/lib/utils";
 import { AddressPreview } from "./address-preview";
 import { BuyerOrderBar, DisputeLauncher } from "./buyer-actions";
 import { OrderChatButton } from "./order-chat";
@@ -28,10 +32,12 @@ const visuals: Record<OrderStatus, { tone: IllustrationTone; icon: IllustrationI
   partially_refunded: { tone: "neutral", icon: "check" },
 };
 
+function when(date: string): string {
+  return noBreak(formatCompactDateTimeWib(date));
+}
+
 function autoCompleteNote(order: OrderDetail): string {
-  return order.auto_complete_at
-    ? ` ${copy.orders.autoComplete(formatCompactDateTimeWib(order.auto_complete_at))}`
-    : "";
+  return order.auto_complete_at ? ` ${copy.orders.autoComplete(when(order.auto_complete_at))}` : "";
 }
 
 function cancelNote(order: OrderDetail, fallback: string): string {
@@ -44,7 +50,7 @@ function buyerStatus(order: OrderDetail): { title: string; body: string } {
     case "pending_payment":
       return {
         title: text.pending_payment.title,
-        body: text.pending_payment.body(formatCompactDateTimeWib(order.payment_expires_at)),
+        body: text.pending_payment.body(when(order.payment_expires_at)),
       };
     case "shipped":
       return { title: text.shipped.title, body: `${text.shipped.body}${autoCompleteNote(order)}` };
@@ -61,14 +67,12 @@ function sellerStatus(order: OrderDetail): { title: string; body: string } {
     case "pending_payment":
       return {
         title: text.pending_payment.title,
-        body: text.pending_payment.body(formatCompactDateTimeWib(order.payment_expires_at)),
+        body: text.pending_payment.body(when(order.payment_expires_at)),
       };
     case "paid":
       return {
         title: text.paid.title,
-        body: text.paid.body(
-          order.ship_deadline_at ? formatCompactDateTimeWib(order.ship_deadline_at) : null,
-        ),
+        body: text.paid.body(order.ship_deadline_at ? when(order.ship_deadline_at) : null),
       };
     case "shipped":
       return { title: text.shipped.title, body: `${text.shipped.body}${autoCompleteNote(order)}` };
@@ -196,18 +200,24 @@ export function OrderView({ order }: { order: OrderDetail }) {
         <Alert variant="success">{copy.orders.refunded(formatRupiah(order.dispute.refund_amount))}</Alert>
       ) : null}
       {order.dispute ? (
-        <FocusSection>
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <span className="text-sm font-medium">
-              {copy.orders.disputeStatus(order.dispute.status_label)}
-            </span>
+        <FocusSection
+          title={copy.orders.disputeTitle}
+          labelId="order-dispute"
+          action={
+            <StatusBadge tone={disputeTone[order.dispute.status]}>{order.dispute.status_label}</StatusBadge>
+          }
+        >
+          {order.status === "disputed" ? (
+            <p className="text-sm text-muted-foreground">{copy.orders.disputeOpenHint}</p>
+          ) : (
             <Link
               href={`/disputes/${order.dispute.id}`}
-              className="text-sm font-medium text-primary hover:underline"
+              className={buttonVariants({ variant: "outline", size: "sm", className: "w-full sm:w-auto" })}
             >
+              <ShieldAlert aria-hidden="true" className="size-4" />
               {copy.orders.viewDispute}
             </Link>
-          </div>
+          )}
         </FocusSection>
       ) : null}
       <FocusSection title={copy.orders.product} labelId="order-product">
@@ -259,9 +269,7 @@ export function OrderView({ order }: { order: OrderDetail }) {
         <FocusSection title={copy.orders.complainTitle} labelId="order-complain">
           <div className="flex flex-col gap-3">
             <p className="text-sm text-muted-foreground">
-              {copy.orders.complainBody(
-                order.auto_complete_at ? formatCompactDateTimeWib(order.auto_complete_at) : "",
-              )}
+              {copy.orders.complainBody(order.auto_complete_at ? when(order.auto_complete_at) : "")}
             </p>
             <DisputeLauncher orderNumber={order.order_number} />
           </div>
@@ -312,14 +320,14 @@ export function OrderView({ order }: { order: OrderDetail }) {
         </FocusSection>
       ) : null}
       {order.actions.review ? (
-        <div className="flex flex-col gap-2">
+        <FocusSection title={copy.reviews.title} labelId="order-review-form">
           {order.review_deadline_at ? (
-            <p className="text-sm text-muted-foreground">
-              {copy.orders.reviewDeadline(formatCompactDateTimeWib(order.review_deadline_at))}
+            <p className="mb-3 text-sm text-muted-foreground">
+              {copy.orders.reviewDeadline(when(order.review_deadline_at))}
             </p>
           ) : null}
           <ReviewForm orderNumber={order.order_number} />
-        </div>
+        </FocusSection>
       ) : null}
     </FocusPage>
   );

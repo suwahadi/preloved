@@ -99,15 +99,15 @@ export function OpenDisputeForm({ orderNumber, onCancel }: { orderNumber: string
       {submit.error && Object.keys(submit.fieldErrors).length === 0 ? (
         <Alert variant="error">{submit.error}</Alert>
       ) : null}
-      <div className="flex gap-2">
+      <div className="grid grid-cols-2 gap-2">
+        <Button type="button" variant="outline" onClick={() => (onCancel ? onCancel() : setOpen(false))}>
+          {copy.common.cancel}
+        </Button>
         <Button
           type="submit"
           disabled={submit.pending || photos.preparing || !reason || description.trim().length < 20}
         >
           {copy.disputes.submit}
-        </Button>
-        <Button type="button" variant="ghost" onClick={() => (onCancel ? onCancel() : setOpen(false))}>
-          {copy.common.cancel}
         </Button>
       </div>
     </form>

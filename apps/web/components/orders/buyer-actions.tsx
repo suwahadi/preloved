@@ -1,10 +1,11 @@
 "use client";
 
 import { FileText, MessageCircle, RefreshCw, ShieldAlert, XCircle } from "lucide-react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useState } from "react";
 import { OpenDisputeForm } from "@/components/disputes/open-dispute-form";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { type ConfirmOptions, useConfirm } from "@/components/ui/confirm-dialog";
 import { Sheet } from "@/components/ui/sheet";
 import { api } from "@/lib/api/client";
@@ -18,7 +19,6 @@ import { usePayment } from "./pay-button";
 
 function complainHint(order: OrderDetail): string | undefined {
   if (order.actions.dispute) return undefined;
-  if (order.dispute) return copy.orders.complainOpened;
   if (order.status === "pending_payment" || order.status === "paid") return copy.orders.complainLater;
   if (order.status === "shipped" || order.status === "completed") return copy.orders.complainClosed;
   return copy.orders.complainUnavailable;
@@ -68,7 +68,14 @@ export function BuyerOrderBar({ order }: { order: OrderDetail }) {
   }
 
   const { actions } = order;
-  const primaryKind = actions.pay ? "pay" : actions.confirm ? "confirm" : "chat";
+  const disputeHref = order.dispute ? `/disputes/${order.dispute.id}` : null;
+  const primaryKind = actions.pay
+    ? "pay"
+    : actions.confirm
+      ? "confirm"
+      : order.status === "disputed" && disputeHref
+        ? "dispute"
+        : "chat";
   const items: OrderMenuItem[] = [];
   if (primaryKind !== "chat") {
     items.push({ key: "chat", label: copy.orders.chatSeller, icon: MessageCircle, onSelect: chat.open });
@@ -84,14 +91,20 @@ export function BuyerOrderBar({ order }: { order: OrderDetail }) {
       href: `/account/orders/${order.order_number}/invoice`,
     });
   }
-  items.push({
-    key: "dispute",
-    label: copy.orders.complain,
-    icon: ShieldAlert,
-    disabled: !actions.dispute,
-    hint: complainHint(order),
-    onSelect: () => setDisputing(true),
-  });
+  if (disputeHref) {
+    if (primaryKind !== "dispute") {
+      items.push({ key: "dispute", label: copy.orders.viewDispute, icon: ShieldAlert, href: disputeHref });
+    }
+  } else {
+    items.push({
+      key: "dispute",
+      label: copy.orders.complain,
+      icon: ShieldAlert,
+      disabled: !actions.dispute,
+      hint: complainHint(order),
+      onSelect: () => setDisputing(true),
+    });
+  }
   if (actions.cancel) {
     items.push({
       key: "cancel",
@@ -141,6 +154,11 @@ export function BuyerOrderBar({ order }: { order: OrderDetail }) {
       >
         {copy.orders.confirm}
       </Button>
+    ) : primaryKind === "dispute" && disputeHref ? (
+      <Link href={disputeHref} className={buttonVariants({ size: "lg", className: "flex-1" })}>
+        <ShieldAlert aria-hidden="true" className="size-4" />
+        {copy.orders.viewDispute}
+      </Link>
     ) : (
       <Button size="lg" className="flex-1" disabled={chat.pending} onClick={chat.open}>
         <MessageCircle aria-hidden="true" className="size-4" />

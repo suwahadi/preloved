@@ -208,7 +208,7 @@ test("alur lengkap: daftar, jual, nego, bayar, kirim, ulasan, tarik saldo, admin
     await buyerPage.reload();
     await expect(buyerPage.getByRole("heading", { name: "Pembayaran sukses" })).toBeVisible();
     await shot(buyerPage, "pembayaran-sukses");
-    await buyerPage.getByRole("link", { name: "Pembelian", exact: true }).click();
+    await buyerPage.getByRole("link", { name: "Lihat pesanan", exact: true }).click();
     await expect(buyerPage).toHaveURL(new RegExp(`/account/orders/${orderNumber}$`));
     await expect(buyerPage.getByRole("heading", { name: "Pesanan dibayar" })).toBeVisible();
     await expect(buyerPage.locator("[data-step-done='true']")).toHaveCount(1);

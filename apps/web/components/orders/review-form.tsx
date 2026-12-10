@@ -33,8 +33,7 @@ export function ReviewForm({ orderNumber }: { orderNumber: string }) {
   }
 
   return (
-    <form onSubmit={onSubmit} className="flex flex-col gap-3 rounded-lg border border-border p-4" noValidate>
-      <h2 className="font-semibold">{copy.reviews.title}</h2>
+    <form onSubmit={onSubmit} className="flex flex-col gap-3" noValidate>
       <fieldset className="flex flex-col gap-1.5">
         <legend className="mb-1 text-sm font-medium">{copy.reviews.rating}</legend>
         <div className="flex gap-1">
@@ -74,7 +73,11 @@ export function ReviewForm({ orderNumber }: { orderNumber: string }) {
       {submit.error && Object.keys(submit.fieldErrors).length === 0 ? (
         <Alert variant="error">{submit.error}</Alert>
       ) : null}
-      <Button type="submit" className="self-start" disabled={submit.pending || rating === 0}>
+      <Button
+        type="submit"
+        className="w-full sm:w-auto sm:self-start"
+        disabled={submit.pending || rating === 0}
+      >
         {copy.reviews.submit}
       </Button>
     </form>

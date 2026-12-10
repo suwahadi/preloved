@@ -1,4 +1,9 @@
-import { formatRupiah, formatShortDateTimeWib, orderStatuses, orderStatusLabels } from "@preloved/shared";
+import {
+  adminOrderStatusLabels,
+  formatRupiah,
+  formatShortDateTimeWib,
+  orderStatuses,
+} from "@preloved/shared";
 import type { Metadata } from "next";
 import Link from "next/link";
 import {
@@ -41,7 +46,7 @@ export default async function AdminOrdersPage({ searchParams }: { searchParams: 
         extra={searchExtra}
         options={[
           { value: null, label: adminCopy.common.all },
-          ...orderStatuses.map((status) => ({ value: status, label: orderStatusLabels[status] })),
+          ...orderStatuses.map((status) => ({ value: status, label: adminOrderStatusLabels[status] })),
         ]}
       />
       <p className="text-sm text-muted-foreground">{adminCopy.common.total(result.meta.total)}</p>

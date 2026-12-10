@@ -1,4 +1,4 @@
-import { formatDateTimeWib } from "@preloved/shared";
+import { formatCompactDateTimeWib } from "@preloved/shared";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
@@ -9,6 +9,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { loadOrder } from "@/lib/api/orders";
 import { copy } from "@/lib/copy";
 import { firstParam, type SearchParams } from "@/lib/search-params";
+import { noBreak } from "@/lib/utils";
 
 export const metadata: Metadata = {
   title: copy.checkoutResult.paidTitle,
@@ -36,7 +37,9 @@ export default async function CheckoutSuccessPage({ searchParams }: { searchPara
       <div className="flex max-w-sm flex-col gap-2">
         <h1 className="text-xl font-semibold">{paid ? text.paidTitle : text.pendingTitle}</h1>
         <p className="text-sm text-muted-foreground">
-          {paid ? text.paidBody : text.pendingBody(formatDateTimeWib(order.payment_expires_at))}
+          {paid
+            ? text.paidBody
+            : text.pendingBody(noBreak(formatCompactDateTimeWib(order.payment_expires_at)))}
         </p>
         <p className="text-xs text-muted-foreground">
           {copy.orders.orderNumber}: <span className="font-mono">{order.order_number}</span>
@@ -44,7 +47,7 @@ export default async function CheckoutSuccessPage({ searchParams }: { searchPara
       </div>
       <div className="grid w-full max-w-sm grid-cols-2 gap-2">
         <Link href={detailPath} className={buttonVariants({ variant: "outline", size: "lg" })}>
-          {paid ? text.purchases : text.viewOrder}
+          {text.viewOrder}
         </Link>
         <Link href="/" className={buttonVariants({ size: "lg" })}>
           {text.continueShopping}
