@@ -35,13 +35,18 @@ export default async function AdminReportsPage({ searchParams }: { searchParams:
       <FilterLinks
         path="/admin/reports"
         param="status"
+        label={adminCopy.common.status}
         active={values.status ?? null}
         extra={values.target_type ? { target_type: values.target_type } : {}}
-        options={reportStatuses.map((status) => ({ value: status, label: labels.reportStatus[status] }))}
+        options={[
+          { value: null, label: adminCopy.common.all },
+          ...reportStatuses.map((status) => ({ value: status, label: labels.reportStatus[status] })),
+        ]}
       />
       <FilterLinks
         path="/admin/reports"
         param="target_type"
+        label={copy.target}
         active={values.target_type ?? null}
         extra={values.status ? { status: values.status } : {}}
         options={[

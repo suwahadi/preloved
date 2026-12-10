@@ -1,4 +1,4 @@
-import { formatShortDateTimeWib } from "@preloved/shared";
+import { formatRupiah, formatShortDateTimeWib } from "@preloved/shared";
 import type { Metadata } from "next";
 import { AdminAction } from "@/components/admin/admin-action";
 import { AdminPagination, AdminShell, EmptyState, StatusPill } from "@/components/admin/admin-shell";
@@ -8,6 +8,15 @@ import { adminCopy } from "@/lib/copy/admin";
 import { reconciliationTone } from "@/lib/status-tones";
 
 export const metadata: Metadata = { title: adminCopy.nav.reconciliation };
+
+function summaryValue(key: string, value: unknown): string {
+  if (key.endsWith("_total") && (typeof value === "number" || typeof value === "string")) {
+    const amount = Number(value);
+    if (Number.isFinite(amount)) return formatRupiah(amount);
+  }
+  if (value !== null && typeof value === "object") return JSON.stringify(value);
+  return String(value);
+}
 
 export default async function AdminReconciliationPage({
   searchParams,
@@ -37,13 +46,11 @@ export default async function AdminReconciliationPage({
                   {formatShortDateTimeWib(run.run_at)}
                 </time>
               </div>
-              <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-xs">
+              <dl className="grid grid-cols-[minmax(0,12rem)_1fr] gap-x-4 gap-y-1 text-sm">
                 {Object.entries(run.summary).map(([key, value]) => (
                   <div key={key} className="contents">
-                    <dt className="font-mono text-muted-foreground">{key}</dt>
-                    <dd className="font-mono">
-                      {typeof value === "object" ? JSON.stringify(value) : String(value)}
-                    </dd>
+                    <dt className="text-muted-foreground">{copy.summaryLabels[key] ?? key}</dt>
+                    <dd className="min-w-0 break-words">{summaryValue(key, value)}</dd>
                   </div>
                 ))}
               </dl>

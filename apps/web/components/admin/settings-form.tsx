@@ -183,7 +183,7 @@ export function SettingsForm({ settings }: { settings: PlatformSettings }) {
               {groupCopy.title}
             </h2>
             <p className="mt-0.5 text-sm text-muted-foreground">{groupCopy.body}</p>
-            <div className="mt-4 grid gap-x-5 gap-y-4 sm:grid-cols-2">
+            <div className="mt-4 grid gap-x-5 gap-y-4 sm:grid-cols-2 lg:grid-cols-3">
               {group.fields.map((field) => (
                 <SettingField
                   key={field.key}

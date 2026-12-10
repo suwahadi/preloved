@@ -45,7 +45,10 @@ export default async function AdminBrandsPage({ searchParams }: { searchParams: 
         param="status"
         active={values.status ?? null}
         extra={values.q ? { q: values.q } : {}}
-        options={brandStatuses.map((status) => ({ value: status, label: labels.brandStatus[status] }))}
+        options={[
+          { value: null, label: adminCopy.common.all },
+          ...brandStatuses.map((status) => ({ value: status, label: labels.brandStatus[status] })),
+        ]}
       />
       {result.data.length === 0 ? (
         <EmptyState>{adminCopy.common.empty}</EmptyState>

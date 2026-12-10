@@ -21,14 +21,16 @@ export default async function AdminKeywordsPage() {
         <DataTable head={[adminCopy.keywords.keyword, common.status, common.createdAt, common.actions]}>
           {keywords.map((keyword) => (
             <tr key={keyword.id}>
-              <Cell className="font-medium">{keyword.keyword}</Cell>
-              <Cell>
+              <Cell className="align-middle font-medium">{keyword.keyword}</Cell>
+              <Cell className="align-middle">
                 <StatusPill tone={activeTone(keyword.is_active)}>
                   {keyword.is_active ? common.active : common.inactive}
                 </StatusPill>
               </Cell>
-              <Cell className="whitespace-nowrap">{formatShortDateTimeWib(keyword.created_at)}</Cell>
-              <Cell>
+              <Cell className="whitespace-nowrap align-middle">
+                {formatShortDateTimeWib(keyword.created_at)}
+              </Cell>
+              <Cell className="align-middle">
                 <div className="flex flex-wrap gap-2">
                   {keyword.is_active ? (
                     <AdminAction kind="keyword.deactivate" id={keyword.id} label={common.inactive} />

@@ -129,6 +129,7 @@ export function AdminAction({
   });
   const rule = definition.reason;
   const min = typeof rule === "object" ? rule.min : 0;
+  const triggerVariant = variant === "destructive" ? "destructive-outline" : variant;
 
   async function execute() {
     const confirmed = await confirm({
@@ -153,7 +154,7 @@ export function AdminAction({
 
   if (rule === "none") {
     return (
-      <Button size="sm" variant={variant} disabled={action.pending} onClick={execute}>
+      <Button size="sm" variant={triggerVariant} disabled={action.pending} onClick={execute}>
         {label}
       </Button>
     );
@@ -161,7 +162,7 @@ export function AdminAction({
 
   if (!open) {
     return (
-      <Button size="sm" variant={variant} onClick={() => setOpen(true)}>
+      <Button size="sm" variant={triggerVariant} onClick={() => setOpen(true)}>
         {label}
       </Button>
     );

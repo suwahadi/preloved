@@ -1,4 +1,4 @@
-import { formatDateTimeWib, formatDateWib, formatRupiah, formatShortDateTimeWib } from "@preloved/shared";
+import { formatDateWib, formatRupiah, formatShortDateTimeWib } from "@preloved/shared";
 import {
   Activity,
   Banknote,
@@ -28,6 +28,7 @@ import {
   StatGrid,
   StatusPill,
 } from "@/components/admin/admin-shell";
+import { EmptyNote } from "@/components/ui/empty-note";
 import { adminQuery, type SearchParams } from "@/lib/admin-query";
 import { type DashboardPeriod, loadAdminDashboard, loadSystemMetrics } from "@/lib/api/admin";
 import { adminCopy } from "@/lib/copy/admin";
@@ -64,7 +65,7 @@ export default async function AdminDashboardPage({ searchParams }: { searchParam
         options={periods.map((value) => ({ value, label: copy.periods[value] }))}
       />
       <p className="text-sm text-muted-foreground">
-        {copy.range(formatDateTimeWib(dashboard.from), formatDateTimeWib(dashboard.to))}
+        {copy.range(formatShortDateTimeWib(dashboard.from), formatShortDateTimeWib(dashboard.to))}
       </p>
       <Section title={copy.transactions}>
         <StatGrid
@@ -142,9 +143,9 @@ export default async function AdminDashboardPage({ searchParams }: { searchParam
             { label: copy.soldListings, value: people.sold_listings, icon: PackageCheck },
           ]}
         />
-        <h3 className="font-medium">{copy.riskySellers}</h3>
+        <h3 className="mt-2 text-sm font-semibold text-muted-foreground">{copy.riskySellers}</h3>
         {people.risky_sellers.length === 0 ? (
-          <p className="text-sm text-muted-foreground">{adminCopy.common.empty}</p>
+          <EmptyNote className="p-6">{copy.noRiskySellers}</EmptyNote>
         ) : (
           <DataTable
             fit
@@ -186,7 +187,7 @@ export default async function AdminDashboardPage({ searchParams }: { searchParam
           <span className="flex flex-wrap gap-2">
             {(["database", "storage", "jobs"] as const).map((check) => (
               <StatusPill key={check} tone={system.checks[check] ? "success" : "danger"}>
-                {check} · {system.checks[check] ? copy.healthy : copy.unhealthy}
+                {copy.checkLabels[check]} · {system.checks[check] ? copy.healthy : copy.unhealthy}
               </StatusPill>
             ))}
           </span>

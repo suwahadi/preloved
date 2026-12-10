@@ -16,7 +16,7 @@ import { WalletAdjustmentForm } from "@/components/admin/wallet-adjustment-form"
 import { loadAdminUser } from "@/lib/api/admin";
 import { getCurrentUser } from "@/lib/api/server";
 import { adminCopy } from "@/lib/copy/admin";
-import { userTone } from "@/lib/status-tones";
+import { orderTone, userTone } from "@/lib/status-tones";
 
 export const metadata: Metadata = { title: adminCopy.nav.users };
 
@@ -169,7 +169,9 @@ export default async function AdminUserPage({ params }: { params: Promise<{ id: 
                     {order.role === "buying" ? adminCopy.orders.buyer : adminCopy.orders.seller}
                   </span>
                 </Cell>
-                <Cell>{orderStatusLabels[order.status]}</Cell>
+                <Cell>
+                  <StatusPill tone={orderTone[order.status]}>{orderStatusLabels[order.status]}</StatusPill>
+                </Cell>
                 <Cell>{formatRupiah(order.total_amount)}</Cell>
                 <Cell className="whitespace-nowrap">{formatShortDateTimeWib(order.created_at)}</Cell>
               </tr>

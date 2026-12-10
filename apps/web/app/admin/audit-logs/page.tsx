@@ -65,7 +65,11 @@ export default async function AdminAuditLogsPage({ searchParams }: { searchParam
           defaultValue={filters.from ?? ""}
         />
         <FormField id="audit-to" name="to" type="date" label={copy.to} defaultValue={filters.to ?? ""} />
-        <Button type="submit" variant="outline" className="self-end sm:col-start-3">
+        <Button
+          type="submit"
+          variant="outline"
+          className="w-full sm:col-span-3 sm:w-auto sm:justify-self-end"
+        >
           {copy.apply}
         </Button>
       </form>
@@ -90,7 +94,9 @@ export default async function AdminAuditLogsPage({ searchParams }: { searchParam
                   {log.admin.name}
                   <span className="block text-xs text-muted-foreground">{log.admin.email}</span>
                 </Cell>
-                <Cell className="font-mono text-xs">{log.action}</Cell>
+                <Cell className="text-xs">
+                  <span className="font-mono [overflow-wrap:anywhere]">{log.action}</span>
+                </Cell>
                 <Cell className="text-xs">
                   {log.target_type}
                   {log.target_id ? (
@@ -105,7 +111,7 @@ export default async function AdminAuditLogsPage({ searchParams }: { searchParam
                   ) : null}
                   {before || after ? (
                     <details>
-                      <summary className="cursor-pointer">{copy.changes}</summary>
+                      <summary className="cursor-pointer text-primary">{copy.viewChanges}</summary>
                       {before ? (
                         <>
                           <p className="mt-1 font-medium">{copy.before}</p>

@@ -21,7 +21,7 @@ export function AdminShell({
   children: ReactNode;
 }) {
   return (
-    <div className="mx-auto grid max-w-7xl gap-6 px-4 py-6 lg:grid-cols-[220px_1fr] lg:gap-8 lg:py-8">
+    <div className="mx-auto grid max-w-6xl gap-6 px-4 py-6 lg:grid-cols-[220px_1fr] lg:gap-8 lg:py-8">
       <AdminNavigation active={active} />
       <div className="flex min-w-0 flex-col gap-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -40,15 +40,17 @@ export function FilterLinks({
   options,
   active,
   extra = {},
+  label,
 }: {
   path: string;
   param: string;
   options: ReadonlyArray<{ value: string | null; label: string }>;
   active: string | null;
   extra?: Record<string, string>;
+  label?: string;
 }) {
-  return (
-    <nav aria-label={adminCopy.common.filter} className={filterRowClass}>
+  const links = (
+    <nav aria-label={label ?? adminCopy.common.filter} className={cn(filterRowClass, label && "min-w-0")}>
       {options.map((option) => {
         const params = new URLSearchParams(extra);
         if (option.value) params.set(param, option.value);
@@ -66,6 +68,13 @@ export function FilterLinks({
         );
       })}
     </nav>
+  );
+  if (!label) return links;
+  return (
+    <div className="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-3">
+      <span className="text-xs font-medium text-muted-foreground sm:w-16 sm:shrink-0">{label}</span>
+      {links}
+    </div>
   );
 }
 
@@ -254,6 +263,20 @@ export function Section({
 }
 
 export { StatusBadge as StatusPill } from "@/components/ui/status-badge";
+
+export type PartySummary = { id: string; name: string; email: string; username?: string | null };
+
+export function PartyLink({ party }: { party: PartySummary }) {
+  return (
+    <Link href={`/admin/users/${party.id}`} className="group flex flex-col">
+      <span className="group-hover:underline">{party.name}</span>
+      <span className="text-xs text-muted-foreground [overflow-wrap:anywhere]">
+        {party.email}
+        {party.username ? <span className="whitespace-nowrap"> · @{party.username}</span> : null}
+      </span>
+    </Link>
+  );
+}
 
 export function DefinitionList({ items }: { items: ReadonlyArray<{ label: string; value: ReactNode }> }) {
   return (

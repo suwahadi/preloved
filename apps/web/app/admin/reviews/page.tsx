@@ -30,6 +30,7 @@ export default async function AdminReviewsPage({ searchParams }: { searchParams:
       <FilterLinks
         path="/admin/reviews"
         param="status"
+        label={adminCopy.common.status}
         active={values.status ?? null}
         extra={values.reported ? { reported: values.reported } : {}}
         options={[
@@ -40,6 +41,7 @@ export default async function AdminReviewsPage({ searchParams }: { searchParams:
       <FilterLinks
         path="/admin/reviews"
         param="reported"
+        label={adminCopy.common.reportFilter}
         active={values.reported ?? null}
         extra={values.status ? { status: values.status } : {}}
         options={[

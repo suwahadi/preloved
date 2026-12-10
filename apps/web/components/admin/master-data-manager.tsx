@@ -254,7 +254,7 @@ function MasterForm({
           <Button
             type="button"
             size="sm"
-            variant="destructive"
+            variant="destructive-outline"
             disabled={destroy.pending || item.productCount > 0}
             title={item.productCount > 0 ? adminCopy.master.inUseHint : undefined}
             onClick={onDelete}
@@ -301,8 +301,8 @@ export function MasterDataManager({
       <ul className="flex flex-col divide-y divide-border rounded-lg border border-border">
         {items.map((item) => (
           <li key={item.id} className="flex flex-col gap-3 p-3">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="flex min-w-0 items-center gap-3">
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex min-w-0 flex-1 items-center gap-3">
                 {item.swatch ? (
                   <span
                     aria-hidden="true"
@@ -325,15 +325,15 @@ export function MasterDataManager({
                     <CornerDownRight className="size-4" strokeWidth={1.75} />
                   </span>
                 ) : null}
-                <div className="min-w-0">
-                  <p className="font-medium">{item.title}</p>
+                <div className="min-w-0 flex-1">
+                  <p className="font-medium [overflow-wrap:anywhere]">{item.title}</p>
                   <p className="text-xs text-muted-foreground">
                     {item.subtitle} · {adminCopy.common.products}: {item.productCount}
                   </p>
                 </div>
               </div>
               {editing === item.id ? null : (
-                <Button size="sm" variant="outline" onClick={() => setEditing(item.id)}>
+                <Button size="sm" variant="outline" className="shrink-0" onClick={() => setEditing(item.id)}>
                   {adminCopy.common.edit}
                 </Button>
               )}

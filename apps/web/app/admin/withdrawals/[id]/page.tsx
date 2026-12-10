@@ -1,9 +1,8 @@
 import { formatDateTimeWib, formatRupiah, withdrawalStatusLabels } from "@preloved/shared";
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AdminAction } from "@/components/admin/admin-action";
-import { AdminShell, DefinitionList, Section, StatusPill } from "@/components/admin/admin-shell";
+import { AdminShell, DefinitionList, PartyLink, Section, StatusPill } from "@/components/admin/admin-shell";
 import { WithdrawalCompleteForm } from "@/components/admin/withdrawal-complete-form";
 import { loadAdminWithdrawal } from "@/lib/api/admin";
 import { adminCopy } from "@/lib/copy/admin";
@@ -38,11 +37,7 @@ export default async function AdminWithdrawalPage({ params }: { params: Promise<
           items={[
             {
               label: adminCopy.common.user,
-              value: (
-                <Link href={`/admin/users/${withdrawal.user.id}`} className="hover:underline">
-                  {withdrawal.user.name} · {withdrawal.user.email}
-                </Link>
-              ),
+              value: <PartyLink party={withdrawal.user} />,
             },
             { label: adminCopy.common.amount, value: formatRupiah(withdrawal.amount) },
             { label: copy.fee, value: formatRupiah(withdrawal.admin_fee) },
@@ -56,7 +51,16 @@ export default async function AdminWithdrawalPage({ params }: { params: Promise<
             },
             {
               label: copy.wallet,
-              value: `${adminCopy.dashboard.pending} ${formatRupiah(withdrawal.wallet.pending)} · ${adminCopy.dashboard.available} ${formatRupiah(withdrawal.wallet.available)} · ${adminCopy.dashboard.locked} ${formatRupiah(withdrawal.wallet.locked)}`,
+              value: (
+                <span className="grid grid-cols-[auto_1fr] gap-x-3">
+                  <span className="text-muted-foreground">{adminCopy.dashboard.pending}</span>
+                  <span>{formatRupiah(withdrawal.wallet.pending)}</span>
+                  <span className="text-muted-foreground">{adminCopy.dashboard.available}</span>
+                  <span>{formatRupiah(withdrawal.wallet.available)}</span>
+                  <span className="text-muted-foreground">{adminCopy.dashboard.locked}</span>
+                  <span>{formatRupiah(withdrawal.wallet.locked)}</span>
+                </span>
+              ),
             },
             ...(withdrawal.rejection_reason
               ? [{ label: copy.rejectionReason, value: withdrawal.rejection_reason }]

@@ -41,6 +41,7 @@ export default async function AdminUsersPage({ searchParams }: { searchParams: P
       <FilterLinks
         path="/admin/users"
         param="status"
+        label={adminCopy.common.status}
         active={values.status ?? null}
         extra={{ ...keep("q"), ...keep("role") }}
         options={[
@@ -51,6 +52,7 @@ export default async function AdminUsersPage({ searchParams }: { searchParams: P
       <FilterLinks
         path="/admin/users"
         param="role"
+        label={adminCopy.common.role}
         active={values.role ?? null}
         extra={{ ...keep("q"), ...keep("status") }}
         options={[

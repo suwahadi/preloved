@@ -5,26 +5,21 @@ import {
   walletBucketLabels,
 } from "@preloved/shared";
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
-import { AdminShell, Cell, DataTable, DefinitionList, Section } from "@/components/admin/admin-shell";
+import {
+  AdminShell,
+  Cell,
+  DataTable,
+  DefinitionList,
+  PartyLink,
+  Section,
+} from "@/components/admin/admin-shell";
 import { OrderDetailView } from "@/components/orders/order-detail-view";
 import { loadAdminOrder } from "@/lib/api/admin";
 import { adminCopy } from "@/lib/copy/admin";
+import { paymentTypeLabel, transactionStatusLabel } from "@/lib/copy/payments";
 
 export const metadata: Metadata = { title: adminCopy.nav.orders };
-
-function Party({ party }: { party: { id: string; name: string; email: string; username: string | null } }) {
-  return (
-    <Link href={`/admin/users/${party.id}`} className="group flex flex-col">
-      <span className="group-hover:underline">{party.name}</span>
-      <span className="text-xs text-muted-foreground [overflow-wrap:anywhere]">
-        {party.email}
-        {party.username ? <span className="whitespace-nowrap"> · @{party.username}</span> : null}
-      </span>
-    </Link>
-  );
-}
 
 export default async function AdminOrderPage({ params }: { params: Promise<{ orderNumber: string }> }) {
   const { orderNumber } = await params;
@@ -35,13 +30,27 @@ export default async function AdminOrderPage({ params }: { params: Promise<{ ord
     <AdminShell active="/admin/orders" title={order.order_number}>
       <DefinitionList
         items={[
-          { label: copy.buyer, value: <Party party={order.buyer} /> },
-          { label: copy.seller, value: <Party party={order.seller} /> },
+          { label: copy.buyer, value: <PartyLink party={order.buyer} /> },
+          { label: copy.seller, value: <PartyLink party={order.seller} /> },
           {
             label: copy.payment,
-            value: order.payment_info
-              ? `${copy.paymentType}: ${order.payment_info.payment_type ?? adminCopy.common.none} · ${copy.transactionStatus}: ${order.payment_info.transaction_status ?? adminCopy.common.none}`
-              : adminCopy.common.none,
+            value: order.payment_info ? (
+              <span className="flex flex-col">
+                <span>
+                  {order.payment_info.payment_type
+                    ? paymentTypeLabel(order.payment_info.payment_type)
+                    : adminCopy.common.none}
+                </span>
+                <span className="text-xs text-muted-foreground">
+                  {copy.transactionStatus}:{" "}
+                  {order.payment_info.transaction_status
+                    ? transactionStatusLabel(order.payment_info.transaction_status)
+                    : adminCopy.common.none}
+                </span>
+              </span>
+            ) : (
+              adminCopy.common.none
+            ),
           },
         ]}
       />

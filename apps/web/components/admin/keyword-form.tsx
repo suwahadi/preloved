@@ -31,7 +31,7 @@ export function KeywordForm() {
   return (
     <form
       onSubmit={onSubmit}
-      className="flex max-w-2xl flex-col gap-1.5 rounded-lg border border-border p-4"
+      className="flex flex-col gap-1.5 rounded-lg border border-border p-4"
       noValidate
     >
       <Label htmlFor="blocked-keyword">{adminCopy.keywords.keyword}</Label>
