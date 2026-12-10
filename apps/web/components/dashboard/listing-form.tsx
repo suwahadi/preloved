@@ -9,6 +9,7 @@ import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { FormField } from "@/components/ui/form-field";
 import { Label } from "@/components/ui/label";
+import { NumberField } from "@/components/ui/number-field";
 import { SelectField, TextareaField } from "@/components/ui/select-field";
 import { useToast } from "@/components/ui/toast";
 import { api } from "@/lib/api/client";
@@ -267,7 +268,7 @@ export function ListingForm({
             />
             <fieldset className="flex flex-col gap-2 sm:col-span-2">
               <legend className="pb-1 text-sm font-medium">{copy.listingForm.styles}</legend>
-              <div className="flex flex-wrap gap-x-4 gap-y-2">
+              <div className="grid grid-cols-2 gap-x-4 gap-y-2 sm:grid-cols-3 lg:grid-cols-5">
                 {masters.styles.map((style) => (
                   <Checkbox
                     key={style.id}
@@ -288,36 +289,36 @@ export function ListingForm({
             <h2 className="text-lg font-semibold">{copy.listingForm.priceTitle}</h2>
           </CardHeader>
           <CardContent className="grid gap-4 sm:grid-cols-2">
-            <FormField
+            <NumberField
               id="listing-price"
               label={copy.listingForm.price}
-              inputMode="numeric"
+              prefix={copy.listingForm.rupiahPrefix}
               value={draft.price}
-              onChange={(event) => set("price", event.target.value)}
+              onChange={(value) => set("price", value)}
               error={errors.price}
             />
-            <FormField
+            <NumberField
               id="listing-original-price"
               label={copy.listingForm.originalPrice}
-              inputMode="numeric"
+              prefix={copy.listingForm.rupiahPrefix}
               value={draft.original_price}
-              onChange={(event) => set("original_price", event.target.value)}
+              onChange={(value) => set("original_price", value)}
               error={errors.original_price}
             />
-            <FormField
+            <NumberField
               id="listing-shipping"
               label={copy.listingForm.shippingCost}
-              inputMode="numeric"
+              prefix={copy.listingForm.rupiahPrefix}
               value={draft.shipping_cost}
-              onChange={(event) => set("shipping_cost", event.target.value)}
+              onChange={(value) => set("shipping_cost", value)}
               error={errors.shipping_cost}
             />
-            <FormField
+            <NumberField
               id="listing-weight"
               label={copy.listingForm.weight}
-              inputMode="numeric"
+              suffix={copy.listingForm.gramSuffix}
               value={draft.weight_grams}
-              onChange={(event) => set("weight_grams", event.target.value)}
+              onChange={(value) => set("weight_grams", value)}
               error={errors.weight_grams}
             />
             <Checkbox
@@ -328,12 +329,12 @@ export function ListingForm({
               onChange={(event) => set("is_negotiable", event.target.checked)}
             />
             {draft.is_negotiable ? (
-              <FormField
+              <NumberField
                 id="listing-min-offer"
                 label={copy.listingForm.minOffer}
-                inputMode="numeric"
+                prefix={copy.listingForm.rupiahPrefix}
                 value={draft.min_offer_price}
-                onChange={(event) => set("min_offer_price", event.target.value)}
+                onChange={(value) => set("min_offer_price", value)}
                 error={errors.min_offer_price}
               />
             ) : null}

@@ -65,7 +65,7 @@ export default async function MyProductsPage({ searchParams }: { searchParams: S
         <ul className="flex flex-col divide-y divide-border rounded-lg border border-border">
           {products.data.map((product) => (
             <li key={product.id} className="flex flex-col gap-3 p-3 sm:flex-row sm:items-center">
-              <div className="flex flex-1 items-center gap-3">
+              <div className="flex min-w-0 flex-1 items-center gap-3">
                 <div className="size-16 shrink-0 overflow-hidden rounded-md bg-muted">
                   {product.thumbnail ? (
                     <img
@@ -102,7 +102,7 @@ export default async function MyProductsPage({ searchParams }: { searchParams: S
                   ) : null}
                 </div>
               </div>
-              <div className="flex flex-wrap items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2 sm:w-[21rem] sm:shrink-0">
                 <Link
                   href={`/dashboard/products/${product.id}/edit`}
                   className={buttonVariants({ variant: "outline", size: "sm" })}

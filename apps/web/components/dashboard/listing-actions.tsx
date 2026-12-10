@@ -101,8 +101,7 @@ export function ListingActions({
         <Button
           key={kind}
           size="sm"
-          variant={kind === "publish" ? "default" : "outline"}
-          className={kind === "delete" ? "text-destructive hover:text-destructive" : undefined}
+          variant={kind === "publish" ? "default" : kind === "delete" ? "destructive-outline" : "outline"}
           disabled={action.pending}
           onClick={() => perform(kind)}
         >

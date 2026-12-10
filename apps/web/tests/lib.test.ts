@@ -11,6 +11,7 @@ import {
   withIntent,
   withoutIntent,
 } from "../lib/navigation";
+import { digitsOnly, groupDigits } from "../lib/number-input";
 import { buildCsp, securityHeaders } from "../lib/security/csp";
 import { disallowedPaths } from "../lib/seo";
 
@@ -95,6 +96,23 @@ describe("login redirects and guest intents", () => {
     expect(readIntent(new URLSearchParams("intent=delete&intent_id=abc"))).toBeNull();
     expect(readIntent(new URLSearchParams("intent=follow&intent_id=a%2Fb"))).toBeNull();
     expect(readIntent(new URLSearchParams("intent=follow"))).toBeNull();
+  });
+});
+
+describe("number input", () => {
+  test("keeps digits only and drops leading zeros", () => {
+    expect(digitsOnly("Rp 1.250.000")).toBe("1250000");
+    expect(digitsOnly("007")).toBe("7");
+    expect(digitsOnly("0")).toBe("0");
+    expect(digitsOnly("abc")).toBe("");
+    expect(digitsOnly("1234567890123456")).toBe("123456789012");
+  });
+
+  test("groups thousands with dots", () => {
+    expect(groupDigits("250000")).toBe("250.000");
+    expect(groupDigits("1.250.000")).toBe("1.250.000");
+    expect(groupDigits("950")).toBe("950");
+    expect(groupDigits("")).toBe("");
   });
 });
 

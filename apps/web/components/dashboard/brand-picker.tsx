@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { api } from "@/lib/api/client";
 import { unwrap } from "@/lib/api/errors";
@@ -77,7 +78,7 @@ export function BrandPicker({
   return (
     <div className="relative flex flex-col gap-1.5">
       <Label htmlFor={inputId}>{copy.listingForm.brand}</Label>
-      <input
+      <Input
         id={inputId}
         role="combobox"
         aria-expanded={open && results.length > 0}
@@ -93,7 +94,6 @@ export function BrandPicker({
           setOpen(true);
           setNotice(null);
         }}
-        className="h-10 rounded-md border border-border bg-background px-3 text-sm"
       />
       {open && term.trim().length > 0 ? (
         <div className="absolute top-full z-20 mt-1 w-full rounded-md border border-border bg-background shadow-md">

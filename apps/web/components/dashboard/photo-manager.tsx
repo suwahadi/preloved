@@ -12,7 +12,15 @@ import { copy } from "@/lib/copy";
 import { type SelectedImage, useImageSelection } from "@/lib/hooks/use-image-selection";
 import { useUploadQueue } from "@/lib/hooks/use-upload-queue";
 import { IMAGE_ACCEPT as ACCEPT, progressFetch } from "@/lib/upload";
+import { cn } from "@/lib/utils";
 import { UploadIssues, UploadQueueList } from "../upload/upload-ui";
+
+function photoMoveClass(side: string): string {
+  return cn(
+    "absolute bottom-2 flex size-10 cursor-pointer items-center justify-center rounded-full bg-background/90 text-foreground shadow-sm hover:bg-background disabled:cursor-not-allowed disabled:opacity-50 sm:size-8",
+    side,
+  );
+}
 
 type Image = ProductDetail["images"][number];
 
@@ -150,8 +158,8 @@ export function PhotoManager({
       ) : null}
       <ol className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {images.map((image, index) => (
-          <li key={image.id} className="flex flex-col gap-2 rounded-lg border border-border p-2">
-            <div className="relative aspect-[4/5] overflow-hidden rounded-md bg-muted">
+          <li key={image.id} className="flex flex-col gap-2">
+            <div className="relative aspect-[4/5] overflow-hidden rounded-lg bg-muted">
               <img
                 src={image.thumb}
                 alt={`${copy.product.photoOf(index + 1, images.length)}`}
@@ -160,32 +168,34 @@ export function PhotoManager({
                 className="size-full object-cover"
               />
               {index === 0 ? (
-                <span className="absolute left-1 top-1 rounded bg-foreground/80 px-1.5 py-0.5 text-[10px] text-background">
+                <span className="absolute left-2 top-2 rounded bg-foreground/80 px-1.5 py-0.5 text-xs text-background">
                   {copy.listingForm.cover}
                 </span>
               ) : null}
+              {index > 0 ? (
+                <button
+                  type="button"
+                  aria-label={copy.listingForm.moveLeft}
+                  disabled={locked}
+                  onClick={() => move(index, -1)}
+                  className={photoMoveClass("left-2")}
+                >
+                  <ArrowLeft aria-hidden="true" className="size-4" />
+                </button>
+              ) : null}
+              {index < images.length - 1 ? (
+                <button
+                  type="button"
+                  aria-label={copy.listingForm.moveRight}
+                  disabled={locked}
+                  onClick={() => move(index, 1)}
+                  className={photoMoveClass("right-2")}
+                >
+                  <ArrowRight aria-hidden="true" className="size-4" />
+                </button>
+              ) : null}
             </div>
-            <div className="flex items-center justify-between">
-              <Button
-                size="sm"
-                variant="ghost"
-                aria-label={copy.listingForm.moveLeft}
-                disabled={locked || index === 0}
-                onClick={() => move(index, -1)}
-              >
-                <ArrowLeft aria-hidden="true" className="size-4" />
-              </Button>
-              <Button
-                size="sm"
-                variant="ghost"
-                aria-label={copy.listingForm.moveRight}
-                disabled={locked || index === images.length - 1}
-                onClick={() => move(index, 1)}
-              >
-                <ArrowRight aria-hidden="true" className="size-4" />
-              </Button>
-            </div>
-            <div className="grid grid-cols-2 gap-1">
+            <div className="grid grid-cols-2 gap-2">
               <Button
                 size="sm"
                 variant="outline"
@@ -200,8 +210,8 @@ export function PhotoManager({
               </Button>
               <Button
                 size="sm"
-                variant="outline"
-                className="px-2 text-destructive"
+                variant="destructive-outline"
+                className="px-2"
                 disabled={locked}
                 onClick={() => remove(image.id)}
               >
