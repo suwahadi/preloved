@@ -8,10 +8,12 @@ export function SortSelect({
   value,
   options,
   hrefs,
+  hideLabel = false,
 }: {
   value: string;
   options: readonly string[];
   hrefs: Record<string, string>;
+  hideLabel?: boolean;
 }) {
   const { navigate } = useListingNavigation();
   const [selected, setSelected] = useState({ source: value, current: value });
@@ -19,7 +21,7 @@ export function SortSelect({
   const current = selected.source === value ? selected.current : value;
   return (
     <label className="flex items-center gap-2 text-sm">
-      <span className="text-muted-foreground">{copy.catalog.sortLabel}</span>
+      <span className={hideLabel ? "sr-only" : "text-muted-foreground"}>{copy.catalog.sortLabel}</span>
       <select
         value={current}
         onChange={(event) => {

@@ -12,25 +12,21 @@ import { loginHref, returnPathFor, withIntent } from "@/lib/navigation";
 export function FollowButton({
   username,
   initialFollowing,
-  initialCount,
   signedIn,
 }: {
   username: string;
   initialFollowing: boolean;
-  initialCount: number;
   signedIn: boolean;
 }) {
   const router = useRouter();
   const pathname = usePathname();
   const toast = useToast();
   const [following, setFollowing] = useState(initialFollowing);
-  const [count, setCount] = useState(initialCount);
   const [pending, setPending] = useState(false);
-  const [server, setServer] = useState({ following: initialFollowing, count: initialCount });
-  if (server.following !== initialFollowing || server.count !== initialCount) {
-    setServer({ following: initialFollowing, count: initialCount });
+  const [server, setServer] = useState(initialFollowing);
+  if (server !== initialFollowing) {
+    setServer(initialFollowing);
     setFollowing(initialFollowing);
-    setCount(initialCount);
   }
 
   async function toggle() {
@@ -45,7 +41,7 @@ export function FollowButton({
         following ? request.$delete({ param: { username } }) : request.$put({ param: { username } }),
       );
       setFollowing(body.data.following);
-      setCount(body.data.follower_count);
+      router.refresh();
     } catch (caught) {
       toast.error(caught instanceof Error ? caught.message : copy.common.unexpectedError);
     } finally {
@@ -54,17 +50,14 @@ export function FollowButton({
   }
 
   return (
-    <div className="flex items-center gap-3">
-      <Button
-        variant={following ? "outline" : "default"}
-        size="sm"
-        onClick={toggle}
-        disabled={pending}
-        aria-pressed={following}
-      >
-        {following ? copy.seller.unfollow : copy.seller.follow}
-      </Button>
-      <span className="text-sm text-muted-foreground">{copy.product.followers(count)}</span>
-    </div>
+    <Button
+      variant={following ? "outline" : "default"}
+      size="sm"
+      onClick={toggle}
+      disabled={pending}
+      aria-pressed={following}
+    >
+      {following ? copy.seller.unfollow : copy.seller.follow}
+    </Button>
   );
 }

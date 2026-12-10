@@ -22,6 +22,7 @@ export function ListingView({
   heading,
   intro,
   showFilters = true,
+  inlineHeading = false,
 }: {
   path: string;
   query: ListingQuery;
@@ -32,6 +33,7 @@ export function ListingView({
   heading: ReactNode;
   intro?: ReactNode;
   showFilters?: boolean;
+  inlineHeading?: boolean;
 }) {
   const visibleQuery: ListingQuery = { ...query };
   for (const key of fixed) delete visibleQuery[key];
@@ -52,27 +54,38 @@ export function ListingView({
   };
   return (
     <div className="mx-auto max-w-6xl px-4 py-6">
-      <div className="flex flex-col gap-2">
-        {heading}
-        {intro}
-      </div>
+      {inlineHeading ? null : (
+        <div className="mb-6 flex flex-col gap-2">
+          {heading}
+          {intro}
+        </div>
+      )}
       <ListingNavigationProvider>
-        <div className={showFilters ? "mt-6 grid gap-6 lg:grid-cols-[272px_1fr] lg:gap-8" : "mt-6"}>
+        <div className={showFilters ? "grid gap-6 lg:grid-cols-[272px_1fr] lg:gap-8" : undefined}>
           {showFilters ? (
             <aside className="hidden lg:block">
               <FilterPanel {...filterProps} variant="sidebar" />
             </aside>
           ) : null}
           <section aria-label={copy.catalog.resultsLabel}>
-            <div className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-2">
-              {showFilters ? <FilterPanel {...filterProps} variant="overlay" /> : null}
-              <p role="status" className="text-sm text-muted-foreground max-sm:order-last max-sm:w-full">
-                {result ? copy.catalog.resultCount(result.meta.total) : null}
-              </p>
-              <div className="ml-auto">
-                <SortSelect value={activeSort} options={sorts} hrefs={sortHrefs} />
+            {inlineHeading ? (
+              <div data-listing-toolbar="" className="mb-4 flex items-center justify-between gap-3">
+                <div className="min-w-0">{heading}</div>
+                <div className="shrink-0">
+                  <SortSelect value={activeSort} options={sorts} hrefs={sortHrefs} hideLabel />
+                </div>
               </div>
-            </div>
+            ) : (
+              <div className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-2">
+                {showFilters ? <FilterPanel {...filterProps} variant="overlay" /> : null}
+                <p role="status" className="text-sm text-muted-foreground max-sm:order-last max-sm:w-full">
+                  {result ? copy.catalog.resultCount(result.meta.total) : null}
+                </p>
+                <div className="ml-auto">
+                  <SortSelect value={activeSort} options={sorts} hrefs={sortHrefs} />
+                </div>
+              </div>
+            )}
             <ListingResultsFrame>
               {"error" in outcome ? <Alert variant="warning">{outcome.error}</Alert> : null}
               {result && result.data.length === 0 ? (

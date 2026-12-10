@@ -317,6 +317,7 @@ export const copy = {
   },
   seller: {
     listings: "Listing aktif",
+    listingsHeading: (count: number) => `Listing aktif (${count.toLocaleString("id-ID")})`,
     sold: "Terjual",
     reviews: "Ulasan",
     noReviews: "Belum ada ulasan untuk penjual ini.",

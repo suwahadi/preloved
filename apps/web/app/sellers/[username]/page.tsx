@@ -81,6 +81,9 @@ export default async function SellerPage({
               @{seller.username} · {copy.product.joined(formatDateWib(seller.joined_at))}
             </p>
             {seller.bio ? <p className="mt-2 max-w-2xl whitespace-pre-line text-sm">{seller.bio}</p> : null}
+            <p data-seller-meta="" className="mt-2 text-sm text-muted-foreground">
+              {[copy.product.followers(seller.follower_count), seller.city].filter(Boolean).join(" · ")}
+            </p>
             {seller.on_vacation && seller.vacation_ends_at ? (
               <StatusBadge tone="warning" className="mt-2 whitespace-normal">
                 {copy.seller.onVacation(formatDateWib(seller.vacation_ends_at))}
@@ -96,7 +99,6 @@ export default async function SellerPage({
               <FollowButton
                 username={seller.username}
                 initialFollowing={seller.is_following}
-                initialCount={seller.follower_count}
                 signedIn={Boolean(me)}
               />
               {me ? (
@@ -145,7 +147,12 @@ export default async function SellerPage({
         facets={null}
         signedIn={Boolean(me)}
         showFilters={false}
-        heading={<h2 className="text-lg font-semibold">{copy.seller.listings}</h2>}
+        inlineHeading
+        heading={
+          <h2 className="truncate text-lg font-semibold">
+            {copy.seller.listingsHeading(seller.active_listing_count)}
+          </h2>
+        }
       />
       <section aria-labelledby="reviews-title" className="mx-auto max-w-6xl px-4 pb-10">
         <h2 id="reviews-title" className="text-lg font-semibold">
