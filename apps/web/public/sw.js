@@ -1,4 +1,4 @@
-const STATIC_CACHE = "preloved-static-v1";
+const STATIC_CACHE = "preloved-static-v2";
 const OFFLINE_URL = "/offline.html";
 const PRECACHE = [OFFLINE_URL, "/icons/icon-192.png", "/icons/icon-512.png"];
 

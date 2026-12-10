@@ -35,7 +35,7 @@ export default function GlobalError({
           <button
             type="button"
             onClick={reset}
-            style={{ padding: "0.5rem 1rem", borderRadius: "0.5rem", border: "1px solid #1f7a5a" }}
+            style={{ padding: "0.5rem 1rem", borderRadius: "0.5rem", border: "1px solid #00683d" }}
           >
             {copy.common.retry}
           </button>

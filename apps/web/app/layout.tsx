@@ -22,12 +22,18 @@ export const metadata: Metadata = {
   description: copy.common.tagline,
   applicationName: copy.common.appName,
   manifest: "/manifest.webmanifest",
-  icons: { icon: "/icons/icon-192.png", apple: "/icons/apple-touch-icon.png" },
+  icons: {
+    icon: [
+      { url: "/icons/icon.svg", type: "image/svg+xml" },
+      { url: "/icons/favicon-32.png", sizes: "32x32", type: "image/png" },
+    ],
+    apple: { url: "/icons/apple-touch-icon.png", sizes: "180x180" },
+  },
   openGraph: { siteName: copy.common.appName, locale: "id_ID", type: "website" },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#1f7a5a",
+  themeColor: "#00683d",
   width: "device-width",
   initialScale: 1,
 };
