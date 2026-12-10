@@ -135,6 +135,23 @@ export const urlRedirects = pgTable(
   (table) => [uniqueIndex("url_redirects_from_unique").on(table.fromPath)],
 );
 
+export const heroSlides = pgTable(
+  "hero_slides",
+  {
+    id: id(),
+    heading: varchar("heading", { length: 80 }).notNull(),
+    body: varchar("body", { length: 200 }),
+    buttonLabel: varchar("button_label", { length: 30 }),
+    buttonHref: varchar("button_href", { length: 300 }),
+    imageMediaId: uuid("image_media_id"),
+    isActive: boolean("is_active").notNull().default(true),
+    sortOrder: integer("sort_order").notNull().default(0),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (table) => [index("hero_slides_active_sort_idx").on(table.isActive, table.sortOrder)],
+);
+
 export const platformSettings = pgTable("platform_settings", {
   key: varchar("key", { length: 60 }).primaryKey(),
   value: jsonb("value").$type<unknown>().notNull(),
