@@ -73,7 +73,12 @@ async function findAcceptedOffer(
   return { id: offer.id, amount: offer.amount, expiresAt: offer.expiresAt };
 }
 
-function productSnapshot(product: repository.CheckoutProductRow): ProductSnapshot {
+function comparePrice(product: repository.CheckoutProductRow, itemPrice: number): number | null {
+  const reference = Math.max(Number(product.original_price ?? 0), Number(product.price));
+  return reference > itemPrice ? reference : null;
+}
+
+function productSnapshot(product: repository.CheckoutProductRow, itemPrice: number): ProductSnapshot {
   return {
     title: product.title,
     slug: product.slug,
@@ -82,6 +87,7 @@ function productSnapshot(product: repository.CheckoutProductRow): ProductSnapsho
     size: product.size_label,
     brand: product.brand_name,
     category: product.category_name,
+    compare_price: comparePrice(product, itemPrice),
   };
 }
 
@@ -126,6 +132,7 @@ export async function checkoutPreview(
       size: product.size_label,
       brand: product.brand_name,
       category: product.category_name,
+      compare_price: comparePrice(product, itemPrice),
       thumbnail: thumbnailFor(product.image_key_prefix, product.image_width, product.image_height),
     },
     seller: {
@@ -219,7 +226,7 @@ async function insertOrder(
             sellerId: product.seller_id,
             productId: product.id,
             offerId: offer?.id ?? null,
-            productSnapshot: productSnapshot(product),
+            productSnapshot: productSnapshot(product, itemPrice),
             shippingAddressSnapshot: addressSnapshot(address),
             originCitySnapshot: {
               city_code: product.city_code,

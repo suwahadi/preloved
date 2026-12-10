@@ -101,6 +101,7 @@ export type CheckoutProductRow = {
   slug: string;
   condition: string;
   price: string | number;
+  original_price: string | number | null;
   shipping_cost: string | number;
   published_at: string | null;
   size_label: string;
@@ -127,7 +128,7 @@ export async function findCheckoutProduct(
   executor: DbExecutor = db,
 ): Promise<CheckoutProductRow | undefined> {
   const rows = (await executor.execute(sql`
-    select p.id, p.seller_id, p.status, p.title, p.slug, p.condition, p.price, p.shipping_cost,
+    select p.id, p.seller_id, p.status, p.title, p.slug, p.condition, p.price, p.original_price, p.shipping_cost,
       p.published_at, s.label as size_label, b.name as brand_name, cat.name as category_name,
       p.city_code, c.name as city_name, c.type as city_type, p.province_code, pr.name as province_name,
       u.name as seller_name, u.username as seller_username, u.status as seller_status,
@@ -189,6 +190,7 @@ export type OrderViewRow = {
   seller_name: string;
   seller_username: string | null;
   seller_email: string;
+  seller_avatar_media_id: string | null;
   snap_token: string | null;
   snap_redirect_url: string | null;
   payment_type: string | null;
@@ -214,7 +216,7 @@ const orderViewSelect = sql`
     o.paid_at, o.shipped_at, o.completed_at, o.cancelled_at, o.auto_complete_at, o.created_at, o.updated_at,
     b.name as buyer_name, b.username as buyer_username, b.email as buyer_email,
     s.name as seller_name, s.username as seller_username, s.email as seller_email,
-    pay.snap_token, pay.snap_redirect_url, pay.payment_type, pay.transaction_status,
+    s.avatar_media_id as seller_avatar_media_id, pay.snap_token, pay.snap_redirect_url, pay.payment_type, pay.transaction_status,
     m.key_prefix as image_key_prefix, m.width as image_width, m.height as image_height,
     o.refunded_at, d.id as dispute_id, d.status as dispute_status, d.refund_amount as dispute_refund_amount,
     r.rating as review_rating, r.comment as review_comment, r.status as review_status,

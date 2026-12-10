@@ -9,6 +9,7 @@ import {
   toWibIso,
   toWibIsoOrNull,
 } from "@preloved/shared";
+import { avatarUrl } from "../../lib/media/urls";
 import { thumbnailFor } from "../products/cards";
 import { shipDeadline } from "./lifecycle";
 import type { OrderViewRow } from "./repository";
@@ -56,6 +57,7 @@ export function presentSummary(row: OrderViewRow, viewerId: string): OrderSummar
       size: snapshot.size,
       brand: snapshot.brand,
       category: snapshot.category,
+      compare_price: snapshot.compare_price ?? null,
       thumbnail: thumbnailFor(row.image_key_prefix, row.image_width, row.image_height),
     },
     counterpart:
@@ -93,7 +95,12 @@ export function presentDetail(
   return {
     ...summary,
     buyer: { id: row.buyer_id, name: row.buyer_name, username: row.buyer_username },
-    seller: { id: row.seller_id, name: row.seller_name, username: row.seller_username },
+    seller: {
+      id: row.seller_id,
+      name: row.seller_name,
+      username: row.seller_username,
+      avatar_url: avatarUrl(row.seller_id, row.seller_avatar_media_id),
+    },
     offer_id: row.offer_id,
     shipping_address: showAddress ? row.shipping_address_snapshot : null,
     origin_city: origin.city_name,

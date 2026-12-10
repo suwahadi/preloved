@@ -235,6 +235,53 @@ describe("checkout", () => {
     >`select status from price_offers where id = ${offerId}`;
     expect(row?.status).toBe("used");
   });
+
+  test("keeps the strike price in the snapshot and shows the seller avatar field", async () => {
+    const { product, buyer, addressId } = await setup({ original_price: 250_000 });
+    const preview = await buyer.client.get<DataBody<{ product: { compare_price: number | null } }>>(
+      `/api/v1/orders/checkout-preview?product_id=${product.id}`,
+    );
+    expect(preview.body.data.product.compare_price).toBe(250_000);
+    const created = await checkout(buyer.client, { product_id: product.id, address_id: addressId });
+    expect(created.status).toBe(201);
+    const detail = await buyer.client.get<
+      DataBody<{ product: { compare_price: number | null }; seller: { avatar_url: string | null } }>
+    >(`/api/v1/orders/${created.body.data.order.order_number}`);
+    expect(detail.body.data.product.compare_price).toBe(250_000);
+    expect(detail.body.data.seller.avatar_url).toBeNull();
+  });
+
+  test("uses the listing price as the strike price when an offer was accepted", async () => {
+    const { seller, product, buyer } = await setup();
+    const offer = await buyer.client.post<DataBody<{ offer: { id: string } }>>(
+      `/api/v1/products/${product.id}/offers`,
+      { amount: 180_000 },
+    );
+    const offerId = offer.body.data.offer.id;
+    await seller.client.post(`/api/v1/offers/${offerId}/respond`, { action: "accept" });
+    const preview = await buyer.client.get<DataBody<{ product: { compare_price: number | null } }>>(
+      `/api/v1/orders/checkout-preview?product_id=${product.id}&offer_id=${offerId}`,
+    );
+    expect(preview.body.data.product.compare_price).toBe(200_000);
+  });
+});
+
+describe("order chat", () => {
+  test("the buyer of an order can start a chat after the product is sold, others cannot", async () => {
+    const { product, buyer } = await paidOrder();
+    expect(await productStatus(product.id)).not.toBe("active");
+    const stranger = await registerUser(harness, { name: "Orang Lain" });
+    const blocked = await stranger.client.post<ErrorBody>("/api/v1/conversations", {
+      product_id: product.id,
+    });
+    expect(blocked.status).toBe(409);
+    expect(blocked.body.error.code).toBe("PRODUCT_NOT_AVAILABLE");
+    const allowed = await buyer.client.post<DataBody<{ id: string }>>("/api/v1/conversations", {
+      product_id: product.id,
+    });
+    expect(allowed.status).toBe(200);
+    expect(allowed.body.data.id).toBeTruthy();
+  });
 });
 
 describe("payment webhook", () => {

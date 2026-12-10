@@ -507,7 +507,7 @@ Setiap module API memisahkan tanggung jawab: `routes.ts` (route + kontrak OpenAP
 ### 7.6 Chat
 
 1. Satu conversation per kombinasi `(product_id, buyer_id, seller_id)`.
-2. Buyer memulai conversation dari halaman produk. Seller tidak bisa memulai conversation.
+2. Buyer memulai conversation dari halaman produk. Seller tidak bisa memulai conversation. Buyer yang punya pesanan untuk produk itu juga boleh memulai conversation dari halaman detail pesanan, walaupun produk sudah tidak `active`/`reserved` (aturan poin 8 tetap berlaku).
 3. Jenis pesan: `text`, `image`, `offer`, `system`.
 4. Teks maks 2.000 karakter. Foto maks 5 per pesan (lihat bagian 13).
 5. Setiap halaman chat menampilkan **banner statis**: peringatan agar tidak bertransaksi di luar platform karena tidak dilindungi escrow.

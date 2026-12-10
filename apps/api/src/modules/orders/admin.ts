@@ -23,6 +23,7 @@ function presentAdminSummary(row: repository.OrderViewRow): AdminOrderSummary {
       size: snapshot.size,
       brand: snapshot.brand,
       category: snapshot.category,
+      compare_price: snapshot.compare_price ?? null,
       thumbnail: thumbnailFor(row.image_key_prefix, row.image_width, row.image_height),
     },
     buyer: { id: row.buyer_id, name: row.buyer_name, username: row.buyer_username, email: row.buyer_email },
@@ -64,7 +65,7 @@ export async function getAdminOrder(orderNumber: string): Promise<AdminOrderDeta
   return {
     ...detail,
     buyer: summary.buyer,
-    seller: summary.seller,
+    seller: { ...summary.seller, avatar_url: detail.seller.avatar_url },
     shipping_address: row.shipping_address_snapshot,
     payment: null,
     payment_info:

@@ -167,6 +167,15 @@ export async function findChatProduct(productId: string) {
   return rows[0];
 }
 
+async function hasOrderFor(buyerId: string, productId: string, sellerId: string): Promise<boolean> {
+  const rows = (await db.execute(sql`
+    select 1 from orders
+    where product_id = ${productId} and buyer_id = ${buyerId} and seller_id = ${sellerId}
+    limit 1
+  `)) as unknown as Array<unknown>;
+  return rows.length > 0;
+}
+
 export async function createConversation(user: SessionUser, productId: string): Promise<ConversationDetail> {
   const product = await findChatProduct(productId);
   if (!product) throw notFound();
@@ -176,7 +185,10 @@ export async function createConversation(user: SessionUser, productId: string): 
     where product_id = ${product.id} and buyer_id = ${user.id} and seller_id = ${product.seller_id}
   `)) as unknown as Array<{ id: string }>;
   if (existing[0]) return getDetail(user.id, existing[0].id);
-  if (!["active", "reserved"].includes(product.status)) throw new AppError("PRODUCT_NOT_AVAILABLE", 409);
+  const available = ["active", "reserved"].includes(product.status);
+  if (!available && !(await hasOrderFor(user.id, product.id, product.seller_id))) {
+    throw new AppError("PRODUCT_NOT_AVAILABLE", 409);
+  }
   if (product.seller_status !== "active") throw new AppError("SELLER_SUSPENDED", 409);
   if (await blocks.isBlockedBetween(user.id, product.seller_id)) throw new AppError("USER_BLOCKED", 403);
   const conversation = await repository.findOrCreateConversation(db, product.id, user.id, product.seller_id);

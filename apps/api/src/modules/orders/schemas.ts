@@ -47,6 +47,7 @@ const OrderProductSchema = z.object({
   size: z.string(),
   brand: z.string(),
   category: z.string(),
+  compare_price: money.nullable(),
   thumbnail: ProductThumbnailSchema.nullable(),
 });
 
@@ -103,7 +104,7 @@ export const OrderEventSchema = z.object({
 
 export const OrderDetailSchema = OrderSummarySchema.extend({
   buyer: OrderPartySchema,
-  seller: OrderPartySchema,
+  seller: OrderPartySchema.extend({ avatar_url: z.string().nullable() }),
   offer_id: z.uuid().nullable(),
   shipping_address: AddressSnapshotSchema.nullable(),
   origin_city: z.string().nullable(),
@@ -267,7 +268,7 @@ export const AdminOrderLedgerEntrySchema = z.object({
 
 export const AdminOrderDetailSchema = OrderDetailSchema.extend({
   buyer: AdminPartySchema,
-  seller: AdminPartySchema,
+  seller: AdminPartySchema.extend({ avatar_url: z.string().nullable() }),
   payment_info: z
     .object({ payment_type: z.string().nullable(), transaction_status: z.string().nullable() })
     .nullable(),

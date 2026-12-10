@@ -25,6 +25,7 @@ export type ProductSnapshot = {
   size: string;
   brand: string;
   category: string;
+  compare_price?: number | null;
 };
 
 export type AddressSnapshot = {
