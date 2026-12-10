@@ -16,7 +16,11 @@ import { unwrap } from "@/lib/api/errors";
 import type { ListingMasters } from "@/lib/api/masters";
 import { copy } from "@/lib/copy";
 import { useAction } from "@/lib/hooks/use-action";
+import { useImageSelection } from "@/lib/hooks/use-image-selection";
+import { useUploadQueue } from "@/lib/hooks/use-upload-queue";
+import { progressFetch } from "@/lib/upload";
 import { type BrandChoice, BrandPicker } from "./brand-picker";
+import { NewListingPhotos } from "./new-listing-photos";
 
 export type ListingDraft = {
   title: string;
@@ -84,15 +88,19 @@ export function ListingForm({
   initial,
   productId,
   locked,
+  maxImages = 10,
 }: {
   masters: ListingMasters;
   initial: ListingDraft;
   productId: string | null;
   locked?: boolean;
+  maxImages?: number;
 }) {
   const router = useRouter();
   const [draft, setDraft] = useState<ListingDraft>(initial);
   const toast = useToast();
+  const photos = useImageSelection(maxImages);
+  const queue = useUploadQueue();
   const set = <K extends keyof ListingDraft>(key: K, value: ListingDraft[K]) =>
     setDraft((current) => ({ ...current, [key]: value }));
 
@@ -121,10 +129,24 @@ export function ListingForm({
     if (productId) {
       toast.success(copy.listingForm.saved);
       router.refresh();
-    } else {
-      router.push(`/dashboard/products/${result.data.id}/edit?created=1`);
+      return;
     }
+    const createdId = result.data.id;
+    if (photos.items.length > 0) {
+      const outcome = await queue.run(photos.items, (file, onProgress) =>
+        unwrap(
+          api.products[":id"].images.$post(
+            { param: { id: createdId }, form: { file } },
+            { fetch: progressFetch(onProgress) },
+          ),
+        ),
+      );
+      if (outcome.failed.length > 0) toast.error(copy.listingForm.photosPartial(outcome.failed.length));
+    }
+    router.push(`/dashboard/products/${createdId}/edit?created=1`);
   }
+
+  const busy = save.pending || queue.running;
 
   function toggleStyle(id: string, checked: boolean) {
     setDraft((current) => {
@@ -140,7 +162,7 @@ export function ListingForm({
   return (
     <form onSubmit={onSubmit} className="flex flex-col gap-6" noValidate>
       {hasFieldErrors && save.error ? <Alert variant="error">{save.error}</Alert> : null}
-      <fieldset disabled={locked || save.pending} className="flex flex-col gap-6">
+      <fieldset disabled={locked || busy} className="flex flex-col gap-6">
         <Card>
           <CardHeader>
             <h2 className="text-lg font-semibold">{copy.listingForm.basicsTitle}</h2>
@@ -317,15 +339,32 @@ export function ListingForm({
             ) : null}
           </CardContent>
         </Card>
+        {productId ? null : (
+          <Card>
+            <CardHeader>
+              <h2 className="text-lg font-semibold">{copy.listingForm.photosTitle}</h2>
+            </CardHeader>
+            <CardContent>
+              <NewListingPhotos
+                selection={photos}
+                maxImages={maxImages}
+                queueItems={queue.items}
+                disabled={Boolean(locked) || busy}
+              />
+            </CardContent>
+          </Card>
+        )}
       </fieldset>
       {hasFieldErrors && save.error ? <Alert variant="error">{save.error}</Alert> : null}
       <div className="flex gap-2">
-        <Button type="submit" disabled={locked || save.pending}>
-          {save.pending
-            ? copy.common.saving
-            : productId
-              ? copy.listingForm.saveChanges
-              : copy.listingForm.saveDraft}
+        <Button type="submit" disabled={locked || busy || photos.preparing}>
+          {queue.running
+            ? copy.listingForm.savingWithPhotos
+            : save.pending
+              ? copy.common.saving
+              : productId
+                ? copy.listingForm.saveChanges
+                : copy.listingForm.saveDraft}
         </Button>
       </div>
     </form>

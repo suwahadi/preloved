@@ -124,14 +124,22 @@ test("alur lengkap: daftar, jual, nego, bayar, kirim, ulasan, tarik saldo, admin
     await sellerPage.locator("fieldset").filter({ hasText: "Style" }).getByRole("checkbox").first().check();
     await sellerPage.getByLabel("Harga (Rp)").fill("250000");
     await sellerPage.getByLabel("Ongkir yang ditanggung pembeli (Rp)").fill("15000");
-    await shot(sellerPage, "form-listing");
-    await sellerPage.getByRole("button", { name: "Simpan draf" }).click();
-    await expect(sellerPage).toHaveURL(/\/dashboard\/products\/[^/]+\/edit/);
     await sellerPage
       .locator("input[type=file]")
       .first()
       .setInputFiles([
         { name: "depan.png", mimeType: "image/png", buffer: await pngFixture(browser, "Depan", 210) },
+      ]);
+    await expect(sellerPage.getByRole("img", { name: "depan.png" })).toBeVisible();
+    await expect(sellerPage.getByText("1/10 foto dipilih")).toBeVisible();
+    await shot(sellerPage, "form-listing");
+    await sellerPage.getByRole("button", { name: "Simpan draf" }).click();
+    await expect(sellerPage).toHaveURL(/\/dashboard\/products\/[^/]+\/edit/, { timeout: 30_000 });
+    await expect(sellerPage.locator('img[alt^="Foto"]')).toHaveCount(1, { timeout: 30_000 });
+    await sellerPage
+      .locator("input[type=file]")
+      .first()
+      .setInputFiles([
         { name: "belakang.png", mimeType: "image/png", buffer: await pngFixture(browser, "Belakang", 30) },
       ]);
     await expect(sellerPage.locator('img[alt^="Foto"]')).toHaveCount(2, { timeout: 30_000 });

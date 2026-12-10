@@ -13,7 +13,10 @@ import { unwrap } from "@/lib/api/errors";
 import { isConversationEvent, MAX_CHAT_IMAGES, mergeMessages } from "@/lib/chat-messages";
 import { copy } from "@/lib/copy";
 import { useAction } from "@/lib/hooks/use-action";
+import { useImageSelection } from "@/lib/hooks/use-image-selection";
+import { IMAGE_ACCEPT, progressFetch } from "@/lib/upload";
 import { cn } from "@/lib/utils";
+import { BatchProgress, SelectedImages, UploadIssues } from "../upload/upload-ui";
 import { OfferCard, OfferComposer } from "./offer-card";
 
 export function ChatThread({
@@ -108,12 +111,14 @@ export function ChatThread({
   const send = useAction(async (body: string) =>
     unwrap(api.conversations[":id"].messages.$post({ param: { id: conversationId }, json: { body } })),
   );
+  const photos = useImageSelection(MAX_CHAT_IMAGES);
+  const [uploadPercent, setUploadPercent] = useState<number | null>(null);
   const upload = useAction(async (files: File[]) =>
     unwrap(
-      api.conversations[":id"].messages.images.$post({
-        param: { id: conversationId },
-        form: { file: files },
-      }),
+      api.conversations[":id"].messages.images.$post(
+        { param: { id: conversationId }, form: { file: files } },
+        { fetch: progressFetch(setUploadPercent) },
+      ),
     ),
   );
   const older = useAction(async (value: string) =>
@@ -137,11 +142,20 @@ export function ChatThread({
   }
 
   async function onFiles(event: ChangeEvent<HTMLInputElement>) {
-    const files = [...(event.target.files ?? [])].slice(0, MAX_CHAT_IMAGES);
+    const files = [...(event.target.files ?? [])];
     event.target.value = "";
-    if (files.length === 0) return;
-    const result = await upload.run(files);
-    if (result) setMessages((current) => mergeMessages(current, [result.data]));
+    await photos.add(files);
+  }
+
+  async function sendPhotos() {
+    if (photos.items.length === 0) return;
+    setUploadPercent(0);
+    const result = await upload.run(photos.items.map((item) => item.file));
+    setUploadPercent(null);
+    if (result) {
+      photos.clear();
+      setMessages((current) => mergeMessages(current, [result.data]));
+    }
   }
 
   async function loadOlder() {
@@ -279,11 +293,46 @@ export function ChatThread({
               autoFocus={openOffer}
             />
           ) : null}
+          <UploadIssues issues={photos.issues} />
+          {photos.items.length > 0 || photos.preparing ? (
+            <div className="flex flex-col gap-3 rounded-lg border border-border p-3">
+              <SelectedImages items={photos.items} onRemove={photos.remove} disabled={upload.pending} />
+              {photos.preparing ? (
+                <p role="status" className="text-sm text-muted-foreground">
+                  {copy.upload.preparing}
+                </p>
+              ) : null}
+              <BatchProgress percent={uploadPercent} label={copy.inbox.sendPhotos} />
+              <div className="flex flex-wrap items-center gap-2">
+                <Button
+                  type="button"
+                  size="sm"
+                  disabled={upload.pending || photos.preparing || photos.items.length === 0}
+                  onClick={sendPhotos}
+                >
+                  <Send aria-hidden="true" className="size-4" />
+                  {copy.inbox.sendPhotos}
+                </Button>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="ghost"
+                  disabled={upload.pending}
+                  onClick={photos.clear}
+                >
+                  {copy.common.cancel}
+                </Button>
+                <span className="text-xs text-muted-foreground">
+                  {copy.upload.selected(photos.items.length, MAX_CHAT_IMAGES)}
+                </span>
+              </div>
+            </div>
+          ) : null}
           <form onSubmit={onSend} className="flex items-end gap-2">
             <input
               ref={fileInput}
               type="file"
-              accept="image/jpeg,image/png,image/webp"
+              accept={IMAGE_ACCEPT}
               multiple
               className="sr-only"
               aria-label={copy.inbox.attach}
@@ -296,7 +345,7 @@ export function ChatThread({
               size="sm"
               aria-label={copy.inbox.attach}
               title={copy.inbox.attachHint(MAX_CHAT_IMAGES)}
-              disabled={upload.pending}
+              disabled={upload.pending || photos.preparing || photos.items.length >= MAX_CHAT_IMAGES}
               onClick={() => fileInput.current?.click()}
               className="h-10"
             >

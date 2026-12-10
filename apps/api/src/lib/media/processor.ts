@@ -1,4 +1,4 @@
-import type { MediaVariant } from "@preloved/shared";
+import { IMAGE_MAX_ASPECT_RATIO, IMAGE_MIN_SIDE, type MediaVariant } from "@preloved/shared";
 import sharp from "sharp";
 import { getEnv } from "../../config/env";
 import { AppError } from "../errors";
@@ -19,8 +19,8 @@ export const VARIANT_SPECS: Record<MediaVariant, { maxSide: number; quality: num
   large: { maxSide: 1600, quality: 82 },
 };
 
-export const MIN_IMAGE_SIDE = 300;
-export const MAX_ASPECT_RATIO = 4;
+export const MIN_IMAGE_SIDE = IMAGE_MIN_SIDE;
+export const MAX_ASPECT_RATIO = IMAGE_MAX_ASPECT_RATIO;
 
 const PNG_SIGNATURE = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
 

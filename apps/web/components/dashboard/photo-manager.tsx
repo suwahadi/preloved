@@ -9,9 +9,12 @@ import type { ProductDetail } from "@/lib/api/catalog";
 import { api } from "@/lib/api/client";
 import { isApiError, unwrap } from "@/lib/api/errors";
 import { copy } from "@/lib/copy";
+import { type SelectedImage, useImageSelection } from "@/lib/hooks/use-image-selection";
+import { useUploadQueue } from "@/lib/hooks/use-upload-queue";
+import { IMAGE_ACCEPT as ACCEPT, progressFetch } from "@/lib/upload";
+import { UploadIssues, UploadQueueList } from "../upload/upload-ui";
 
 type Image = ProductDetail["images"][number];
-const ACCEPT = "image/jpeg,image/png,image/webp";
 
 export function PhotoManager({
   productId,
@@ -29,7 +32,8 @@ export function PhotoManager({
   const replaceInput = useRef<HTMLInputElement>(null);
   const replaceTarget = useRef<string | null>(null);
   const [images, setImages] = useState<Image[]>(initialImages);
-  const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
+  const selection = useImageSelection(maxImages);
+  const queue = useUploadQueue();
   const [busy, setBusy] = useState(false);
   const [errors, setErrors] = useState<string[]>([]);
 
@@ -44,18 +48,38 @@ export function PhotoManager({
     }
   }
 
-  async function onAdd(event: ChangeEvent<HTMLInputElement>) {
-    const files = Array.from(event.target.files ?? []).slice(0, Math.max(0, maxImages - images.length));
-    event.target.value = "";
-    if (files.length === 0) return;
+  async function upload(
+    sources: SelectedImage[],
+    send: (file: File, fetcher: typeof fetch) => Promise<unknown>,
+  ) {
+    const result = await queue.run(sources, async (file, onProgress) => {
+      const body = (await send(file, progressFetch(onProgress))) as { data: ProductDetail };
+      setImages(body.data.images);
+    });
+    if (result.failed.length === 0) {
+      queue.reset();
+      selection.clear();
+    }
+  }
+
+  function startUpload() {
+    queue.reset();
+    selection.clear();
     setErrors([]);
     setBusy(true);
-    setProgress({ done: 0, total: files.length });
-    for (const [index, file] of files.entries()) {
-      await run(() => unwrap(api.products[":id"].images.$post({ param: { id: productId }, form: { file } })));
-      setProgress({ done: index + 1, total: files.length });
-    }
-    setProgress(null);
+  }
+
+  async function onAdd(event: ChangeEvent<HTMLInputElement>) {
+    const files = Array.from(event.target.files ?? []);
+    event.target.value = "";
+    if (files.length === 0) return;
+    startUpload();
+    const prepared = await selection.add(files, maxImages - images.length);
+    await upload(prepared, (file, fetcher) =>
+      unwrap(
+        api.products[":id"].images.$post({ param: { id: productId }, form: { file } }, { fetch: fetcher }),
+      ),
+    );
     setBusy(false);
     router.refresh();
   }
@@ -65,11 +89,14 @@ export function PhotoManager({
     const imageId = replaceTarget.current;
     event.target.value = "";
     if (!file || !imageId) return;
-    setErrors([]);
-    setBusy(true);
-    await run(() =>
+    startUpload();
+    const prepared = await selection.add([file], 1);
+    await upload(prepared, (next, fetcher) =>
       unwrap(
-        api.products[":id"].images[":imageId"].$put({ param: { id: productId, imageId }, form: { file } }),
+        api.products[":id"].images[":imageId"].$put(
+          { param: { id: productId, imageId }, form: { file: next } },
+          { fetch: fetcher },
+        ),
       ),
     );
     setBusy(false);
@@ -111,11 +138,13 @@ export function PhotoManager({
           {message}
         </Alert>
       ))}
-      {progress ? (
-        <p role="status" className="text-sm">
-          {copy.listingForm.uploading(progress.done, progress.total)}
+      <UploadIssues issues={selection.issues} />
+      {selection.preparing ? (
+        <p role="status" className="text-sm text-muted-foreground">
+          {copy.upload.preparing}
         </p>
       ) : null}
+      <UploadQueueList items={queue.items} />
       {images.length === 0 ? (
         <p className="text-sm text-muted-foreground">{copy.listingForm.noPhotos}</p>
       ) : null}

@@ -8,15 +8,20 @@ import { api } from "@/lib/api/client";
 import { unwrap } from "@/lib/api/errors";
 import { copy } from "@/lib/copy";
 import { useAction } from "@/lib/hooks/use-action";
+import { IMAGE_ACCEPT, ImageFileError, prepareImage, progressFetch } from "@/lib/upload";
+import { BatchProgress, UploadIssues } from "../upload/upload-ui";
 
 export function AvatarUploader({ name, initialUrl }: { name: string; initialUrl: string | null }) {
   const router = useRouter();
   const input = useRef<HTMLInputElement>(null);
   const [url, setUrl] = useState(initialUrl);
-  const upload = useAction(async (file: File) => unwrap(api.users.me.avatar.$put({ form: { file } })), {
-    successToast: copy.profile.avatarSaved,
-    errorToast: true,
-  });
+  const [percent, setPercent] = useState<number | null>(null);
+  const [issue, setIssue] = useState<string | null>(null);
+  const upload = useAction(
+    async (file: File) =>
+      unwrap(api.users.me.avatar.$put({ form: { file } }, { fetch: progressFetch(setPercent) })),
+    { successToast: copy.profile.avatarSaved, errorToast: true },
+  );
   const remove = useAction(async () => unwrap(api.users.me.avatar.$delete()), {
     successToast: copy.profile.avatarRemoved,
     errorToast: true,
@@ -26,7 +31,17 @@ export function AvatarUploader({ name, initialUrl }: { name: string; initialUrl:
     const file = event.target.files?.[0];
     event.target.value = "";
     if (!file) return;
-    const result = await upload.run(file);
+    setIssue(null);
+    let prepared: File;
+    try {
+      prepared = await prepareImage(file);
+    } catch (error) {
+      setIssue(error instanceof ImageFileError ? error.message : copy.upload.unreadable(file.name));
+      return;
+    }
+    setPercent(0);
+    const result = await upload.run(prepared);
+    setPercent(null);
     if (result) {
       setUrl(result.data.avatar_url);
       router.refresh();
@@ -50,7 +65,7 @@ export function AvatarUploader({ name, initialUrl }: { name: string; initialUrl:
             ref={input}
             id="avatar-file"
             type="file"
-            accept="image/jpeg,image/png,image/webp"
+            accept={IMAGE_ACCEPT}
             className="sr-only"
             onChange={onChange}
           />
@@ -58,12 +73,21 @@ export function AvatarUploader({ name, initialUrl }: { name: string; initialUrl:
             {upload.pending ? copy.profile.avatarUploading : copy.profile.avatarUpload}
           </Button>
           {url ? (
-            <Button size="sm" variant="outline" onClick={onRemove} disabled={remove.pending}>
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={onRemove}
+              disabled={remove.pending || upload.pending}
+            >
               {copy.profile.avatarRemove}
             </Button>
           ) : null}
         </div>
       </div>
+      <div className="max-w-xs">
+        <BatchProgress percent={percent} label={copy.profile.avatarUpload} />
+      </div>
+      <UploadIssues issues={issue ? [issue] : []} />
       <p className="text-xs text-muted-foreground">{copy.profile.avatarHint}</p>
     </div>
   );

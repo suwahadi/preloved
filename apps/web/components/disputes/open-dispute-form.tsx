@@ -5,12 +5,14 @@ import { useRouter } from "next/navigation";
 import { type FormEvent, useState } from "react";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
 import { SelectField, TextareaField } from "@/components/ui/select-field";
 import { api } from "@/lib/api/client";
 import { unwrap } from "@/lib/api/errors";
 import { copy } from "@/lib/copy";
 import { useAction } from "@/lib/hooks/use-action";
+import { useImageSelection } from "@/lib/hooks/use-image-selection";
+import { progressFetch } from "@/lib/upload";
+import { BatchProgress, ImageAttachField } from "../upload/upload-ui";
 
 export const DISPUTE_MAX_IMAGES = 8;
 
@@ -21,23 +23,30 @@ export function OpenDisputeForm({ orderNumber }: { orderNumber: string }) {
   const [open, setOpen] = useState(false);
   const [reason, setReason] = useState("");
   const [description, setDescription] = useState("");
-  const [files, setFiles] = useState<File[]>([]);
+  const photos = useImageSelection(DISPUTE_MAX_IMAGES);
+  const [percent, setPercent] = useState<number | null>(null);
+  const files = photos.items.map((item) => item.file);
   const submit = useAction(async () =>
     unwrap(
-      api.orders[":orderNumber"].dispute.$post({
-        param: { orderNumber },
-        form: {
-          reason: reason as (typeof disputeReasons)[number],
-          description,
-          ...(files.length > 0 ? { file: files } : {}),
+      api.orders[":orderNumber"].dispute.$post(
+        {
+          param: { orderNumber },
+          form: {
+            reason: reason as (typeof disputeReasons)[number],
+            description,
+            ...(files.length > 0 ? { file: files } : {}),
+          },
         },
-      }),
+        files.length > 0 ? { fetch: progressFetch(setPercent) } : {},
+      ),
     ),
   );
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (files.length > 0) setPercent(0);
     const result = await submit.run();
+    setPercent(null);
     if (result) router.push(`/disputes/${result.data.id}`);
   }
 
@@ -72,26 +81,24 @@ export function OpenDisputeForm({ orderNumber }: { orderNumber: string }) {
         error={submit.fieldErrors.description}
         required
       />
-      <div className="flex flex-col gap-1.5">
-        <Label htmlFor="dispute-photos">{copy.disputes.photos}</Label>
-        <input
-          id="dispute-photos"
-          type="file"
-          accept="image/jpeg,image/png,image/webp"
-          multiple
-          onChange={(event) => setFiles(Array.from(event.target.files ?? []).slice(0, DISPUTE_MAX_IMAGES))}
-          className="text-sm"
-        />
-        <p className="text-xs text-muted-foreground">{copy.disputes.photosHint(DISPUTE_MAX_IMAGES)}</p>
-        {submit.fieldErrors.file ? (
-          <p className="text-sm text-destructive">{submit.fieldErrors.file}</p>
-        ) : null}
-      </div>
+      <ImageAttachField
+        id="dispute-photos"
+        label={copy.disputes.photos}
+        hint={copy.disputes.photosHint(DISPUTE_MAX_IMAGES)}
+        selection={photos}
+        max={DISPUTE_MAX_IMAGES}
+        disabled={submit.pending}
+        error={submit.fieldErrors.file}
+      />
+      <BatchProgress percent={percent} label={copy.disputes.photos} />
       {submit.error && Object.keys(submit.fieldErrors).length === 0 ? (
         <Alert variant="error">{submit.error}</Alert>
       ) : null}
       <div className="flex gap-2">
-        <Button type="submit" disabled={submit.pending || !reason || description.trim().length < 20}>
+        <Button
+          type="submit"
+          disabled={submit.pending || photos.preparing || !reason || description.trim().length < 20}
+        >
           {copy.disputes.submit}
         </Button>
         <Button type="button" variant="ghost" onClick={() => setOpen(false)}>

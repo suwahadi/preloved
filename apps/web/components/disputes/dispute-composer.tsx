@@ -9,30 +9,37 @@ import { api } from "@/lib/api/client";
 import { unwrap } from "@/lib/api/errors";
 import { copy } from "@/lib/copy";
 import { useAction } from "@/lib/hooks/use-action";
+import { useImageSelection } from "@/lib/hooks/use-image-selection";
+import { progressFetch } from "@/lib/upload";
+import { BatchProgress, ImageAttachField } from "../upload/upload-ui";
 import { DISPUTE_MAX_IMAGES } from "./open-dispute-form";
 
 export function DisputeComposer({ disputeId, admin = false }: { disputeId: string; admin?: boolean }) {
   const router = useRouter();
   const [body, setBody] = useState("");
-  const [files, setFiles] = useState<File[]>([]);
-  const [inputKey, setInputKey] = useState(0);
+  const photos = useImageSelection(DISPUTE_MAX_IMAGES);
+  const [percent, setPercent] = useState<number | null>(null);
+  const files = photos.items.map((item) => item.file);
   const post = useAction(async () => {
     const form = {
       ...(body.trim() ? { body: body.trim() } : {}),
       ...(files.length > 0 ? { file: files } : {}),
     };
     const param = { id: disputeId };
+    const options = files.length > 0 ? { fetch: progressFetch(setPercent) } : {};
     return admin
-      ? unwrap(api.admin.disputes[":id"].messages.$post({ param, form }))
-      : unwrap(api.disputes[":id"].messages.$post({ param, form }));
+      ? unwrap(api.admin.disputes[":id"].messages.$post({ param, form }, options))
+      : unwrap(api.disputes[":id"].messages.$post({ param, form }, options));
   });
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (await post.run()) {
+    if (files.length > 0) setPercent(0);
+    const result = await post.run();
+    setPercent(null);
+    if (result) {
       setBody("");
-      setFiles([]);
-      setInputKey((value) => value + 1);
+      photos.clear();
       router.refresh();
     }
   }
@@ -48,20 +55,20 @@ export function DisputeComposer({ disputeId, admin = false }: { disputeId: strin
         onChange={(event) => setBody(event.target.value)}
         error={post.fieldErrors.body}
       />
-      <input
-        key={inputKey}
-        type="file"
-        aria-label={copy.disputes.attach}
-        accept="image/jpeg,image/png,image/webp"
-        multiple
-        onChange={(event) => setFiles(Array.from(event.target.files ?? []).slice(0, DISPUTE_MAX_IMAGES))}
-        className="text-sm"
+      <ImageAttachField
+        id="dispute-message-photos"
+        label={copy.disputes.attach}
+        hint={copy.disputes.photosHint(DISPUTE_MAX_IMAGES)}
+        selection={photos}
+        max={DISPUTE_MAX_IMAGES}
+        disabled={post.pending}
       />
+      <BatchProgress percent={percent} label={copy.disputes.attach} />
       {post.error && !post.fieldErrors.body ? <Alert variant="error">{post.error}</Alert> : null}
       <Button
         type="submit"
         className="self-start"
-        disabled={post.pending || (body.trim().length === 0 && files.length === 0)}
+        disabled={post.pending || photos.preparing || (body.trim().length === 0 && files.length === 0)}
       >
         {copy.disputes.send}
       </Button>

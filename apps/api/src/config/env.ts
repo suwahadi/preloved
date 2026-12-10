@@ -1,3 +1,4 @@
+import { IMAGE_UPLOAD_MAX_MB } from "@preloved/shared";
 import { z } from "zod";
 
 const booleanString = z
@@ -59,7 +60,7 @@ export const envSchema = z.object({
   S3_BUCKET_PRIVATE: z.string().default("private-media"),
   MEDIA_PUBLIC_BASE_URL: z.string().default("http://localhost:8333/public-media"),
 
-  MEDIA_MAX_FILE_MB: z.coerce.number().positive().default(10),
+  MEDIA_MAX_FILE_MB: z.coerce.number().positive().default(IMAGE_UPLOAD_MAX_MB),
   MEDIA_MAX_PIXELS: z.coerce.number().int().positive().default(40_000_000),
   MEDIA_PROCESS_CONCURRENCY: z.coerce.number().int().positive().default(2),
   PRODUCT_MAX_IMAGES: z.coerce.number().int().positive().default(10),

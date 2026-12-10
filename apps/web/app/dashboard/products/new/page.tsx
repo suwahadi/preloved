@@ -6,6 +6,7 @@ import { Alert } from "@/components/ui/alert";
 import { loadListingMasters } from "@/lib/api/masters";
 import { getCurrentUser } from "@/lib/api/server";
 import { copy } from "@/lib/copy";
+import { serverEnv } from "@/lib/server-env";
 
 export const metadata: Metadata = {
   title: copy.dashboard.newListing,
@@ -24,7 +25,12 @@ export default async function NewListingPage() {
           </Link>
         </Alert>
       ) : null}
-      <ListingForm masters={masters} initial={emptyListingDraft} productId={null} />
+      <ListingForm
+        masters={masters}
+        initial={emptyListingDraft}
+        productId={null}
+        maxImages={serverEnv.productMaxImages}
+      />
     </DashboardShell>
   );
 }
