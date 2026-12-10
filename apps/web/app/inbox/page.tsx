@@ -1,4 +1,3 @@
-import { formatRelativeTime } from "@preloved/shared";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Avatar } from "@/components/catalog/avatar";
@@ -6,6 +5,7 @@ import { LoadMoreList } from "@/components/pagination/load-more-list";
 import { LiveRefresh } from "@/components/realtime/live-refresh";
 import { ListRowsSkeleton } from "@/components/skeletons/lists";
 import { Alert } from "@/components/ui/alert";
+import { RelativeTime } from "@/components/ui/relative-time";
 import { loadInboxWindow } from "@/lib/api/chat";
 import type { ConversationSummary, InboxPage } from "@/lib/api/chat-types";
 import { isApiError } from "@/lib/api/errors";
@@ -34,9 +34,10 @@ function ConversationRow({ conversation }: { conversation: ConversationSummary }
             {conversation.counterpart.name}
           </p>
           {conversation.last_message_at ? (
-            <time dateTime={conversation.last_message_at} className="shrink-0 text-xs text-muted-foreground">
-              {formatRelativeTime(conversation.last_message_at)}
-            </time>
+            <RelativeTime
+              value={conversation.last_message_at}
+              className="shrink-0 text-xs text-muted-foreground"
+            />
           ) : null}
         </div>
         <p className="truncate text-xs text-muted-foreground">{conversation.product.title}</p>

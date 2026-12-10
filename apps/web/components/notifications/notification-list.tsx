@@ -1,12 +1,12 @@
 "use client";
 
-import { formatRelativeTime } from "@preloved/shared";
 import { LoaderCircle } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useEventStreamContext } from "@/components/realtime/event-stream";
 import { ListRowsSkeleton } from "@/components/skeletons/lists";
 import { Button } from "@/components/ui/button";
+import { RelativeTime } from "@/components/ui/relative-time";
 import { SkeletonRegion } from "@/components/ui/skeleton";
 import type { AppNotification } from "@/lib/api/chat-types";
 import { api } from "@/lib/api/client";
@@ -141,9 +141,7 @@ export function NotificationCenter({
                     <span className="text-sm font-medium">{notification.title}</span>
                   </span>
                   <span className="text-sm text-muted-foreground">{notification.body}</span>
-                  <time dateTime={notification.created_at} className="text-xs text-muted-foreground">
-                    {formatRelativeTime(notification.created_at)}
-                  </time>
+                  <RelativeTime value={notification.created_at} className="text-xs text-muted-foreground" />
                 </button>
               </li>
             );

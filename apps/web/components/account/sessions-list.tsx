@@ -1,8 +1,8 @@
 "use client";
 
-import { formatRelativeTime } from "@preloved/shared";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import { RelativeTime } from "@/components/ui/relative-time";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { api } from "@/lib/api/client";
 import { unwrap } from "@/lib/api/errors";
@@ -76,7 +76,7 @@ export function SessionsList({ initial }: { initial: SessionView[] }) {
               </p>
               <p className="text-muted-foreground">
                 {session.ip_address ?? "-"} · {copy.account.lastActive}{" "}
-                {formatRelativeTime(session.last_seen_at)}
+                <RelativeTime value={session.last_seen_at} />
               </p>
             </div>
             {session.current ? null : (
