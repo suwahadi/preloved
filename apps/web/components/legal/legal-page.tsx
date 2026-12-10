@@ -21,14 +21,19 @@ export async function LegalPage({ type, title }: { type: LegalType; title: strin
   const document = await loadLegalDocument(type);
   if (!document) notFound();
   return (
-    <article className="mx-auto max-w-3xl px-4 py-10">
-      <h1 className="text-3xl font-semibold">{title}</h1>
-      <p className="mt-2 text-sm text-muted-foreground">
-        {copy.legal.version(document.version, formatDateWib(document.published_at))}
-      </p>
-      <div className="mt-8">
-        <Markdown source={document.content_md} omitTitle={title} />
-      </div>
-    </article>
+    <div className="mx-auto max-w-6xl px-4 py-10 md:py-8">
+      <article
+        data-legal-article=""
+        className="md:rounded-lg md:border md:border-border md:bg-background md:p-8 lg:p-10"
+      >
+        <h1 className="text-3xl font-semibold">{title}</h1>
+        <p className="mt-2 text-sm text-muted-foreground">
+          {copy.legal.version(document.version, formatDateWib(document.published_at))}
+        </p>
+        <div className="mt-8">
+          <Markdown source={document.content_md} omitTitle={title} />
+        </div>
+      </article>
+    </div>
   );
 }

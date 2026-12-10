@@ -12,6 +12,23 @@ export function PageSkeleton() {
   );
 }
 
+const legalLineWidths = ["w-full", "w-11/12", "w-10/12", "w-4/5", "w-9/12", "w-2/3"];
+
+export function LegalSkeleton() {
+  return (
+    <SkeletonRegion className="mx-auto max-w-6xl px-4 py-10 md:py-8">
+      <div className="flex flex-col gap-3 md:rounded-lg md:border md:border-border md:p-8 lg:p-10">
+        <Skeleton className="h-9 w-64" />
+        <Skeleton className="h-4 w-48" />
+        <Skeleton className="mt-6 h-6 w-56" />
+        {legalLineWidths.map((width) => (
+          <Skeleton key={width} className={cn("h-4", width)} />
+        ))}
+      </div>
+    </SkeletonRegion>
+  );
+}
+
 export function InboxSkeleton() {
   return (
     <SkeletonRegion className="mx-auto max-w-3xl px-4 py-6">
