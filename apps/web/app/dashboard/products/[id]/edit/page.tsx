@@ -57,7 +57,7 @@ export default async function EditListingPage({
   const locked = product.status === "reserved" || product.status === "sold";
   return (
     <DashboardShell
-      active={null}
+      active="/dashboard/products"
       title={copy.dashboard.editListing}
       actions={
         product.status === "active" || locked ? (

@@ -3,7 +3,7 @@ import { ListRowsSkeleton } from "@/components/skeletons/lists";
 
 export default function Loading() {
   return (
-    <ShellLoading area="dashboard" wide>
+    <ShellLoading wide>
       <ListRowsSkeleton />
     </ShellLoading>
   );

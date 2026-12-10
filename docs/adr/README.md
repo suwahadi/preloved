@@ -29,5 +29,6 @@
 | [0025](0025-lonceng-notifikasi.md) | Lonceng notifikasi: admin, reconnect, notifikasi keamanan, dan Muat lagi |
 | [0026](0026-sidebar-filter-desktop.md) | Sidebar filter desktop: kartu dengan akordeon |
 | [0027](0027-upload-foto-progress-dan-validasi.md) | Upload foto: progress persentase, validasi, kompresi, dan preview |
+| [0028](0028-sidebar-akun-member-dan-cursor.md) | Sidebar akun member gabungan dan cursor pointer |
 
 Format: konteks singkat, keputusan, konsekuensi. Tambahkan file baru dengan nomor berikutnya.

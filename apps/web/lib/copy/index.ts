@@ -92,6 +92,17 @@ export const copy = {
     privacy: "Kebijakan Privasi",
     prohibitedItems: "Barang Terlarang",
   },
+  memberNav: {
+    label: "Akun saya",
+    open: "Buka navigasi akun",
+    close: "Tutup navigasi akun",
+    groups: {
+      shopping: "Belanja",
+      selling: "Jualan",
+      finance: "Keuangan",
+      settings: "Pengaturan akun",
+    },
+  },
   home: {
     heroTitle: "Fashion preloved, harga bersahabat.",
     heroBody: "Temukan pakaian, sepatu, dan aksesoris bekas berkualitas dari penjual di seluruh Indonesia.",

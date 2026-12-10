@@ -16,7 +16,7 @@ export const metadata: Metadata = {
 export default async function NewListingPage() {
   const [masters, me] = await Promise.all([loadListingMasters(), getCurrentUser()]);
   return (
-    <DashboardShell active="/dashboard/products/new" title={copy.dashboard.newListing}>
+    <DashboardShell active="/dashboard/products" title={copy.dashboard.newListing}>
       {me && !me.flags.seller_ready ? (
         <Alert variant="warning">
           {copy.dashboard.sellerNotReady}{" "}
