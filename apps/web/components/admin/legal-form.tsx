@@ -21,7 +21,15 @@ const MIN_CONTENT = 20;
 const modes = ["write", "preview"] as const;
 type Mode = (typeof modes)[number];
 
-export function PublicLegalLink({ type, withLabel = false }: { type: LegalType; withLabel?: boolean }) {
+export function PublicLegalLink({
+  type,
+  withLabel = false,
+  className,
+}: {
+  type: LegalType;
+  withLabel?: boolean;
+  className?: string;
+}) {
   const label = adminCopy.labels.legalType[type];
   return (
     <a
@@ -33,6 +41,7 @@ export function PublicLegalLink({ type, withLabel = false }: { type: LegalType; 
       className={cn(
         "inline-flex items-center justify-center gap-1.5 rounded-md text-sm text-primary hover:bg-primary/10",
         withLabel ? "-ml-3 h-10 self-start px-3 sm:ml-0 sm:self-auto" : "size-8",
+        className,
       )}
     >
       <ExternalLink aria-hidden="true" className="size-4 shrink-0" />
@@ -226,7 +235,11 @@ export function LegalForm({
       />
       {publish.error && !contentError ? <Alert variant="error">{publish.error}</Alert> : null}
       <div className="flex justify-end border-t border-border pt-4">
-        <Button type="submit" disabled={publish.pending || trimmed.length < MIN_CONTENT}>
+        <Button
+          type="submit"
+          className="w-full sm:w-auto"
+          disabled={publish.pending || trimmed.length < MIN_CONTENT}
+        >
           {copy.publish}
         </Button>
       </div>

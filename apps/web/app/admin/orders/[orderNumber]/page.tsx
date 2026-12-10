@@ -16,9 +16,12 @@ export const metadata: Metadata = { title: adminCopy.nav.orders };
 
 function Party({ party }: { party: { id: string; name: string; email: string; username: string | null } }) {
   return (
-    <Link href={`/admin/users/${party.id}`} className="hover:underline">
-      {party.name} · {party.email}
-      {party.username ? ` · @${party.username}` : ""}
+    <Link href={`/admin/users/${party.id}`} className="group flex flex-col">
+      <span className="group-hover:underline">{party.name}</span>
+      <span className="text-xs text-muted-foreground [overflow-wrap:anywhere]">
+        {party.email}
+        {party.username ? <span className="whitespace-nowrap"> · @{party.username}</span> : null}
+      </span>
     </Link>
   );
 }
@@ -42,7 +45,7 @@ export default async function AdminOrderPage({ params }: { params: Promise<{ ord
           },
         ]}
       />
-      <OrderDetailView order={order} actions={null} />
+      <OrderDetailView order={order} actions={null} showOrderNumber={false} />
       <Section title={copy.ledger}>
         {order.ledger.length === 0 ? (
           <p className="text-sm text-muted-foreground">{adminCopy.common.empty}</p>

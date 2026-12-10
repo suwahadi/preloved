@@ -49,7 +49,11 @@ export default async function AdminLegalPage() {
                     </span>
                   </Cell>
                   <Cell className="whitespace-nowrap">{formatShortDateTimeWib(document.published_at)}</Cell>
-                  <Cell className="py-1">{isCurrent ? <PublicLegalLink type={document.type} /> : null}</Cell>
+                  <Cell className="py-1">
+                    {isCurrent ? (
+                      <PublicLegalLink type={document.type} className="max-sm:-my-1.5 max-sm:-ml-2" />
+                    ) : null}
+                  </Cell>
                 </tr>
               );
             })}

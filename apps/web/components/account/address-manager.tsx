@@ -314,7 +314,7 @@ export function AddressManager({ addresses, provinces }: { addresses: Address[];
                 {address.is_default_shipping ? null : (
                   <Button
                     size="sm"
-                    variant="ghost"
+                    variant="outline"
                     disabled={mutate.pending}
                     onClick={() => makeDefault(address.id, "is_default_shipping")}
                   >
@@ -324,14 +324,20 @@ export function AddressManager({ addresses, provinces }: { addresses: Address[];
                 {address.is_default_origin ? null : (
                   <Button
                     size="sm"
-                    variant="ghost"
+                    variant="outline"
                     disabled={mutate.pending}
                     onClick={() => makeDefault(address.id, "is_default_origin")}
                   >
                     {copy.addresses.makeDefaultOrigin}
                   </Button>
                 )}
-                <Button size="sm" variant="ghost" disabled={mutate.pending} onClick={() => remove(address)}>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className="text-destructive hover:text-destructive"
+                  disabled={mutate.pending}
+                  onClick={() => remove(address)}
+                >
                   {copy.addresses.remove}
                 </Button>
               </div>

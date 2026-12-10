@@ -41,7 +41,15 @@ function Row({ label, value, strong }: { label: string; value: ReactNode; strong
   );
 }
 
-export function OrderDetailView({ order, actions }: { order: OrderDetail; actions: ReactNode }) {
+export function OrderDetailView({
+  order,
+  actions,
+  showOrderNumber = true,
+}: {
+  order: OrderDetail;
+  actions: ReactNode;
+  showOrderNumber?: boolean;
+}) {
   const notice = statusNotice(order);
   const isSeller = order.role === "selling";
   const address = order.shipping_address;
@@ -49,9 +57,11 @@ export function OrderDetailView({ order, actions }: { order: OrderDetail; action
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-center gap-3">
         <OrderStatusBadge status={order.status} />
-        <span className="text-sm text-muted-foreground">
-          {copy.orders.orderNumber}: <span className="font-mono">{order.order_number}</span>
-        </span>
+        {showOrderNumber ? (
+          <span className="text-sm text-muted-foreground">
+            {copy.orders.orderNumber}: <span className="font-mono">{order.order_number}</span>
+          </span>
+        ) : null}
       </div>
       {notice ? <Alert variant={notice.variant}>{notice.text}</Alert> : null}
       {order.refunded_at && order.dispute?.refund_amount && !isSeller ? (

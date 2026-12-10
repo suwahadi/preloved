@@ -90,8 +90,15 @@ export function ProductGallery({ images, title }: { images: Image[]; title: stri
               onClick={() => setLightbox(index)}
               aria-haspopup="dialog"
               aria-label={`${copy.product.openPhoto}: ${copy.product.photoOf(index + 1, images.length)}`}
-              className="block aspect-[4/5] w-full cursor-zoom-in"
+              className="relative block aspect-[4/5] w-full cursor-zoom-in overflow-hidden"
             >
+              <img
+                src={image.thumb}
+                alt=""
+                aria-hidden="true"
+                loading={index === 0 ? "eager" : "lazy"}
+                className="absolute inset-0 size-full scale-110 object-cover opacity-70 blur-2xl"
+              />
               <img
                 src={image.medium}
                 srcSet={`${image.medium} 800w, ${image.large} 1600w`}
@@ -100,7 +107,7 @@ export function ProductGallery({ images, title }: { images: Image[]; title: stri
                 width={image.width}
                 height={image.height}
                 loading={index === 0 ? "eager" : "lazy"}
-                className="size-full object-contain"
+                className="relative size-full object-contain"
               />
             </button>
           </li>
