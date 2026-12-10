@@ -2,14 +2,15 @@ import { formatDateWib } from "@preloved/shared";
 import { notFound } from "next/navigation";
 import { publicApi } from "@/lib/api/server";
 import { copy } from "@/lib/copy";
+import type { LegalType } from "@/lib/legal";
 import { Markdown } from "@/lib/markdown";
 
-export type LegalType = "terms" | "privacy" | "prohibited_items";
+export type { LegalType };
 
 export async function loadLegalDocument(type: LegalType) {
   const response = await publicApi.legal[":type"].$get(
     { param: { type } },
-    { init: { next: { revalidate: 3600 } } },
+    { init: { next: { revalidate: 60 } } },
   );
   if (!response.ok) return null;
   const body = await response.json();

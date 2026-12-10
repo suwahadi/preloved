@@ -30,5 +30,6 @@
 | [0026](0026-sidebar-filter-desktop.md) | Sidebar filter desktop: kartu dengan akordeon |
 | [0027](0027-upload-foto-progress-dan-validasi.md) | Upload foto: progress persentase, validasi, kompresi, dan preview |
 | [0028](0028-sidebar-akun-member-dan-cursor.md) | Sidebar akun member gabungan dan cursor pointer |
+| [0029](0029-field-form-dan-pratinjau-legal.md) | Field form lebih jelas dan pratinjau dokumen legal |
 
 Format: konteks singkat, keputusan, konsekuensi. Tambahkan file baru dengan nomor berikutnya.
