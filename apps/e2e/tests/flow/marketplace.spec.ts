@@ -204,6 +204,11 @@ test("alur lengkap: daftar, jual, nego, bayar, kirim, ulasan, tarik saldo, admin
     await expect(buyerPage).toHaveURL(/\/checkout\/success\?order=ORD-/);
     orderNumber = new URL(buyerPage.url()).searchParams.get("order") ?? "";
     await expect(buyerPage.getByRole("heading", { name: "Menunggu pembayaran" })).toBeVisible();
+    await buyerPage.goto(`/account/orders/${orderNumber}/invoice`);
+    await expect(buyerPage.locator("[data-invoice-stamp='unpaid']")).toHaveText("Belum dibayar");
+    await expect(buyerPage.getByText("Bayar sebelum")).toBeVisible();
+    await expect(buyerPage.getByRole("button", { name: "Bayar sekarang" })).toBeVisible();
+    await buyerPage.goto(`/checkout/success?order=${orderNumber}`);
     await settlePayment(orderNumber);
     await buyerPage.reload();
     await expect(buyerPage.getByRole("heading", { name: "Pembayaran sukses" })).toBeVisible();
@@ -213,6 +218,14 @@ test("alur lengkap: daftar, jual, nego, bayar, kirim, ulasan, tarik saldo, admin
     await expect(buyerPage.getByRole("heading", { name: "Pesanan dibayar" })).toBeVisible();
     await expect(buyerPage.locator("[data-step-done='true']")).toHaveCount(1);
     await shot(buyerPage, "pesanan-dibayar");
+    await buyerPage.getByRole("button", { name: "Aksi lainnya" }).click();
+    await buyerPage.getByRole("link", { name: "Lihat faktur" }).click();
+    await expect(buyerPage).toHaveURL(new RegExp(`/account/orders/${orderNumber}/invoice$`));
+    await expect(buyerPage.locator("[data-invoice-stamp='paid']")).toHaveText("Lunas");
+    await expect(buyerPage.getByRole("button", { name: "Bayar sekarang" })).toHaveCount(0);
+    await shot(buyerPage, "faktur-lunas");
+    await buyerPage.getByRole("link", { name: "Kembali" }).click();
+    await expect(buyerPage).toHaveURL(new RegExp(`/account/orders/${orderNumber}$`));
   });
 
   await test.step("penjual mengirim pesanan", async () => {

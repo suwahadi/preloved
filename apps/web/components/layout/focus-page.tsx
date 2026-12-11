@@ -20,10 +20,10 @@ export function FocusPage({
   return (
     <div
       data-focus-page=""
-      className="mx-auto flex min-h-dvh w-full max-w-[560px] flex-col sm:min-h-0 sm:py-6"
+      className="mx-auto flex min-h-dvh w-full max-w-[560px] flex-col sm:min-h-0 sm:py-6 print:max-w-none print:py-0"
     >
       {title ? (
-        <header className="sticky top-0 z-20 flex h-14 items-center gap-1 border-b border-border bg-background/95 px-2 backdrop-blur sm:static sm:h-auto sm:border-0 sm:bg-transparent sm:px-4 sm:pb-4 sm:backdrop-blur-none">
+        <header className="sticky top-0 z-20 flex h-14 items-center gap-1 border-b border-border bg-background/95 px-2 backdrop-blur sm:static sm:h-auto sm:border-0 sm:bg-transparent sm:px-4 sm:pb-4 sm:backdrop-blur-none print:hidden">
           {backHref ? (
             <Link
               href={backHref}
@@ -38,13 +38,13 @@ export function FocusPage({
           </h1>
         </header>
       ) : null}
-      <div className={cn("flex flex-1 flex-col gap-3 px-4 py-4 sm:flex-none sm:py-0", className)}>
+      <div className={cn("flex flex-1 flex-col gap-3 px-4 py-4 sm:flex-none sm:py-0 print:p-0", className)}>
         {children}
       </div>
       {bar ? (
         <div
           data-focus-bar=""
-          className="sticky bottom-0 z-20 border-t border-border bg-background px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] sm:mx-4 sm:mt-3 sm:rounded-lg sm:border sm:pb-3 sm:shadow-sm"
+          className="sticky bottom-0 z-20 border-t border-border bg-background px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] sm:mx-4 sm:mt-3 sm:rounded-lg sm:border sm:pb-3 sm:shadow-sm print:hidden"
         >
           {bar}
         </div>
