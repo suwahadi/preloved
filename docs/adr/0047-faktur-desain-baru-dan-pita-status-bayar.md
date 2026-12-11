@@ -20,7 +20,7 @@ Dikonfirmasi pemilik lewat wizard:
 - Layout fokus (`FocusPage`) dengan header kembali dan judul "Faktur". Bar bawah:
   - Belum dibayar dan masih dalam batas waktu: "Cetak / simpan PDF" | "Bayar sekarang", 50:50 di mobile.
   - Status lain: satu tombol utama "Cetak / simpan PDF".
-- Isi tambahan yang dipilih hanya batas bayar: faktur "Belum dibayar" menampilkan "Bayar sebelum" (merah) dan "Tanggal pesan".
+- Isi tambahan yang dipilih hanya batas bayar: faktur "Belum dibayar" menampilkan "Bayar sebelum" dan "Tanggal pesan". Tanggal "Bayar sebelum" tampil biasa, tanpa warna merah (permintaan pemilik setelah build).
 
 Detail dari saya (ada di preview yang disetujui):
 

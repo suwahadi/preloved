@@ -76,13 +76,7 @@ function timelineFields(invoice: Invoice): Array<{ label: string; value: ReactNo
   if (invoice.payment_state === "paid") return paid;
   const ordered = { label: text.orderedAt, value: when(invoice.created_at) };
   if (invoice.payment_state === "unpaid") {
-    return [
-      {
-        label: text.payBeforeLabel,
-        value: <span className="font-semibold text-destructive">{when(invoice.payment_expires_at)}</span>,
-      },
-      ordered,
-    ];
+    return [{ label: text.payBeforeLabel, value: when(invoice.payment_expires_at) }, ordered];
   }
   const ended =
     invoice.status === "cancelled" && invoice.cancelled_at
