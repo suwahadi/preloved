@@ -10,10 +10,30 @@ import {
   calculatePlatformFee,
   canTransition,
   generateOrderNumber,
+  invoicePaymentState,
   isPaidStatus,
   ORDER_NUMBER_PATTERN,
 } from "../../src/modules/orders/rules";
 import { applyEntry, ledgerIdempotencyKey } from "../../src/modules/wallet/ledger";
+
+describe("invoicePaymentState", () => {
+  test("maps every order status to paid, unpaid, or void", () => {
+    expect(invoicePaymentState("pending_payment")).toBe("unpaid");
+    for (const status of [
+      "paid",
+      "shipped",
+      "disputed",
+      "completed",
+      "refunded",
+      "partially_refunded",
+    ] as const) {
+      expect(invoicePaymentState(status)).toBe("paid");
+    }
+    for (const status of ["expired", "cancelled", "late_paid"] as const) {
+      expect(invoicePaymentState(status)).toBe("void");
+    }
+  });
+});
 
 describe("calculatePlatformFee", () => {
   test("rounds half up and applies flat fee and cap", () => {

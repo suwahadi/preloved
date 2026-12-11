@@ -1,4 +1,4 @@
-import { addMinutes, formatCityName, toWibIso } from "@preloved/shared";
+import { addMinutes, formatCityName, toWibIso, toWibIsoOrNull } from "@preloved/shared";
 import { and, eq } from "drizzle-orm";
 import { getEnv } from "../../config/env";
 import { db } from "../../db/client";
@@ -31,7 +31,12 @@ import {
 import { refreshPaymentStatus } from "./payments";
 import { courierLabel, presentDetail, presentSummary } from "./presenter";
 import * as repository from "./repository";
-import { calculatePlatformFee, generateOrderNumber, TRACKING_EDIT_WINDOW_MS } from "./rules";
+import {
+  calculatePlatformFee,
+  generateOrderNumber,
+  invoicePaymentState,
+  TRACKING_EDIT_WINDOW_MS,
+} from "./rules";
 import type {
   CancelOrderBody,
   CheckoutBody,
@@ -540,12 +545,22 @@ export async function confirmReceived(user: SessionUser, orderNumber: string): P
 export async function getInvoice(userId: string, orderNumber: string): Promise<Invoice> {
   const row = await repository.findOrderView(orderNumber);
   if (!row || row.buyer_id !== userId) throw notFound();
-  if (!row.paid_at || row.status === "late_paid") throw new AppError("INVALID_STATE_TRANSITION", 409);
   const env = getEnv();
   const snapshot = row.product_snapshot;
+  const payable =
+    row.status === "pending_payment" &&
+    row.snap_token !== null &&
+    Date.parse(row.payment_expires_at) > now().getTime();
   return {
     order_number: row.order_number,
-    paid_at: toWibIso(row.paid_at),
+    status: row.status,
+    payment_state: invoicePaymentState(row.status),
+    created_at: toWibIso(row.created_at),
+    paid_at: toWibIsoOrNull(row.paid_at),
+    payment_expires_at: toWibIso(row.payment_expires_at),
+    cancelled_at: toWibIsoOrNull(row.cancelled_at),
+    pay:
+      payable && row.snap_token ? { snap_token: row.snap_token, redirect_url: row.snap_redirect_url } : null,
     platform: {
       name: env.APP_NAME,
       legal_name: env.COMPANY_LEGAL_NAME,

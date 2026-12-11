@@ -29,6 +29,15 @@ type OrderDetail = {
   events: Array<{ to_status: string }>;
 };
 type CheckoutResult = { order: OrderDetail; snap_token: string | null; redirect_url: string | null };
+type InvoiceBody = {
+  status: string;
+  payment_state: string;
+  paid_at: string | null;
+  cancelled_at: string | null;
+  total_amount: number;
+  payment_type: string | null;
+  pay: { snap_token: string; redirect_url: string | null } | null;
+};
 
 beforeAll(async () => {
   harness = await getHarness();
@@ -339,11 +348,17 @@ describe("payment webhook", () => {
     expect(emails.some((email) => email.subject.startsWith("Pesanan baru"))).toBe(true);
     expect(emails.some((email) => email.subject.startsWith("Pembayaran diterima"))).toBe(true);
 
-    const invoice = await buyer.client.get<DataBody<{ total_amount: number; payment_type: string }>>(
+    const invoice = await buyer.client.get<DataBody<InvoiceBody>>(
       `/api/v1/orders/${order.order_number}/invoice`,
     );
     expect(invoice.status).toBe(200);
-    expect(invoice.body.data).toMatchObject({ total_amount: 220_000, payment_type: "bank_transfer" });
+    expect(invoice.body.data).toMatchObject({
+      total_amount: 220_000,
+      payment_type: "bank_transfer",
+      payment_state: "paid",
+      pay: null,
+    });
+    expect(invoice.body.data.paid_at).toBeString();
     expect((await seller.client.get(`/api/v1/orders/${order.order_number}/invoice`)).status).toBe(404);
   });
 
@@ -430,11 +445,23 @@ describe("order lifecycle", () => {
     const { product, buyer, addressId } = await setup();
     const created = await checkout(buyer.client, { product_id: product.id, address_id: addressId });
     const orderNumber = created.body.data.order.order_number;
+    const invoicePath = `/api/v1/orders/${orderNumber}/invoice`;
+    const unpaid = await buyer.client.get<DataBody<InvoiceBody>>(invoicePath);
+    expect(unpaid.status).toBe(200);
+    expect(unpaid.body.data).toMatchObject({
+      status: "pending_payment",
+      payment_state: "unpaid",
+      paid_at: null,
+    });
+    expect(unpaid.body.data.pay?.snap_token).toBeString();
     const cancelled = await buyer.client.post<DataBody<OrderDetail>>(
       `/api/v1/orders/${orderNumber}/cancel`,
       {},
     );
     expect(cancelled.body.data.status).toBe("cancelled");
+    const voided = await buyer.client.get<DataBody<InvoiceBody>>(invoicePath);
+    expect(voided.body.data).toMatchObject({ status: "cancelled", payment_state: "void", pay: null });
+    expect(voided.body.data.cancelled_at).toBeString();
     expect(cancelled.body.data.cancel_reason).toBe("buyer_cancelled");
     expect(gateway.cancelled).toEqual([orderNumber]);
     expect(await productStatus(product.id)).toBe("active");

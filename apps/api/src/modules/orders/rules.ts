@@ -1,6 +1,26 @@
 import { type OrderStatus, wibDateParts } from "@preloved/shared";
 import { AppError } from "../../lib/errors";
 
+export const invoicePaymentStates = ["paid", "unpaid", "void"] as const;
+export type InvoicePaymentState = (typeof invoicePaymentStates)[number];
+
+const invoicePaymentStateByStatus: Record<OrderStatus, InvoicePaymentState> = {
+  pending_payment: "unpaid",
+  expired: "void",
+  late_paid: "void",
+  cancelled: "void",
+  paid: "paid",
+  shipped: "paid",
+  disputed: "paid",
+  completed: "paid",
+  refunded: "paid",
+  partially_refunded: "paid",
+};
+
+export function invoicePaymentState(status: OrderStatus): InvoicePaymentState {
+  return invoicePaymentStateByStatus[status];
+}
+
 export type FeeSettings = {
   percent: number;
   flatIdr: number;

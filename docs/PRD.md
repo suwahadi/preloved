@@ -729,7 +729,7 @@ Contoh lengkap per alur ditulis di `docs/ledger.md` dan diuji dengan integration
 
 ### 7.22 Invoice
 
-1. Buyer melihat invoice HTML di `/account/orders/{orderNumber}/invoice` untuk order `paid` ke atas. Halaman punya CSS print agar bisa disimpan sebagai PDF dari browser.
+1. Buyer melihat invoice HTML di `/account/orders/{orderNumber}/invoice` untuk semua status order. Pita diagonal menandai status bayar: hijau "Lunas" (`paid`, `shipped`, `disputed`, `completed`, `refunded`, `partially_refunded`), merah "Belum dibayar" (`pending_payment`, dengan batas bayar dan tombol bayar), abu "Dibatalkan" (`expired`, `cancelled`, `late_paid`). Halaman punya CSS print agar bisa disimpan sebagai PDF dari browser.
 2. Isi: nomor order, tanggal bayar (WIB), data platform (dari env), nama buyer, alamat kirim, produk, harga, ongkir, total, metode bayar.
 3. Seller melihat rincian penjualan per order: harga, ongkir, fee, dan dana bersih.
 

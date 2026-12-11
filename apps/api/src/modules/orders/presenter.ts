@@ -152,7 +152,7 @@ export function presentDetail(
         shippedAt !== null &&
         at - shippedAt <= TRACKING_EDIT_WINDOW_MS,
       confirm: isBuyer && row.status === "shipped",
-      invoice: isBuyer && row.paid_at !== null && row.status !== "late_paid",
+      invoice: isBuyer,
       dispute:
         isBuyer &&
         row.status === "shipped" &&

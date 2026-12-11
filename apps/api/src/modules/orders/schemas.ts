@@ -11,7 +11,7 @@ import {
   walletBuckets,
 } from "@preloved/shared";
 import { ProductThumbnailSchema } from "../products/schemas";
-import { ORDER_NUMBER_PATTERN, TRACKING_NUMBER_PATTERN } from "./rules";
+import { invoicePaymentStates, ORDER_NUMBER_PATTERN, TRACKING_NUMBER_PATTERN } from "./rules";
 
 const money = z.number().int();
 const timestamp = z.string();
@@ -210,7 +210,13 @@ export const TrackingBodySchema = z.object({ tracking_number: trackingNumber }).
 export const InvoiceSchema = z
   .object({
     order_number: z.string(),
-    paid_at: timestamp,
+    status: z.enum(orderStatuses),
+    payment_state: z.enum(invoicePaymentStates),
+    created_at: timestamp,
+    paid_at: timestamp.nullable(),
+    payment_expires_at: timestamp,
+    cancelled_at: timestamp.nullable(),
+    pay: z.object({ snap_token: z.string(), redirect_url: z.string().nullable() }).nullable(),
     platform: z.object({ name: z.string(), legal_name: z.string(), address: z.string() }),
     buyer: z.object({ name: z.string(), email: z.string() }),
     seller: z.object({ name: z.string(), username: z.string().nullable() }),
