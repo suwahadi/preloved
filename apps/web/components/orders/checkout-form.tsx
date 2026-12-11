@@ -1,7 +1,7 @@
 "use client";
 
 import { formatRupiah } from "@preloved/shared";
-import { CreditCard, MapPin, Pencil, ShieldCheck, Truck } from "lucide-react";
+import { MapPin, Pencil, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 import { type ReactNode, useCallback, useState } from "react";
 import { FocusPage, FocusSection, PriceLine } from "@/components/layout/focus-page";
@@ -169,36 +169,6 @@ export function CheckoutForm({
         {submit.fieldErrors.address_id ? (
           <p className="mt-2 text-sm text-destructive">{submit.fieldErrors.address_id}</p>
         ) : null}
-      </FocusSection>
-      <FocusSection title={copy.checkout.shippingTitle} labelId="checkout-shipping">
-        <div className="flex gap-3 text-sm">
-          <IconBadge>
-            <Truck aria-hidden="true" className="size-4" />
-          </IconBadge>
-          <div className="min-w-0 flex-1">
-            <p className="flex items-baseline justify-between gap-2 font-medium">
-              <span>{copy.checkout.shippingFlat}</span>
-              <span className="shrink-0">
-                {preview.shipping_cost > 0 ? formatRupiah(preview.shipping_cost) : copy.checkout.freeShipping}
-              </span>
-            </p>
-            <p className="text-muted-foreground">{copy.checkout.shippingNote}</p>
-          </div>
-        </div>
-      </FocusSection>
-      <FocusSection title={copy.checkout.paymentTitle} labelId="checkout-payment">
-        <div className="flex gap-3 text-sm">
-          <IconBadge>
-            <CreditCard aria-hidden="true" className="size-4" />
-          </IconBadge>
-          <div className="min-w-0">
-            <p className="font-medium">{copy.checkout.paymentProvider}</p>
-            <p className="text-muted-foreground">{copy.checkout.paymentNote}</p>
-            <p className="mt-1 text-xs text-muted-foreground">
-              {copy.checkout.expiryNote(preview.payment_expiry_minutes)}
-            </p>
-          </div>
-        </div>
       </FocusSection>
       <FocusSection title={copy.checkout.priceTitle} labelId="checkout-price">
         <dl className="grid grid-cols-[1fr_auto] gap-x-3 gap-y-2 text-sm">
