@@ -48,5 +48,6 @@
 | [0044](0044-detail-pesanan-penjual-dan-tabel-detail-produk.md) | Detail pesanan penjual desain baru, komplain terlihat, tanggal ringkas, dan tabel detail produk |
 | [0045](0045-istilah-komplain-dan-perapian-mobile-pesanan.md) | Istilah "Komplain" untuk user dan perapian mobile halaman pesanan |
 | [0046](0046-checkout-tanpa-kartu-pengiriman-dan-pembayaran.md) | Checkout tanpa kartu Pengiriman dan Pembayaran |
+| [0047](0047-faktur-desain-baru-dan-pita-status-bayar.md) | Faktur desain baru dan pita status bayar |
 
 Format: konteks singkat, keputusan, konsekuensi. Tambahkan file baru dengan nomor berikutnya.
