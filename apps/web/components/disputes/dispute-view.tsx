@@ -132,7 +132,9 @@ export function DisputeView({
           {copy.disputes.messages}
         </h2>
         {dispute.messages.length === 0 ? (
-          <p className="text-sm text-muted-foreground">{copy.disputes.noMessages}</p>
+          <p className="rounded-lg border border-dashed border-border p-6 text-center text-sm text-muted-foreground">
+            {copy.disputes.noMessages}
+          </p>
         ) : (
           <ol className="flex flex-col gap-3">
             {dispute.messages.map((message) => (

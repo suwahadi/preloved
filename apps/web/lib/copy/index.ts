@@ -604,6 +604,8 @@ export const copy = {
     selling: "Menjual",
     empty: "Belum ada percakapan.",
     emptyHint: "Mulai chat dari halaman produk untuk bertanya ke penjual.",
+    selectTitle: "Pilih percakapan",
+    selectHint: "Pilih percakapan di sebelah kiri untuk membaca dan membalas pesan.",
     unread: (count: number) => `${count} belum dibaca`,
     back: "Kembali ke chat",
     moreActions: "Aksi lainnya",

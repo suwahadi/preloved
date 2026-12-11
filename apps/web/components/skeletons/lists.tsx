@@ -3,7 +3,7 @@ import { cn } from "@/lib/utils";
 
 export function PageSkeleton() {
   return (
-    <SkeletonRegion className="mx-auto flex max-w-3xl flex-col gap-4 px-4 py-8">
+    <SkeletonRegion className="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-6">
       <Skeleton className="h-8 w-56" />
       <Skeleton className="h-4 w-full max-w-md" />
       <Skeleton className="mt-2 h-40 w-full rounded-lg" />
@@ -29,16 +29,33 @@ export function LegalSkeleton() {
   );
 }
 
+function InboxListSkeleton({ className }: { className?: string }) {
+  return (
+    <div className={cn("flex flex-col gap-4 lg:p-3", className)}>
+      <div className="flex gap-2">
+        <Skeleton className="h-8 w-16 rounded-full" />
+        <Skeleton className="h-8 w-20 rounded-full" />
+        <Skeleton className="h-8 w-20 rounded-full" />
+      </div>
+      <ListRowsSkeleton rows={6} className="lg:rounded-none lg:border-0" />
+    </div>
+  );
+}
+
+const inboxFrame =
+  "lg:grid lg:min-h-[560px] lg:grid-cols-[340px_minmax(0,1fr)] lg:rounded-lg lg:border lg:border-border";
+
 export function InboxSkeleton() {
   return (
-    <SkeletonRegion className="mx-auto max-w-3xl px-4 py-6">
+    <SkeletonRegion className="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-6">
       <Skeleton className="h-8 w-32" />
-      <div className="mt-4 flex gap-2">
-        <Skeleton className="h-8 w-20 rounded-full" />
-        <Skeleton className="h-8 w-24 rounded-full" />
-      </div>
-      <div className="mt-4">
-        <ListRowsSkeleton rows={6} />
+      <div className={inboxFrame}>
+        <InboxListSkeleton />
+        <div className="hidden lg:flex lg:flex-col lg:items-center lg:justify-center lg:gap-3 lg:border-l lg:border-border">
+          <Skeleton className="size-10 rounded-full" />
+          <Skeleton className="h-4 w-40" />
+          <Skeleton className="h-3 w-64" />
+        </div>
       </div>
     </SkeletonRegion>
   );
@@ -48,8 +65,22 @@ const bubbleWidths = ["w-2/3", "w-1/2", "w-3/5", "w-2/5", "w-1/2"];
 
 export function ConversationSkeleton() {
   return (
-    <SkeletonRegion className="mx-auto flex max-w-3xl flex-col gap-4 px-4 py-6">
-      <Skeleton className="h-4 w-24" />
+    <SkeletonRegion className="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-6">
+      <Skeleton className="h-8 w-32 max-lg:hidden" />
+      <div className={inboxFrame}>
+        <InboxListSkeleton className="max-lg:hidden" />
+        <div className="flex flex-col gap-4 lg:border-l lg:border-border lg:p-4">
+          <Skeleton className="h-4 w-24 lg:hidden" />
+          <ConversationBodySkeleton />
+        </div>
+      </div>
+    </SkeletonRegion>
+  );
+}
+
+function ConversationBodySkeleton() {
+  return (
+    <>
       <div className="flex items-center gap-3">
         <Skeleton className="size-10 rounded-full" />
         <div className="flex flex-1 flex-col gap-2">
@@ -67,13 +98,24 @@ export function ConversationSkeleton() {
         ))}
       </div>
       <Skeleton className="h-11 w-full" />
-    </SkeletonRegion>
+    </>
   );
 }
 
-export function ListRowsSkeleton({ rows = 5, withThumb = true }: { rows?: number; withThumb?: boolean }) {
+export function ListRowsSkeleton({
+  rows = 5,
+  withThumb = true,
+  className,
+}: {
+  rows?: number;
+  withThumb?: boolean;
+  className?: string;
+}) {
   return (
-    <ul aria-hidden="true" className="flex flex-col divide-y divide-border rounded-lg border border-border">
+    <ul
+      aria-hidden="true"
+      className={cn("flex flex-col divide-y divide-border rounded-lg border border-border", className)}
+    >
       {placeholderKeys(rows).map((key) => (
         <li key={key} className="flex items-center gap-3 p-3">
           {withThumb ? <Skeleton className="size-14 shrink-0 rounded-md" /> : null}

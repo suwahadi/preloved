@@ -11,6 +11,7 @@ import {
   Cell,
   DataTable,
   DefinitionList,
+  EmptyState,
   PartyLink,
   Section,
 } from "@/components/admin/admin-shell";
@@ -57,7 +58,7 @@ export default async function AdminOrderPage({ params }: { params: Promise<{ ord
       <OrderDetailView order={order} actions={null} showOrderNumber={false} />
       <Section title={copy.ledger}>
         {order.ledger.length === 0 ? (
-          <p className="text-sm text-muted-foreground">{adminCopy.common.empty}</p>
+          <EmptyState>{adminCopy.common.empty}</EmptyState>
         ) : (
           <DataTable
             head={[

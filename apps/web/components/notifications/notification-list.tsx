@@ -117,7 +117,9 @@ export function NotificationCenter({
         </div>
       </div>
       {merged.length === 0 ? (
-        <p className="text-sm text-muted-foreground">{copy.notifications.empty}</p>
+        <p className="rounded-lg border border-dashed border-border p-10 text-center text-sm text-muted-foreground">
+          {copy.notifications.empty}
+        </p>
       ) : (
         <ul className="divide-y divide-border rounded-lg border border-border">
           {merged.map((notification, index) => {

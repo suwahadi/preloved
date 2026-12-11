@@ -4,9 +4,10 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { Avatar } from "@/components/catalog/avatar";
 import { ChatThread } from "@/components/chat/chat-thread";
+import { InboxLayout, type InboxWindow, parseInboxRole } from "@/components/chat/inbox-layout";
 import { ThreadActions } from "@/components/chat/thread-actions";
 import { Alert } from "@/components/ui/alert";
-import { loadConversation, loadMessages } from "@/lib/api/chat";
+import { loadConversation, loadInboxWindow, loadMessages } from "@/lib/api/chat";
 import { isApiError } from "@/lib/api/errors";
 import { getCurrentUser } from "@/lib/api/server";
 import { copy } from "@/lib/copy";
@@ -27,11 +28,12 @@ export default async function ConversationPage({
   searchParams: SearchParams;
 }) {
   const { conversationId } = await params;
+  const query = await searchParams;
   const me = await getCurrentUser();
   if (!me) redirect(`/login?next=/inbox/${conversationId}`);
   if (!me.flags.email_verified) {
     return (
-      <div className="mx-auto max-w-3xl px-4 py-6">
+      <div className="mx-auto max-w-6xl px-4 py-6">
         <Alert variant="warning">{copy.inbox.verifyRequired}</Alert>
       </div>
     );
@@ -44,60 +46,77 @@ export default async function ConversationPage({
     throw error;
   }
   if (!detail) notFound();
-  const messages = await loadMessages(conversationId);
-  const openOffer = firstParam((await searchParams).offer) === "1";
+  const role = parseInboxRole(firstParam(query.role));
+  const page = Math.max(1, Number(firstParam(query.page) ?? "1") || 1);
+  const [messages, inbox] = await Promise.all([
+    loadMessages(conversationId),
+    loadInboxWindow(role, page).catch((): InboxWindow | null => null),
+  ]);
+  const openOffer = firstParam(query.offer) === "1";
   const counterpart = detail.counterpart;
   const counterpartHref =
     detail.role === "buying" && counterpart.username ? `/sellers/${counterpart.username}` : null;
   return (
-    <div className="mx-auto flex max-w-3xl flex-col gap-4 px-4 py-6">
-      <Link href="/inbox" className="text-sm text-muted-foreground hover:underline">
-        ← {copy.inbox.back}
-      </Link>
-      <header className="flex items-center gap-3">
-        <Avatar name={counterpart.name} url={counterpart.avatar_url} />
-        <div className="min-w-0 flex-1">
-          <h1 className="truncate text-lg font-semibold">
-            {counterpartHref ? (
-              <Link href={counterpartHref} className="hover:underline">
-                {counterpart.name}
-              </Link>
-            ) : (
-              counterpart.name
-            )}
-          </h1>
-          {counterpart.username ? (
-            <p className="text-xs text-muted-foreground">@{counterpart.username}</p>
+    <InboxLayout
+      path={`/inbox/${conversationId}`}
+      role={role}
+      inbox={inbox}
+      error={null}
+      activeId={conversationId}
+    >
+      <div className="flex flex-col gap-4">
+        <Link
+          href={role ? `/inbox?role=${role}` : "/inbox"}
+          className="text-sm text-muted-foreground hover:underline lg:hidden"
+        >
+          ← {copy.inbox.back}
+        </Link>
+        <header className="flex items-center gap-3">
+          <Avatar name={counterpart.name} url={counterpart.avatar_url} />
+          <div className="min-w-0 flex-1">
+            <h1 className="truncate text-lg font-semibold">
+              {counterpartHref ? (
+                <Link href={counterpartHref} className="hover:underline">
+                  {counterpart.name}
+                </Link>
+              ) : (
+                counterpart.name
+              )}
+            </h1>
+            {counterpart.username ? (
+              <p className="text-xs text-muted-foreground">@{counterpart.username}</p>
+            ) : null}
+          </div>
+          <ThreadActions key={detail.id} userId={counterpart.id} initialBlocked={detail.blocked_by_me} />
+        </header>
+        <Link
+          href={`/products/${detail.product.slug}`}
+          className="flex items-center gap-3 rounded-lg border border-border p-2 hover:bg-muted"
+        >
+          {detail.product.thumb_url ? (
+            <img
+              src={detail.product.thumb_url}
+              alt=""
+              width={48}
+              height={60}
+              className="h-15 w-12 rounded object-cover"
+            />
           ) : null}
-        </div>
-        <ThreadActions userId={counterpart.id} initialBlocked={detail.blocked_by_me} />
-      </header>
-      <Link
-        href={`/products/${detail.product.slug}`}
-        className="flex items-center gap-3 rounded-lg border border-border p-2 hover:bg-muted"
-      >
-        {detail.product.thumb_url ? (
-          <img
-            src={detail.product.thumb_url}
-            alt=""
-            width={48}
-            height={60}
-            className="h-15 w-12 rounded object-cover"
-          />
-        ) : null}
-        <div className="min-w-0">
-          <p className="truncate text-sm font-medium">{detail.product.title}</p>
-          <p className="text-sm">{formatRupiah(detail.product.price)}</p>
-        </div>
-        <span className="ml-auto text-xs text-muted-foreground">{copy.inbox.viewProduct}</span>
-      </Link>
-      <ChatThread
-        initialDetail={detail}
-        initialMessages={messages.data}
-        initialCursor={messages.meta.next_cursor}
-        viewerId={me.user.id}
-        openOffer={openOffer}
-      />
-    </div>
+          <div className="min-w-0">
+            <p className="truncate text-sm font-medium">{detail.product.title}</p>
+            <p className="text-sm">{formatRupiah(detail.product.price)}</p>
+          </div>
+          <span className="ml-auto shrink-0 text-xs text-muted-foreground">{copy.inbox.viewProduct}</span>
+        </Link>
+        <ChatThread
+          key={detail.id}
+          initialDetail={detail}
+          initialMessages={messages.data}
+          initialCursor={messages.meta.next_cursor}
+          viewerId={me.user.id}
+          openOffer={openOffer}
+        />
+      </div>
+    </InboxLayout>
   );
 }

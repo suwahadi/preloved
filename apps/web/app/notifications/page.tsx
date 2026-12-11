@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 export default async function NotificationsPage() {
   const [page, unread] = await Promise.all([loadNotifications(null), loadUnreadNotificationCount()]);
   return (
-    <div className="mx-auto flex max-w-3xl flex-col gap-6 px-4 py-8">
+    <div className="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-6">
       <LiveRefresh events={["notification.created"]} />
       <NotificationCenter
         title={copy.notifications.title}

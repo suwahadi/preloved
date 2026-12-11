@@ -23,7 +23,7 @@ export default async function DisputePage({ params }: { params: Params }) {
       ? `/dashboard/orders/${dispute.order.order_number}`
       : `/account/orders/${dispute.order.order_number}`;
   return (
-    <div className="mx-auto flex max-w-3xl flex-col gap-6 px-4 py-8">
+    <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-6">
       <LiveRefresh events={["order.updated", "notification.created"]} />
       <h1 className="text-2xl font-semibold">{copy.disputes.title}</h1>
       <DisputeView

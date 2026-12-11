@@ -39,7 +39,11 @@ export default async function AdminAuditLogsPage({ searchParams }: { searchParam
   return (
     <AdminShell active="/admin/audit-logs" title={adminCopy.nav.auditLogs}>
       <MobileFilterToggle activeCount={Object.keys(filters).length}>
-        <form action="/admin/audit-logs" method="get" className="grid gap-3 sm:grid-cols-3">
+        <form
+          action="/admin/audit-logs"
+          method="get"
+          className="grid gap-3 rounded-lg border border-border p-4 sm:grid-cols-3"
+        >
           <FormField
             id="audit-action"
             name="action"

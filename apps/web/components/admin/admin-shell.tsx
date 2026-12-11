@@ -123,7 +123,7 @@ export function SearchForm({
   hidden?: Record<string, string>;
 }) {
   return (
-    <form action={path} method="get" className="flex max-w-xl gap-2">
+    <form action={path} method="get" className="flex w-full gap-2">
       {Object.entries(hidden).map(([name, hiddenValue]) => (
         <input key={name} type="hidden" name={name} value={hiddenValue} />
       ))}

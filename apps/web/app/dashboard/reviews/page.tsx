@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { DashboardShell } from "@/components/account/account-nav";
 import { Pagination } from "@/components/catalog/pagination";
 import { Alert } from "@/components/ui/alert";
+import { EmptyNote } from "@/components/ui/empty-note";
 import { StarRating } from "@/components/ui/star-rating";
 import { loadProfile } from "@/lib/api/account";
 import { loadSellerReviews } from "@/lib/api/finance";
@@ -34,12 +35,14 @@ export default async function DashboardReviewsPage({ searchParams }: { searchPar
         </Alert>
       ) : (
         <div className="flex flex-col gap-4">
-          <p className="text-sm text-muted-foreground">
-            {result.profile.rating_average !== null
-              ? copy.reviews.average(result.profile.rating_average.toFixed(1), result.profile.rating_count)
-              : copy.reviews.empty}
-          </p>
-          {result.reviews.data.length === 0 ? null : (
+          {result.profile.rating_average !== null ? (
+            <p className="text-sm text-muted-foreground">
+              {copy.reviews.average(result.profile.rating_average.toFixed(1), result.profile.rating_count)}
+            </p>
+          ) : null}
+          {result.reviews.data.length === 0 ? (
+            <EmptyNote>{copy.reviews.empty}</EmptyNote>
+          ) : (
             <ul className="flex flex-col gap-3">
               {result.reviews.data.map((review) => (
                 <li key={review.id} className="rounded-lg border border-border p-4 text-sm">

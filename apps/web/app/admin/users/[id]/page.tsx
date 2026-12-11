@@ -13,6 +13,7 @@ import {
   Cell,
   DataTable,
   DefinitionList,
+  EmptyState,
   Section,
   StatGrid,
   StatusPill,
@@ -99,7 +100,7 @@ export default async function AdminUserPage({ params }: { params: Promise<{ id: 
       </Section>
       <Section title={copy.bankAccounts}>
         {user.bank_accounts.length === 0 ? (
-          <p className="text-sm text-muted-foreground">{adminCopy.common.empty}</p>
+          <EmptyState>{adminCopy.common.empty}</EmptyState>
         ) : (
           <DataTable
             head={[
@@ -151,7 +152,7 @@ export default async function AdminUserPage({ params }: { params: Promise<{ id: 
       </Section>
       <Section title={copy.recentOrders}>
         {user.recent_orders.length === 0 ? (
-          <p className="text-sm text-muted-foreground">{adminCopy.common.empty}</p>
+          <EmptyState>{adminCopy.common.empty}</EmptyState>
         ) : (
           <DataTable
             head={[

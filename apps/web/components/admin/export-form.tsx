@@ -47,19 +47,15 @@ export function ExportForm({ defaultFrom, defaultTo }: { defaultFrom: string; de
   }
 
   return (
-    <form
-      onSubmit={onSubmit}
-      className="flex max-w-xl flex-col gap-3 rounded-lg border border-border p-4"
-      noValidate
-    >
-      <SelectField
-        id="export-type"
-        label={copy.type}
-        value={type}
-        onChange={(event) => setType(event.target.value as ExportType)}
-        options={types.map((value) => ({ value, label: adminCopy.labels.exportType[value] }))}
-      />
-      <div className="grid gap-3 sm:grid-cols-2">
+    <form onSubmit={onSubmit} className="flex flex-col gap-3 rounded-lg border border-border p-4" noValidate>
+      <div className="grid gap-3 sm:grid-cols-3">
+        <SelectField
+          id="export-type"
+          label={copy.type}
+          value={type}
+          onChange={(event) => setType(event.target.value as ExportType)}
+          options={types.map((value) => ({ value, label: adminCopy.labels.exportType[value] }))}
+        />
         <FormField
           id="export-from"
           type="date"
@@ -81,7 +77,11 @@ export function ExportForm({ defaultFrom, defaultTo }: { defaultFrom: string; de
       {download.error && Object.keys(download.fieldErrors).length === 0 ? (
         <Alert variant="error">{download.error}</Alert>
       ) : null}
-      <Button type="submit" className="self-start" disabled={download.pending || !from || !to}>
+      <Button
+        type="submit"
+        className="w-full sm:w-auto sm:self-start"
+        disabled={download.pending || !from || !to}
+      >
         {copy.download}
       </Button>
     </form>

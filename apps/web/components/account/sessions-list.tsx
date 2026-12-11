@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import { EmptyNote } from "@/components/ui/empty-note";
 import { RelativeTime } from "@/components/ui/relative-time";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { api } from "@/lib/api/client";
@@ -96,7 +97,7 @@ export function SessionsList({ initial }: { initial: SessionView[] }) {
         ))}
       </ul>
       {others.length === 0 ? (
-        <p className="text-sm text-muted-foreground">{copy.account.sessionsEmpty}</p>
+        <EmptyNote className="p-6">{copy.account.sessionsEmpty}</EmptyNote>
       ) : (
         <div>
           <Button

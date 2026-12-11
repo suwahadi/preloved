@@ -6,6 +6,7 @@ import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useConfirm } from "@/components/ui/confirm-dialog";
+import { EmptyNote } from "@/components/ui/empty-note";
 import { FormField } from "@/components/ui/form-field";
 import { SelectField, TextareaField } from "@/components/ui/select-field";
 import { StatusBadge } from "@/components/ui/status-badge";
@@ -274,9 +275,7 @@ export function AddressManager({ addresses, provinces }: { addresses: Address[];
 
   return (
     <div className="flex flex-col gap-4">
-      {addresses.length === 0 && editing !== "new" ? (
-        <p className="text-sm text-muted-foreground">{copy.addresses.empty}</p>
-      ) : null}
+      {addresses.length === 0 && editing !== "new" ? <EmptyNote>{copy.addresses.empty}</EmptyNote> : null}
       <ul className="flex flex-col gap-3">
         {addresses.map((address) =>
           editing === address.id ? (

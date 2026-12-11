@@ -2,7 +2,7 @@ import { formatDateTimeWib, formatRupiah, offerStatusLabels } from "@preloved/sh
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { AdminShell, DefinitionList, Section } from "@/components/admin/admin-shell";
+import { AdminShell, DefinitionList, EmptyState, Section } from "@/components/admin/admin-shell";
 import { DisputeResolveForm } from "@/components/admin/dispute-resolve-form";
 import { DisputeComposer } from "@/components/disputes/dispute-composer";
 import { DisputeView } from "@/components/disputes/dispute-view";
@@ -62,7 +62,7 @@ export default async function AdminDisputePage({ params }: { params: Promise<{ i
       />
       <Section title={copy.chat}>
         {dispute.chat.length === 0 ? (
-          <p className="text-sm text-muted-foreground">{copy.noChat}</p>
+          <EmptyState>{copy.noChat}</EmptyState>
         ) : (
           <ol className="flex max-h-[32rem] flex-col gap-2 overflow-y-auto rounded-lg border border-border p-3 text-sm">
             {dispute.chat.map((message) => (
