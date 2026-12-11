@@ -8,6 +8,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AdminAction } from "@/components/admin/admin-action";
+import { AdminPasswordForm } from "@/components/admin/admin-password-form";
 import {
   AdminShell,
   Cell,
@@ -42,13 +43,17 @@ export default async function AdminUserPage({ params }: { params: Promise<{ id: 
   if (!user) notFound();
   const copy = adminCopy.users;
   const labels = adminCopy.labels;
-  const canSuspend = user.status === "active" && user.role !== "admin" && me?.user.id !== user.id;
+  const isSelf = me?.user.id === user.id;
+  const canSuspend = user.status === "active" && user.role !== "admin" && !isSelf;
+  const canVerify = !user.email_verified && user.status !== "deleted";
+  const canSetPassword = !isSelf && user.status !== "deleted";
   return (
     <AdminShell
       active="/admin/users"
       title={user.name}
       actions={
         <div className="flex flex-wrap items-start gap-2">
+          {canVerify ? <AdminAction kind="user.verifyEmail" id={user.id} label={copy.verifyEmail} /> : null}
           {canSuspend ? (
             <AdminAction kind="user.suspend" id={user.id} label={copy.suspend} variant="destructive" />
           ) : null}
@@ -80,6 +85,16 @@ export default async function AdminUserPage({ params }: { params: Promise<{ id: 
           { label: "ID", value: <span className="font-mono text-xs">{user.id}</span> },
         ]}
       />
+      {canSetPassword ? (
+        <Section title={copy.security}>
+          <details className="rounded-lg border border-border p-3">
+            <summary className="cursor-pointer text-sm font-medium">{copy.password.title}</summary>
+            <div className="mt-3">
+              <AdminPasswordForm userId={user.id} userName={user.name} />
+            </div>
+          </details>
+        </Section>
+      ) : null}
       <Section title={adminCopy.dashboard.moneyHeld}>
         <StatGrid
           items={[

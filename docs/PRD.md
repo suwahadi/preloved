@@ -1366,6 +1366,8 @@ Semua endpoint admin memakai prefix `/admin`, auth **Admin**, dan menulis `admin
 | POST | `/admin/products/:id/reject` | Takedown + alasan |
 | GET | `/admin/users`, `/admin/users/:id` | |
 | POST | `/admin/users/:id/suspend`, `/admin/users/:id/unsuspend` | |
+| POST | `/admin/users/:id/password` | Body: password baru. Semua akun kecuali akun sendiri. Cabut semua sesi, email "Password kamu diubah oleh admin", audit log `user.password_set` tanpa password. Lihat ADR 0049. |
+| POST | `/admin/users/:id/verify-email` | Tandai email terverifikasi (sekali, 409 jika sudah). Token verifikasi lama dibatalkan. Audit log `user.email_verify`. |
 | GET | `/admin/reports` | Antrean laporan |
 | GET | `/admin/reports/:id` | Detail + konteks (chat: dicatat audit) |
 | POST | `/admin/reports/:id/resolve` | `actioned` atau `dismissed` |

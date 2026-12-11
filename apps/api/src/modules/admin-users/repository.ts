@@ -1,5 +1,5 @@
 import type { OrderStatus, UserRole, UserStatus } from "@preloved/shared";
-import { eq, type SQL, sql } from "drizzle-orm";
+import { and, eq, isNull, type SQL, sql } from "drizzle-orm";
 import { type DbExecutor, db } from "../../db/client";
 import { users } from "../../db/schema";
 import { now } from "../../lib/time/clock";
@@ -123,7 +123,15 @@ export async function recentOrders(id: string, limit: number): Promise<UserOrder
 
 export async function lockUser(id: string, executor: DbExecutor) {
   const [row] = await executor
-    .select({ id: users.id, role: users.role, status: users.status, suspendedReason: users.suspendedReason })
+    .select({
+      id: users.id,
+      email: users.email,
+      username: users.username,
+      role: users.role,
+      status: users.status,
+      suspendedReason: users.suspendedReason,
+      emailVerifiedAt: users.emailVerifiedAt,
+    })
     .from(users)
     .where(eq(users.id, id))
     .for("update");
@@ -137,4 +145,15 @@ export async function setStatus(
   executor: DbExecutor,
 ): Promise<void> {
   await executor.update(users).set({ status, suspendedReason, updatedAt: now() }).where(eq(users.id, id));
+}
+
+export async function setPasswordHash(id: string, passwordHash: string, executor: DbExecutor): Promise<void> {
+  await executor.update(users).set({ passwordHash, updatedAt: now() }).where(eq(users.id, id));
+}
+
+export async function markEmailVerified(id: string, executor: DbExecutor): Promise<void> {
+  await executor
+    .update(users)
+    .set({ emailVerifiedAt: now(), updatedAt: now() })
+    .where(and(eq(users.id, id), isNull(users.emailVerifiedAt)));
 }

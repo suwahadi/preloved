@@ -149,6 +149,12 @@ export const adminCopy = {
       description: "Pengguna bisa masuk dan bertransaksi lagi.",
       success: "Penangguhan dicabut.",
     },
+    "user.verifyEmail": {
+      title: "Verifikasi email pengguna ini?",
+      description:
+        "Email ditandai terverifikasi tanpa link dari email. Pengguna langsung bisa bertransaksi. Aksi ini tercatat di audit log.",
+      success: "Email pengguna terverifikasi.",
+    },
     "review.hide": {
       title: "Sembunyikan ulasan ini?",
       description: "Ulasan tidak tampil di halaman publik dan tidak dihitung dalam rating.",
@@ -361,6 +367,20 @@ export const adminCopy = {
     direction: "Arah",
     adjustmentReason: "Alasan (wajib, minimal 10 karakter)",
     adjustmentSubmit: "Simpan koreksi",
+    verifyEmail: "Verifikasi email",
+    security: "Keamanan akun",
+    password: {
+      title: "Ubah password",
+      hint: "Pengguna keluar dari semua sesi dan mendapat email pemberitahuan. Sampaikan password baru lewat jalur yang aman.",
+      newPassword: "Password baru",
+      newPasswordHint: "Minimal 8 karakter. Hindari password yang mudah ditebak.",
+      repeat: "Ulangi password baru",
+      mismatch: "Password tidak sama.",
+      submit: "Ubah password",
+      confirmTitle: "Ubah password pengguna ini?",
+      confirmBody: "Password lama tidak bisa dipakai lagi. Semua sesi pengguna dikeluarkan.",
+      done: "Password pengguna diubah.",
+    },
   },
   reports: {
     reporter: "Pelapor",

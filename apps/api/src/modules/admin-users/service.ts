@@ -1,10 +1,13 @@
 import { toWibIso, toWibIsoOrNull } from "@preloved/shared";
 import { db } from "../../db/client";
-import { emailEffect, runEffects } from "../../lib/effects";
+import { emailEffect, runEffects, securityNoticeEffect } from "../../lib/effects";
 import { forbidden, invalidTransition, notFound } from "../../lib/errors";
+import { logger } from "../../lib/logger";
 import { offsetMeta } from "../../lib/openapi";
 import { writeAuditLog } from "../admin/audit";
+import { assertPasswordAllowed, hashPassword } from "../auth/password-policy";
 import { revokeAllSessions } from "../auth/session-store";
+import { invalidateUserTokens } from "../auth/tokens";
 import * as bankRepository from "../bank-accounts/repository";
 import { archiveSellerListings } from "../products/repository";
 import { findWallet } from "../wallet/repository";
@@ -103,6 +106,74 @@ export async function suspendUser(actor: AdminActor, id: string, reason: string)
     );
   });
   await runEffects([emailEffect(id, "account_suspended", { reason })]);
+  return getUser(id);
+}
+
+export async function setUserPassword(
+  actor: AdminActor,
+  id: string,
+  password: string,
+): Promise<AdminUserDetail> {
+  if (id === actor.adminId) {
+    throw forbidden("FORBIDDEN", "Ganti password akun sendiri lewat halaman Keamanan akun.");
+  }
+  const target = await repository.findUser(id);
+  if (!target) throw notFound();
+  if (target.status === "deleted") throw invalidTransition();
+  assertPasswordAllowed(password, { email: target.email, username: target.username });
+  const passwordHash = await hashPassword(password);
+  await db.transaction(async (tx) => {
+    const user = await repository.lockUser(id, tx);
+    if (!user) throw notFound();
+    if (user.status === "deleted") throw invalidTransition();
+    await repository.setPasswordHash(id, passwordHash, tx);
+    await invalidateUserTokens(id, "password_reset", tx);
+    const revoked = await revokeAllSessions(id, {}, tx);
+    await writeAuditLog(
+      {
+        ...actor,
+        action: "user.password_set",
+        targetType: "user",
+        targetId: id,
+        before: null,
+        after: { revoked_sessions: revoked },
+        reason: null,
+      },
+      tx,
+    );
+  });
+  await runEffects([
+    emailEffect(id, "password_changed_by_admin", {}),
+    securityNoticeEffect(
+      id,
+      "Password diubah oleh admin",
+      "Admin mengubah password akun kamu. Segera ganti password di halaman Keamanan akun.",
+    ),
+  ]);
+  logger.security("password_set_by_admin", { user_id: id, admin_id: actor.adminId });
+  return getUser(id);
+}
+
+export async function verifyUserEmail(actor: AdminActor, id: string): Promise<AdminUserDetail> {
+  await db.transaction(async (tx) => {
+    const user = await repository.lockUser(id, tx);
+    if (!user) throw notFound();
+    if (user.status === "deleted" || user.emailVerifiedAt !== null) throw invalidTransition();
+    await repository.markEmailVerified(id, tx);
+    await invalidateUserTokens(id, "email_verification", tx);
+    await writeAuditLog(
+      {
+        ...actor,
+        action: "user.email_verify",
+        targetType: "user",
+        targetId: id,
+        before: { email_verified: false },
+        after: { email_verified: true },
+        reason: null,
+      },
+      tx,
+    );
+  });
   return getUser(id);
 }
 

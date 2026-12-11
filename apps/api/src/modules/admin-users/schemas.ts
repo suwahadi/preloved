@@ -1,5 +1,5 @@
 import { z } from "@hono/zod-openapi";
-import { orderStatuses, userRoles, userStatuses } from "@preloved/shared";
+import { orderStatuses, passwordSchema, userRoles, userStatuses } from "@preloved/shared";
 import { PaginationQuerySchema } from "../../lib/openapi";
 
 const money = z.number().int();
@@ -64,6 +64,10 @@ export const AdminUserDetailSchema = AdminUserSummarySchema.extend({
 export const SuspendBodySchema = z
   .object({ reason: z.string().trim().min(5, { error: "Alasan minimal 5 karakter." }).max(1000) })
   .openapi("SuspendBody");
+
+export const AdminSetPasswordBodySchema = z
+  .object({ password: passwordSchema })
+  .openapi("AdminSetPasswordBody");
 
 export type AdminUsersQuery = z.infer<typeof AdminUsersQuerySchema>;
 export type AdminUserSummary = z.infer<typeof AdminUserSummarySchema>;

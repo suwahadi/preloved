@@ -50,5 +50,6 @@
 | [0046](0046-checkout-tanpa-kartu-pengiriman-dan-pembayaran.md) | Checkout tanpa kartu Pengiriman dan Pembayaran |
 | [0047](0047-faktur-desain-baru-dan-pita-status-bayar.md) | Faktur desain baru dan pita status bayar |
 | [0048](0048-layout-seragam-full-width-dan-chat-dua-panel.md) | Layout seragam full width dan chat dua panel |
+| [0049](0049-admin-ubah-password-dan-verifikasi-email-manual.md) | Admin ubah password dan verifikasi email manual |
 
 Format: konteks singkat, keputusan, konsekuensi. Tambahkan file baru dengan nomor berikutnya.

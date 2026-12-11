@@ -64,6 +64,10 @@ const definitions = {
     run: (id, reason) =>
       unwrap(api.admin.users[":id"].unsuspend.$post({ param: { id }, json: optional(reason) })),
   },
+  "user.verifyEmail": {
+    reason: "none",
+    run: (id) => unwrap(api.admin.users[":id"]["verify-email"].$post({ param: { id } })),
+  },
   "review.hide": {
     reason: { min: 5 },
     tone: "danger",

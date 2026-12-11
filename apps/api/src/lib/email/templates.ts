@@ -53,6 +53,18 @@ export const emailTemplates = {
       ],
     }),
   },
+  password_changed_by_admin: {
+    category: "account",
+    render: () => ({
+      subject: "Password kamu diubah oleh admin",
+      heading: "Password diubah oleh admin",
+      paragraphs: [
+        "Admin Preloved baru saja mengubah password akun kamu. Semua sesi sudah dikeluarkan.",
+        "Masuk dengan password baru dari admin, lalu segera ganti password di halaman Keamanan akun.",
+        "Jika kamu tidak meminta perubahan ini, hubungi kami.",
+      ],
+    }),
+  },
   email_change_new: {
     category: "account",
     render: (data) => ({

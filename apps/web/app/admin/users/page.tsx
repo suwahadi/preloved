@@ -7,13 +7,11 @@ import {
   Cell,
   DataTable,
   EmptyState,
-  FilterGroup,
-  FilterLinks,
   MobileCard,
   MobileCards,
-  SearchForm,
   StatusPill,
 } from "@/components/admin/admin-shell";
+import { UserFilters } from "@/components/admin/user-filters";
 import { adminQuery, type SearchParams } from "@/lib/admin-query";
 import { loadAdminUsers } from "@/lib/api/admin";
 import { adminCopy } from "@/lib/copy/admin";
@@ -29,44 +27,16 @@ export default async function AdminUsersPage({ searchParams }: { searchParams: P
   );
   const result = await loadAdminUsers(query);
   const labels = adminCopy.labels;
-  const keep = (name: "q" | "role" | "status"): Record<string, string> => {
-    const value = values[name];
-    return value ? { [name]: value } : {};
-  };
   return (
     <AdminShell active="/admin/users" title={adminCopy.nav.users}>
-      <SearchForm
-        path="/admin/users"
-        value={values.q ?? null}
-        placeholder={adminCopy.users.searchHint}
-        hidden={{ ...keep("status"), ...keep("role") }}
+      <UserFilters
+        key={`${values.q ?? ""}|${values.status ?? ""}|${values.role ?? ""}`}
+        q={values.q ?? ""}
+        status={values.status ?? ""}
+        role={values.role ?? ""}
+        statusOptions={userStatuses.map((status) => ({ value: status, label: labels.userStatus[status] }))}
+        roleOptions={userRoles.map((role) => ({ value: role, label: labels.userRole[role] }))}
       />
-      <FilterGroup>
-        <FilterLinks
-          path="/admin/users"
-          param="status"
-          label={adminCopy.common.status}
-          selectLabel={adminCopy.common.status}
-          active={values.status ?? null}
-          extra={{ ...keep("q"), ...keep("role") }}
-          options={[
-            { value: null, label: adminCopy.common.all },
-            ...userStatuses.map((status) => ({ value: status, label: labels.userStatus[status] })),
-          ]}
-        />
-        <FilterLinks
-          path="/admin/users"
-          param="role"
-          label={adminCopy.common.role}
-          selectLabel={adminCopy.common.role}
-          active={values.role ?? null}
-          extra={{ ...keep("q"), ...keep("status") }}
-          options={[
-            { value: null, label: adminCopy.common.all },
-            ...userRoles.map((role) => ({ value: role, label: labels.userRole[role] })),
-          ]}
-        />
-      </FilterGroup>
       <p className="text-sm text-muted-foreground">{adminCopy.common.total(result.meta.total)}</p>
       {result.data.length === 0 ? (
         <EmptyState>{adminCopy.common.empty}</EmptyState>

@@ -122,6 +122,90 @@ describe("admin users", () => {
     expect(await auditActions()).toEqual(["user.suspend", "user.unsuspend"]);
   });
 
+  test("admin sets a new password: sessions revoked, old password rejected, user emailed", async () => {
+    const admin = await adminClient();
+    const member = await registerUser(harness);
+    const otherAdmin = await registerUser(harness);
+    await makeAdmin(harness, otherAdmin.userId);
+    expect((await member.client.get("/api/v1/users/me")).status).toBe(200);
+
+    const weak = await admin.client.post<ErrorBody>(`/api/v1/admin/users/${member.userId}/password`, {
+      password: "short",
+    });
+    expect(weak.status).toBe(422);
+
+    const forbiddenRole = await member.client.post<ErrorBody>(
+      `/api/v1/admin/users/${otherAdmin.userId}/password`,
+      { password: "Password-Baru-Admin-2026" },
+    );
+    expect(forbiddenRole.status).toBe(403);
+
+    const self = await admin.client.post<ErrorBody>(`/api/v1/admin/users/${admin.userId}/password`, {
+      password: "Password-Baru-Admin-2026",
+    });
+    expect(self.status).toBe(403);
+
+    const changed = await admin.client.post<DataBody<AdminUser>>(
+      `/api/v1/admin/users/${member.userId}/password`,
+      { password: "Password-Baru-Member-2026" },
+    );
+    expect(changed.status).toBe(200);
+    expect((await member.client.get("/api/v1/users/me")).status).toBe(401);
+
+    const fresh = new TestClient(harness, "10.9.0.1");
+    const oldLogin = await fresh.post<ErrorBody>("/api/v1/auth/login", {
+      email: member.email,
+      password: member.password,
+    });
+    expect(oldLogin.status).toBe(401);
+    const newLogin = await fresh.post("/api/v1/auth/login", {
+      email: member.email,
+      password: "Password-Baru-Member-2026",
+    });
+    expect(newLogin.status).toBe(200);
+
+    const otherAdminChanged = await admin.client.post<DataBody<AdminUser>>(
+      `/api/v1/admin/users/${otherAdmin.userId}/password`,
+      { password: "Password-Baru-Admin-2026" },
+    );
+    expect(otherAdminChanged.status).toBe(200);
+
+    const emails = await harness.deliverEmails();
+    expect(emails.filter((email) => email.subject === "Password kamu diubah oleh admin")).toHaveLength(2);
+    expect(await auditActions()).toEqual(["user.password_set", "user.password_set"]);
+    const [log] = await harness.sql<
+      Array<{ before: unknown; after: Record<string, unknown> }>
+    >`select before, after from admin_audit_logs where target_id = ${member.userId}`;
+    expect(log?.before).toBeNull();
+    expect(JSON.stringify(log?.after)).not.toContain("Password-Baru");
+  });
+
+  test("admin verifies an email manually once", async () => {
+    const admin = await adminClient();
+    const member = await registerUser(harness, { verify: false });
+    const before = await admin.client.get<DataBody<{ email_verified: boolean }>>(
+      `/api/v1/admin/users/${member.userId}`,
+    );
+    expect(before.body.data.email_verified).toBe(false);
+
+    const verified = await admin.client.post<DataBody<{ email_verified: boolean }>>(
+      `/api/v1/admin/users/${member.userId}/verify-email`,
+      {},
+    );
+    expect(verified.status).toBe(200);
+    expect(verified.body.data.email_verified).toBe(true);
+    const [token] = await harness.sql<Array<{ open: number }>>`
+      select count(*)::int as open from user_tokens
+      where user_id = ${member.userId} and type = 'email_verification' and used_at is null`;
+    expect(token?.open).toBe(0);
+    const me = await member.client.get<DataBody<{ flags: { email_verified: boolean } }>>("/api/v1/auth/me");
+    expect(me.body.data.flags.email_verified).toBe(true);
+
+    const again = await admin.client.post<ErrorBody>(`/api/v1/admin/users/${member.userId}/verify-email`, {});
+    expect(again.status).toBe(409);
+    expect(await auditActions()).toEqual(["user.email_verify"]);
+  });
+
   test("detail shows wallet, stats, and recent orders", async () => {
     const admin = await adminClient();
     const context = await completedOrder(harness, gateway);

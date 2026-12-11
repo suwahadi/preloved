@@ -235,7 +235,7 @@ test("dashboard dan tabel admin: ikon tipis di kotak statistik, tabel jadi kartu
   }
   await page.locator("select#filter-role").selectOption({ label: "Admin" });
   await expect(page).toHaveURL(/[?&]role=admin/);
-  await expect(page.locator("select#filter-role")).toHaveValue(/role=admin/);
+  await expect(page.locator("select#filter-role")).toHaveValue("admin");
 
   await page.goto("/admin/products?status=active");
   await waitForContent(page);

@@ -13,6 +13,7 @@ import { requireAdmin } from "../../middleware/auth";
 import { auditContext } from "../admin/audit";
 import { OptionalReasonBodySchema } from "../wallet/schemas";
 import {
+  AdminSetPasswordBodySchema,
   AdminUserDetailSchema,
   AdminUserSummarySchema,
   AdminUsersQuerySchema,
@@ -94,4 +95,39 @@ export const adminUserRoutes = createRouter()
         },
         200,
       ),
+  )
+  .openapi(
+    createRoute({
+      method: "post",
+      path: "/admin/users/{id}/password",
+      tags,
+      security: cookieAuth,
+      middleware: [requireAdmin] as const,
+      request: { params: UuidParamSchema, ...jsonRequestBody(AdminSetPasswordBodySchema) },
+      responses: { 200: jsonContent(DetailEnvelope, "Password user diubah"), ...errorResponses },
+    }),
+    async (c) =>
+      c.json(
+        {
+          data: await service.setUserPassword(
+            auditContext(c),
+            c.req.valid("param").id,
+            c.req.valid("json").password,
+          ),
+        },
+        200,
+      ),
+  )
+  .openapi(
+    createRoute({
+      method: "post",
+      path: "/admin/users/{id}/verify-email",
+      tags,
+      security: cookieAuth,
+      middleware: [requireAdmin] as const,
+      request: { params: UuidParamSchema },
+      responses: { 200: jsonContent(DetailEnvelope, "Email user diverifikasi"), ...errorResponses },
+    }),
+    async (c) =>
+      c.json({ data: await service.verifyUserEmail(auditContext(c), c.req.valid("param").id) }, 200),
   );
