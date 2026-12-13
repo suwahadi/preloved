@@ -98,6 +98,16 @@ test.describe("revamp mobile", () => {
     await expectToast(page, /mode libur/i);
     await expect(vacation).toHaveAttribute("aria-checked", "true");
     await expect(vacation).toContainText("Sampai");
+    const me = await apiCall<ApiEnvelope<{ user: { vacation_ends_at: string | null } }>>(
+      context.request,
+      "GET",
+      "/auth/me",
+    );
+    const endsAt = me.data.user.vacation_ends_at;
+    expect(endsAt).not.toBeNull();
+    const days = (new Date(endsAt ?? 0).getTime() - Date.now()) / 86_400_000;
+    expect(days).toBeGreaterThan(29.9);
+    expect(days).toBeLessThanOrEqual(30);
 
     await vacation.click();
     await expect(page.getByRole("dialog").getByText("Matikan mode libur?")).toBeVisible();

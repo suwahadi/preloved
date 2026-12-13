@@ -67,6 +67,7 @@ export const REVIEW_COMMENT_MAX = 1000;
 export const DISPUTE_DESCRIPTION_MIN = 20;
 export const DISPUTE_DESCRIPTION_MAX = 2000;
 export const VACATION_MAX_DAYS = 60;
+export const VACATION_QUICK_DAYS = 30;
 export const IMAGE_UPLOAD_TYPES = ["image/jpeg", "image/png", "image/webp"] as const;
 export const IMAGE_UPLOAD_MAX_MB = 10;
 export const IMAGE_UPLOAD_RESIZE_SIDE = 2000;

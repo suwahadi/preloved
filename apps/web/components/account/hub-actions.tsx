@@ -1,6 +1,6 @@
 "use client";
 
-import { addDays, formatDateWib, toWibIso, VACATION_MAX_DAYS } from "@preloved/shared";
+import { addDays, formatDateWib, toWibIso, VACATION_QUICK_DAYS } from "@preloved/shared";
 import { ChevronRight, LogOut, Share2, TreePalm } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
@@ -40,7 +40,7 @@ export function ShareShopRow({ username, name }: { username: string; name: strin
     <li>
       <button type="button" onClick={share} className={menuRowClass}>
         <MenuIcon icon={Share2} />
-        <MenuText label={text.shareShop} hint={`/sellers/${username}`} />
+        <MenuText label={text.shareShop} />
         <ChevronRight aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
       </button>
     </li>
@@ -48,7 +48,7 @@ export function ShareShopRow({ username, name }: { username: string; name: strin
 }
 
 function vacationEnd(): Date {
-  return new Date(addDays(new Date(), VACATION_MAX_DAYS).getTime() - 60_000);
+  return addDays(new Date(), VACATION_QUICK_DAYS);
 }
 
 export function VacationToggleRow({
