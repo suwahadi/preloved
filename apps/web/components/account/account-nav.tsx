@@ -37,7 +37,7 @@ export function AccountShell({
   title,
   children,
 }: {
-  active: MemberPath;
+  active?: MemberPath;
   title: string;
   children: ReactNode;
 }) {

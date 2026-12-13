@@ -1250,6 +1250,7 @@ Auth: **No** = publik, **User** = login, **Verified** = login + email terverifik
 | GET | `/search` | No | Lihat bagian 12 |
 | GET | `/filters` | No | Metadata filter + jumlah per opsi untuk query saat ini |
 | GET | `/legal/:type` | No | Dokumen legal versi aktif |
+| GET | `/site` | No | Kontak support (WhatsApp, email) dan gambar layar sambutan |
 | GET | `/seo/sitemap/:type` | No | Data sitemap: `products`, `categories`, `brands`, `sellers`. Paginated. |
 
 ### 11.6 Produk
@@ -1302,7 +1303,7 @@ Auth: **No** = publik, **User** = login, **Verified** = login + email terverifik
 | Method | Path | Auth | Keterangan |
 |---|---|---|---|
 | POST | `/orders/checkout` | Verified | Body: product_id, offer_id?, address_id. Header Idempotency-Key. Kembalikan order + snap_token + redirect_url. |
-| GET | `/orders` | Verified | Filter `role=buying|selling`, status |
+| GET | `/orders` | Verified | Filter `role=buying|selling`, status, `status_group=in_progress|completed|cancelled` |
 | GET | `/orders/:orderNumber` | Verified | Buyer atau seller order itu |
 | GET | `/orders/:orderNumber/invoice` | Verified | Data invoice (buyer) |
 | POST | `/orders/:orderNumber/cancel` | Verified | Buyer (pending_payment) atau seller (paid) |
@@ -1327,7 +1328,7 @@ Auth: **No** = publik, **User** = login, **Verified** = login + email terverifik
 
 | Method | Path | Auth | Keterangan |
 |---|---|---|---|
-| GET | `/wallet` | Verified | Saldo 3 bucket + aturan withdrawal |
+| GET | `/wallet` | Verified | Saldo 3 bucket + aturan withdrawal + total keuntungan (`total_earnings`, `completed_sales`) |
 | GET | `/wallet/ledger` | Verified | Cursor pagination |
 | GET | `/wallet/withdrawals` | Verified | |
 | POST | `/wallet/withdrawals` | Verified | Header Idempotency-Key |
@@ -1350,6 +1351,9 @@ Semua endpoint admin memakai prefix `/admin`, auth **Admin**, dan menulis `admin
 |---|---|---|
 | GET | `/admin/dashboard` | Metrik (bagian 19) |
 | GET/PATCH | `/admin/settings` | Platform settings |
+| GET | `/admin/site` | Kontak support dan gambar layar sambutan |
+| PATCH | `/admin/site/contact` | Ubah WhatsApp dan email support (kosong = sembunyikan) |
+| PUT/DELETE | `/admin/site/welcome-image` | Upload (multipart, WebP) atau hapus gambar layar sambutan |
 | GET | `/admin/withdrawals` | Antrean, filter status |
 | GET | `/admin/withdrawals/:id` | Detail + nomor rekening lengkap (dicatat audit) |
 | POST | `/admin/withdrawals/:id/process` | `requested → processing` |
@@ -1618,7 +1622,7 @@ Disimpan in-memory (satu instance API). Kunci berdasarkan IP client dan/atau use
 | Withdrawal | 5 / hari per user |
 | Report | 20 / hari per user |
 | View count | 60 / menit per IP |
-| API umum | 300 / menit per IP |
+| API umum | 300 / menit per IP. `API_RATE_LIMIT_MAX`, default 300. Di staging dan produksi tidak boleh lebih dari 300. Stack E2E memakai 3000. |
 
 IP client dibaca dari header `X-Forwarded-For` yang diset Caddy (Caddy menimpa header dari luar). API hanya mempercayai header ini dari alamat Caddy di jaringan Docker. Response 429 memakai `Retry-After`.
 
@@ -1819,7 +1823,7 @@ Semua event di atas (kecuali email verifikasi dan reset) juga membuat baris `not
 
 ### 18.3 Route auth
 
-`/login`, `/register`, `/forgot-password`, `/reset-password`, `/verify-email`, `/auth/google/complete`.
+`/login`, `/register`, `/forgot-password`, `/reset-password`, `/verify-email`, `/auth/google/complete`, `/welcome` (layar sambutan khusus mobile; desktop dialihkan ke `/login`).
 
 ### 18.4 Route user
 
@@ -1830,6 +1834,8 @@ Semua event di atas (kecuali email verifikasi dan reset) juga membuat baris `not
 | `/checkout/[productSlug]` | Pilih alamat, ringkasan, bayar. Query `offer` opsional. |
 | `/account/orders`, `/account/orders/[orderNumber]` | Pembelian, detail, konfirmasi, dispute, review |
 | `/account/orders/[orderNumber]/invoice` | Invoice cetak |
+| `/account` | Hub akun di mobile; desktop dialihkan ke `/account/profile` |
+| `/account/settings` | Menu Settings: profil, keamanan, notifikasi, alamat, rekening, blokir, hapus akun, keluar |
 | `/account/wishlist` | Wishlist |
 | `/account/following` | Seller yang di-follow + feed |
 | `/account/wallet` | Saldo, riwayat ledger |

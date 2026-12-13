@@ -14,6 +14,7 @@ const INTENT_TARGET = /^[A-Za-z0-9_.-]{1,64}$/;
 const LOCAL_ORIGIN = "http://local.invalid";
 
 const authPrefixes = [
+  "/welcome",
   "/login",
   "/register",
   "/forgot-password",
@@ -30,6 +31,11 @@ function isGuestIntent(value: string | null): value is GuestIntent {
 export function loginHref(next: string): string {
   const path = safeNextPath(next);
   return path === "/" ? "/login" : `/login?next=${encodeURIComponent(path)}`;
+}
+
+export function welcomeHref(next: string): string {
+  const path = safeNextPath(next);
+  return path === "/" ? "/welcome" : `/welcome?next=${encodeURIComponent(path)}`;
 }
 
 export function registerHref(next: string): string {

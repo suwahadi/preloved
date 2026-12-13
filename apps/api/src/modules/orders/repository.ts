@@ -241,12 +241,18 @@ export async function findOrderView(orderNumber: string): Promise<OrderViewRow |
 export async function listOrderViews(
   userId: string,
   role: "buying" | "selling",
-  status: OrderStatus | undefined,
+  statuses: readonly OrderStatus[],
   page: number,
   limit: number,
 ): Promise<{ rows: OrderViewRow[]; total: number }> {
   const owner = role === "buying" ? sql`o.buyer_id = ${userId}` : sql`o.seller_id = ${userId}`;
-  const statusFilter = status ? sql`and o.status = ${status}` : sql``;
+  const statusFilter =
+    statuses.length > 0
+      ? sql`and o.status in (${sql.join(
+          statuses.map((status) => sql`${status}`),
+          sql`, `,
+        )})`
+      : sql``;
   const rows = (await db.execute(sql`
     ${orderViewSelect}
     where ${owner} ${statusFilter}

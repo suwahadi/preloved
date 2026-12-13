@@ -143,6 +143,11 @@ describe("withdrawals", () => {
     const admin = await adminClient();
     const { seller } = await completedOrder(harness, gateway);
     expect(await walletOf(harness, seller.userId)).toEqual({ pending: 0, available: 210_000, locked: 0 });
+    const summary =
+      await seller.client.get<DataBody<{ total_earnings: number; completed_sales: number }>>(
+        "/api/v1/wallet",
+      );
+    expect(summary.body.data).toMatchObject({ total_earnings: 210_000, completed_sales: 1 });
 
     const bank = await addBank(seller.client);
     const cooling = await withdraw(seller.client, { bank_account_id: bank.body.data.id, amount: 100_000 });

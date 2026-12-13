@@ -2,7 +2,7 @@
 
 import { updateTag } from "next/cache";
 import { getCurrentUser } from "@/lib/api/server";
-import { CATEGORIES_CACHE_TAG, HERO_SLIDES_CACHE_TAG } from "@/lib/cache-tags";
+import { CATEGORIES_CACHE_TAG, HERO_SLIDES_CACHE_TAG, SITE_INFO_CACHE_TAG } from "@/lib/cache-tags";
 
 async function refreshTagAsAdmin(tag: string): Promise<void> {
   const me = await getCurrentUser();
@@ -16,4 +16,8 @@ export async function refreshCategoryCache(): Promise<void> {
 
 export async function refreshHeroSlidesCache(): Promise<void> {
   await refreshTagAsAdmin(HERO_SLIDES_CACHE_TAG);
+}
+
+export async function refreshSiteInfoCache(): Promise<void> {
+  await refreshTagAsAdmin(SITE_INFO_CACHE_TAG);
 }

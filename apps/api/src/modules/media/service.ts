@@ -11,6 +11,7 @@ import { assertFileSize, processImageLimited } from "../../lib/media/processor";
 import { enforceRateLimit, HOUR } from "../../lib/rate-limit";
 import { getStorage } from "../../lib/storage";
 import { now } from "../../lib/time/clock";
+import { siteKeys } from "../site/repository";
 
 export type StoredMedia = typeof mediaObjects.$inferInsert & { id: string; keyPrefix: string };
 
@@ -196,6 +197,10 @@ const referencedMediaSql = sql`
   or exists (select 1 from message_attachments ma where ma.media_id = media_objects.id)
   or exists (select 1 from categories c where c.image_media_id = media_objects.id)
   or exists (select 1 from hero_slides h where h.image_media_id = media_objects.id)
+  or exists (
+    select 1 from platform_settings ps
+    where ps.key = ${siteKeys.welcomeImage} and ps.value = to_jsonb(media_objects.id::text)
+  )
 `;
 
 export async function sweepOrphanMedia(): Promise<{

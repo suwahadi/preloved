@@ -89,6 +89,15 @@ export const orderStatuses = [
 ] as const;
 export type OrderStatus = (typeof orderStatuses)[number];
 
+export const orderStatusGroups = ["in_progress", "completed", "cancelled"] as const;
+export type OrderStatusGroup = (typeof orderStatusGroups)[number];
+
+export const orderStatusGroupMembers: Record<OrderStatusGroup, readonly OrderStatus[]> = {
+  in_progress: ["pending_payment", "paid", "shipped", "disputed", "late_paid"],
+  completed: ["completed"],
+  cancelled: ["cancelled", "expired", "refunded", "partially_refunded"],
+};
+
 export const orderActorTypes = ["buyer", "seller", "admin", "system"] as const;
 export type OrderActorType = (typeof orderActorTypes)[number];
 

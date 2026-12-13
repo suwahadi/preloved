@@ -24,22 +24,6 @@ function complainHint(order: OrderDetail): string | undefined {
   return copy.orders.complainUnavailable;
 }
 
-export function DisputeLauncher({ orderNumber }: { orderNumber: string }) {
-  const [open, setOpen] = useState(false);
-  const close = useCallback(() => setOpen(false), []);
-  return (
-    <>
-      <Button variant="outline" className="self-start" onClick={() => setOpen(true)}>
-        <ShieldAlert aria-hidden="true" className="size-4" />
-        {copy.orders.complain}
-      </Button>
-      <Sheet open={open} onClose={close} title={copy.disputes.openTitle}>
-        <OpenDisputeForm orderNumber={orderNumber} onCancel={close} />
-      </Sheet>
-    </>
-  );
-}
-
 export function BuyerOrderBar({ order }: { order: OrderDetail }) {
   const router = useRouter();
   const param = { orderNumber: order.order_number };

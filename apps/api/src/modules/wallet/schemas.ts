@@ -15,6 +15,8 @@ export const WalletSchema = z
     pending: money,
     available: money,
     locked: money,
+    total_earnings: money,
+    completed_sales: z.number().int(),
     rules: z.object({
       min_withdrawal: money,
       admin_fee: money,

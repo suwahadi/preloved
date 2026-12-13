@@ -1,7 +1,7 @@
 import type { WalletBucket, WithdrawalStatus } from "@preloved/shared";
 import { and, count, desc, eq, gte, inArray, ne, sql } from "drizzle-orm";
 import { type DbExecutor, db, type Transaction } from "../../db/client";
-import { bankAccounts, reconciliationRuns, users, wallets, withdrawals } from "../../db/schema";
+import { bankAccounts, orders, reconciliationRuns, users, wallets, withdrawals } from "../../db/schema";
 
 export type WithdrawalRow = typeof withdrawals.$inferSelect;
 export type WalletBalances = { pending: number; available: number; locked: number };
@@ -92,6 +92,20 @@ export async function hasActiveWithdrawal(userId: string, executor: DbExecutor =
     .where(and(eq(withdrawals.userId, userId), inArray(withdrawals.status, ["requested", "processing"])))
     .limit(1);
   return Boolean(row);
+}
+
+export async function completedSales(
+  userId: string,
+  executor: DbExecutor = db,
+): Promise<{ total: number; count: number }> {
+  const [row] = await executor
+    .select({
+      total: sql<string>`coalesce(sum(${orders.sellerNetAmount}), 0)`,
+      count: count(),
+    })
+    .from(orders)
+    .where(and(eq(orders.sellerId, userId), eq(orders.status, "completed")));
+  return { total: Number(row?.total ?? 0), count: Number(row?.count ?? 0) };
 }
 
 export async function withdrawnSince(

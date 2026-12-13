@@ -13,9 +13,10 @@ import { copy } from "@/lib/copy";
 import { disputeTone } from "@/lib/status-tones";
 import { cn, noBreak } from "@/lib/utils";
 import { AddressPreview } from "./address-preview";
-import { BuyerOrderBar, DisputeLauncher } from "./buyer-actions";
+import { BuyerOrderBar } from "./buyer-actions";
 import { OrderChatButton } from "./order-chat";
-import { ReviewForm } from "./review-form";
+import { OrderHelp, type SupportContact } from "./order-help";
+import { ReviewLauncher } from "./review-form";
 import { SellerOrderBar } from "./seller-actions";
 import { type IllustrationIcon, type IllustrationTone, StatusIllustration } from "./status-illustration";
 
@@ -164,7 +165,7 @@ function PartySection({ order, isSeller }: { order: OrderDetail; isSeller: boole
   );
 }
 
-export function OrderView({ order }: { order: OrderDetail }) {
+export function OrderView({ order, support }: { order: OrderDetail; support: SupportContact }) {
   const isSeller = order.role === "selling";
   const visual = visuals[order.status];
   const status = isSeller ? sellerStatus(order) : buyerStatus(order);
@@ -265,17 +266,8 @@ export function OrderView({ order }: { order: OrderDetail }) {
           </InfoRow>
         </dl>
       </FocusSection>
-      {!isSeller && order.actions.dispute ? (
-        <FocusSection title={copy.orders.complainTitle} labelId="order-complain">
-          <div className="flex flex-col gap-3">
-            <p className="text-sm text-muted-foreground">
-              {copy.orders.complainBody(order.auto_complete_at ? when(order.auto_complete_at) : "")}
-            </p>
-            <DisputeLauncher orderNumber={order.order_number} />
-          </div>
-        </FocusSection>
-      ) : null}
       <PartySection order={order} isSeller={isSeller} />
+      <OrderHelp order={order} support={support} />
       <FocusSection title={copy.orders.paymentBreakdown} labelId="order-amounts">
         <dl className="flex flex-col gap-2">
           <InfoRow label={copy.orders.itemPrice}>
@@ -321,12 +313,12 @@ export function OrderView({ order }: { order: OrderDetail }) {
       ) : null}
       {order.actions.review ? (
         <FocusSection title={copy.reviews.title} labelId="order-review-form">
-          {order.review_deadline_at ? (
-            <p className="mb-3 text-sm text-muted-foreground">
-              {copy.orders.reviewDeadline(when(order.review_deadline_at))}
-            </p>
-          ) : null}
-          <ReviewForm orderNumber={order.order_number} />
+          <ReviewLauncher
+            orderNumber={order.order_number}
+            deadline={
+              order.review_deadline_at ? copy.orders.reviewDeadline(when(order.review_deadline_at)) : null
+            }
+          />
         </FocusSection>
       ) : null}
     </FocusPage>

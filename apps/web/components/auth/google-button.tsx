@@ -9,7 +9,7 @@ export function googleStartUrl(next: string): string {
   return url.toString();
 }
 
-function GoogleLogo() {
+export function GoogleLogo() {
   return (
     <svg aria-hidden="true" viewBox="0 0 48 48" className="size-5 shrink-0">
       <path

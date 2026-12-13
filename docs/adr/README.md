@@ -51,5 +51,6 @@
 | [0047](0047-faktur-desain-baru-dan-pita-status-bayar.md) | Faktur desain baru dan pita status bayar |
 | [0048](0048-layout-seragam-full-width-dan-chat-dua-panel.md) | Layout seragam full width dan chat dua panel |
 | [0049](0049-admin-ubah-password-dan-verifikasi-email-manual.md) | Admin ubah password dan verifikasi email manual |
+| [0050](0050-revamp-mobile-hub-akun-saldo-pesanan-sambutan.md) | Revamp mobile: hub akun, saldo, pesanan, dan layar sambutan |
 
 Format: konteks singkat, keputusan, konsekuensi. Tambahkan file baru dengan nomor berikutnya.

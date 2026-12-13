@@ -3,15 +3,16 @@ import { parseOrderFilters } from "../lib/order-filters";
 import { snapScriptUrl } from "../lib/snap";
 
 describe("parseOrderFilters", () => {
-  test("keeps known statuses and positive pages", () => {
-    expect(parseOrderFilters({ status: "paid", page: "2" })).toEqual({ status: "paid", page: 2 });
-    expect(parseOrderFilters({ status: ["shipped", "paid"] })).toEqual({ status: "shipped", page: 1 });
+  test("keeps known status groups and positive pages", () => {
+    expect(parseOrderFilters({ group: "in_progress", page: "2" })).toEqual({ group: "in_progress", page: 2 });
+    expect(parseOrderFilters({ group: ["cancelled", "completed"] })).toEqual({ group: "cancelled", page: 1 });
   });
 
-  test("drops unknown statuses and invalid pages", () => {
-    expect(parseOrderFilters({ status: "hacked", page: "-3" })).toEqual({ status: null, page: 1 });
-    expect(parseOrderFilters({ page: "abc" })).toEqual({ status: null, page: 1 });
-    expect(parseOrderFilters({ page: "2.7" })).toEqual({ status: null, page: 2 });
+  test("drops unknown groups, single statuses, and invalid pages", () => {
+    expect(parseOrderFilters({ group: "hacked", page: "-3" })).toEqual({ group: null, page: 1 });
+    expect(parseOrderFilters({ status: "paid" })).toEqual({ group: null, page: 1 });
+    expect(parseOrderFilters({ page: "abc" })).toEqual({ group: null, page: 1 });
+    expect(parseOrderFilters({ page: "2.7" })).toEqual({ group: null, page: 2 });
   });
 });
 

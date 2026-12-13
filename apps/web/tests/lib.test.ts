@@ -8,6 +8,7 @@ import {
   registerHref,
   returnPathFor,
   safeNextPath,
+  welcomeHref,
   withIntent,
   withoutIntent,
 } from "../lib/navigation";
@@ -74,6 +75,9 @@ describe("login redirects and guest intents", () => {
     expect(registerHref("/products/kemeja")).toBe("/register?next=%2Fproducts%2Fkemeja");
     expect(loginHref("/")).toBe("/login");
     expect(loginHref("https://evil.example")).toBe("/login");
+    expect(welcomeHref("/inbox")).toBe("/welcome?next=%2Finbox");
+    expect(welcomeHref("/")).toBe("/welcome");
+    expect(welcomeHref("//evil.example")).toBe("/welcome");
   });
 
   test("returns the current page except for auth pages", () => {
@@ -81,6 +85,7 @@ describe("login redirects and guest intents", () => {
     expect(returnPathFor("/search", "q=kemeja")).toBe("/search?q=kemeja");
     expect(returnPathFor("/login", "?next=/x")).toBe("/");
     expect(returnPathFor("/reset-password")).toBe("/");
+    expect(returnPathFor("/welcome", "?next=/inbox")).toBe("/");
     expect(returnPathFor(null)).toBe("/");
   });
 

@@ -28,24 +28,33 @@ export function PurchaseProtection() {
         <ChevronRight aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
       </button>
       <Sheet open={open} onClose={close} title={text.sheetTitle}>
-        <ol className="flex flex-col gap-4">
-          {text.points.map((point, index) => (
-            <li key={point.title} className="flex gap-3">
-              <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-semibold text-primary">
-                {index + 1}
-              </span>
-              <span className="flex flex-col gap-0.5">
-                <span className="text-sm font-medium">{point.title}</span>
-                <span className="text-sm leading-relaxed text-muted-foreground">{point.body}</span>
-              </span>
-            </li>
-          ))}
-        </ol>
-        <p className="text-xs text-muted-foreground">{text.note}</p>
-        <Link href="/terms" className="text-sm font-medium text-primary hover:underline">
-          {text.terms}
-        </Link>
+        <ProtectionDetails />
       </Sheet>
+    </>
+  );
+}
+
+export function ProtectionDetails() {
+  const text = copy.product.protection;
+  return (
+    <>
+      <ol className="flex flex-col gap-4">
+        {text.points.map((point, index) => (
+          <li key={point.title} className="flex gap-3">
+            <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-semibold text-primary">
+              {index + 1}
+            </span>
+            <span className="flex flex-col gap-0.5">
+              <span className="text-sm font-medium">{point.title}</span>
+              <span className="text-sm leading-relaxed text-muted-foreground">{point.body}</span>
+            </span>
+          </li>
+        ))}
+      </ol>
+      <p className="text-xs text-muted-foreground">{text.note}</p>
+      <Link href="/terms" className="text-sm font-medium text-primary hover:underline">
+        {text.terms}
+      </Link>
     </>
   );
 }

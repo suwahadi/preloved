@@ -25,6 +25,7 @@ import { reportRoutes } from "./modules/reports/routes";
 import { reviewRoutes } from "./modules/reviews/routes";
 import { searchRoutes } from "./modules/search/routes";
 import { sellerRoutes } from "./modules/sellers/routes";
+import { siteRoutes } from "./modules/site/routes";
 import { userRoutes } from "./modules/users/routes";
 import { walletRoutes } from "./modules/wallet/routes";
 import { wishlistRoutes } from "./modules/wishlist/routes";
@@ -39,6 +40,7 @@ export const apiRoutes = createRouter()
   .route("/", productRoutes)
   .route("/", catalogRoutes)
   .route("/", heroSlideRoutes)
+  .route("/", siteRoutes)
   .route("/", searchRoutes)
   .route("/", sellerRoutes)
   .route("/", legalRoutes)

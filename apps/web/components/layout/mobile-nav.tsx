@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import { useUnreadCounts } from "@/components/realtime/event-stream";
 import { copy } from "@/lib/copy";
 import { useReturnPath } from "@/lib/hooks/use-return-path";
-import { activeNavKey, loginHref, type NavMatcher } from "@/lib/navigation";
+import { activeNavKey, type NavMatcher, welcomeHref } from "@/lib/navigation";
 import { cn } from "@/lib/utils";
 import { NavIcon } from "./nav-item";
 
@@ -15,7 +15,7 @@ type MobileKey = "home" | "search" | "sell" | "inbox" | "account";
 type MobileItem = NavMatcher<MobileKey> & { href: string; label: string; icon: LucideIcon };
 
 function mobileItems(signedIn: boolean, returnPath: string): MobileItem[] {
-  const guarded = (path: string) => (signedIn ? path : loginHref(path));
+  const guarded = (path: string) => (signedIn ? path : welcomeHref(path));
   return [
     { key: "home", href: "/", label: copy.common.home, icon: Home, prefixes: ["/"] },
     {
@@ -41,10 +41,10 @@ function mobileItems(signedIn: boolean, returnPath: string): MobileItem[] {
     },
     {
       key: "account",
-      href: signedIn ? "/account/profile" : loginHref(returnPath),
+      href: signedIn ? "/account" : welcomeHref(returnPath),
       label: copy.common.account,
       icon: UserRound,
-      prefixes: ["/account", "/dashboard", "/notifications", "/login", "/register"],
+      prefixes: ["/account", "/dashboard", "/notifications", "/welcome", "/login", "/register"],
     },
   ];
 }

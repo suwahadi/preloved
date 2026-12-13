@@ -10,6 +10,7 @@ type Query = Record<string, string>;
 export type AdminDashboard = InferResponseType<Admin["dashboard"]["$get"], 200>["data"];
 export type SystemMetrics = InferResponseType<Admin["system"]["$get"], 200>["data"];
 export type PlatformSettings = InferResponseType<Admin["settings"]["$get"], 200>["data"];
+export type AdminSiteInfo = InferResponseType<Admin["site"]["$get"], 200>["data"];
 export type AdminWithdrawalsPage = InferResponseType<Admin["withdrawals"]["$get"], 200>;
 export type AdminWithdrawalDetail = InferResponseType<Admin["withdrawals"][":id"]["$get"], 200>["data"];
 export type AdminDisputesPage = InferResponseType<Admin["disputes"]["$get"], 200>;
@@ -59,6 +60,10 @@ export async function loadSystemMetrics(): Promise<SystemMetrics> {
 
 export async function loadPlatformSettings(): Promise<PlatformSettings> {
   return (await unwrap((await admin()).settings.$get())).data;
+}
+
+export async function loadAdminSiteInfo(): Promise<AdminSiteInfo> {
+  return (await unwrap((await admin()).site.$get())).data;
 }
 
 export async function loadAdminWithdrawals(query: Query): Promise<AdminWithdrawalsPage> {

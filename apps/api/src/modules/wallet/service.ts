@@ -84,13 +84,16 @@ export function withdrawalEffects(row: repository.WithdrawalRow, note: string | 
 
 export async function getWallet(userId: string): Promise<Wallet> {
   const settings = await getSettings();
-  const [balances, withdrawnToday, active] = await Promise.all([
+  const [balances, withdrawnToday, active, sales] = await Promise.all([
     repository.findWallet(userId),
     repository.withdrawnSince(userId, startOfWibDay(now())),
     repository.hasActiveWithdrawal(userId),
+    repository.completedSales(userId),
   ]);
   return {
     ...balances,
+    total_earnings: sales.total,
+    completed_sales: sales.count,
     rules: {
       min_withdrawal: settings.min_withdrawal_idr,
       admin_fee: settings.withdrawal_admin_fee_idr,

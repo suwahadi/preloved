@@ -62,6 +62,7 @@ export const errorMessages = {
   CATEGORY_IMAGE_ROOT_ONLY: "Thumbnail hanya bisa diatur untuk kategori utama.",
   HERO_SLIDE_LIMIT: "Maksimal 8 slide aktif. Nonaktifkan slide lain dulu.",
   HERO_IMAGE_TOO_SMALL: "Gambar hero harus landscape dengan lebar minimal 1200 px.",
+  WELCOME_IMAGE_TOO_SMALL: "Gambar sambutan minimal 720 px di sisi terpendek.",
   REAUTH_REQUIRED: "Masuk ulang dengan Google, lalu coba lagi dalam 10 menit.",
   SLUG_TAKEN: "Slug sudah dipakai.",
   ACCOUNT_DELETE_BLOCKED:

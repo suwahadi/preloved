@@ -1,4 +1,10 @@
-import { addMinutes, formatCityName, toWibIso, toWibIsoOrNull } from "@preloved/shared";
+import {
+  addMinutes,
+  formatCityName,
+  orderStatusGroupMembers,
+  toWibIso,
+  toWibIsoOrNull,
+} from "@preloved/shared";
 import { and, eq } from "drizzle-orm";
 import { getEnv } from "../../config/env";
 import { db } from "../../db/client";
@@ -384,10 +390,15 @@ export async function listOrders(
   userId: string,
   query: OrdersQuery,
 ): Promise<{ data: OrderSummary[]; meta: ReturnType<typeof offsetMeta> }> {
+  const group = query.status_group ? orderStatusGroupMembers[query.status_group] : null;
+  if (query.status && group && !group.includes(query.status)) {
+    return { data: [], meta: offsetMeta(query.page, query.limit, 0) };
+  }
+  const statuses = query.status ? [query.status] : (group ?? []);
   const { rows, total } = await repository.listOrderViews(
     userId,
     query.role,
-    query.status,
+    statuses,
     query.page,
     query.limit,
   );

@@ -3,7 +3,7 @@ import type { SitemapType } from "@preloved/shared";
 import type { InferResponseType } from "hono/client";
 import { cookies } from "next/headers";
 import { cache } from "react";
-import { CATEGORIES_CACHE_TAG, HERO_SLIDES_CACHE_TAG } from "../cache-tags";
+import { CATEGORIES_CACHE_TAG, HERO_SLIDES_CACHE_TAG, SITE_INFO_CACHE_TAG } from "../cache-tags";
 import { currentPage, type ListingQuery } from "../listing-query";
 import { loadPageWindow, type WindowOutcome } from "../listing-window";
 import { isApiError, unwrap } from "./errors";
@@ -18,6 +18,7 @@ export type Facets = InferResponseType<Client["filters"]["$get"], 200>["data"];
 export type ProductDetail = InferResponseType<Client["products"][":slug"]["$get"], 200>["data"];
 export type CategoryNode = InferResponseType<Client["categories"]["$get"], 200>["data"][number];
 export type HeroSlide = InferResponseType<Client["hero-slides"]["$get"], 200>["data"][number];
+export type SiteInfo = InferResponseType<Client["site"]["$get"], 200>["data"];
 export type SellerProfile = InferResponseType<Client["sellers"][":username"]["$get"], 200>["data"];
 export type SellerReview = InferResponseType<
   Client["sellers"][":username"]["reviews"]["$get"],
@@ -65,6 +66,19 @@ export const loadHeroSlides = cache(async (): Promise<HeroSlide[]> => {
     return body.data;
   } catch {
     return [];
+  }
+});
+
+const emptySiteInfo: SiteInfo = { support_whatsapp: null, support_email: null, welcome_image: null };
+
+export const loadSiteInfo = cache(async (): Promise<SiteInfo> => {
+  try {
+    const body = await unwrap(
+      publicApi.site.$get({}, { init: { next: { revalidate: 3600, tags: [SITE_INFO_CACHE_TAG] } } }),
+    );
+    return body.data;
+  } catch {
+    return emptySiteInfo;
   }
 });
 

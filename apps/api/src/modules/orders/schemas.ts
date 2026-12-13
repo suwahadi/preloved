@@ -6,6 +6,7 @@ import {
   ledgerEntryTypes,
   orderActorTypes,
   orderStatuses,
+  orderStatusGroups,
   reviewStatuses,
   sellerCancelReasons,
   walletBuckets,
@@ -173,6 +174,7 @@ export const CheckoutResultSchema = z
 export const OrdersQuerySchema = z.object({
   role: z.enum(["buying", "selling"]).default("buying"),
   status: z.enum(orderStatuses).optional(),
+  status_group: z.enum(orderStatusGroups).optional(),
   page: z.coerce.number().int().min(1).default(1),
   limit: z.coerce.number().int().min(1).max(50).default(20),
 });

@@ -83,6 +83,11 @@ export const HERO_SLIDE_LIMITS = {
   imageMinWidth: 1200,
 } as const;
 
+export const SITE_LIMITS = {
+  welcomeImageMinSide: 720,
+  supportEmailMax: 254,
+} as const;
+
 const INTERNAL_PATH_PATTERN = /^\/(?![/\\])[^\s\\]*$/;
 
 export function isInternalPath(value: string): boolean {

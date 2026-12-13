@@ -537,5 +537,20 @@ describe("order lifecycle", () => {
     );
     expect(selling.body.data[0]?.needs_action).toBe(true);
     expect((await buyer.client.get("/api/v1/orders?role=selling")).status).toBe(200);
+    const inProgress = await buyer.client.get<{ data: Array<{ order_number: string }> }>(
+      "/api/v1/orders?role=buying&status_group=in_progress",
+    );
+    expect(inProgress.body.data.map((row) => row.order_number)).toEqual([order.order_number]);
+    for (const group of ["completed", "cancelled"]) {
+      const other = await buyer.client.get<{ data: unknown[] }>(
+        `/api/v1/orders?role=buying&status_group=${group}`,
+      );
+      expect(other.body.data).toEqual([]);
+    }
+    const mismatch = await buyer.client.get<{ data: unknown[] }>(
+      "/api/v1/orders?role=buying&status_group=completed&status=paid",
+    );
+    expect(mismatch.body.data).toEqual([]);
+    expect((await buyer.client.get("/api/v1/orders?status_group=unknown")).status).toBe(422);
   });
 });

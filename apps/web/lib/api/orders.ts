@@ -1,23 +1,30 @@
 import "server-only";
+import type { OrderStatusGroup } from "@preloved/shared";
 import { loadPageWindow } from "../listing-window";
 import { isApiError, unwrap } from "./errors";
 import type { CheckoutPreview, Invoice, OrderDetail, OrderRole, OrdersPage } from "./order-types";
 import { sessionApi } from "./server";
 
-export async function loadOrders(role: OrderRole, status: string | null, page: number): Promise<OrdersPage> {
+export async function loadOrders(
+  role: OrderRole,
+  group: OrderStatusGroup | null,
+  page: number,
+): Promise<OrdersPage> {
   const client = await sessionApi();
-  const query: Record<string, string> = { role, page: String(page) };
-  if (status) query.status = status;
-  return unwrap(client.orders.$get({ query }));
+  return unwrap(
+    client.orders.$get({
+      query: { role, page: String(page), ...(group ? { status_group: group } : {}) },
+    }),
+  );
 }
 
 export async function loadOrderWindow(
   role: OrderRole,
-  status: string | null,
+  group: OrderStatusGroup | null,
   page: number,
 ): Promise<{ page: OrdersPage; firstPage: number }> {
   const outcome = await loadPageWindow(page, async (target) => ({
-    result: await loadOrders(role, status, target),
+    result: await loadOrders(role, group, target),
   }));
   if ("error" in outcome) throw new Error(outcome.error);
   return { page: outcome.result, firstPage: outcome.firstPage };
