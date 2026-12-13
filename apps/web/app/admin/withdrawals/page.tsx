@@ -85,19 +85,15 @@ export default async function AdminWithdrawalsPage({
                 {withdrawal.bank_account.bank_name} ****{withdrawal.bank_account.account_number_last4}
                 <span className="mt-1 flex flex-wrap gap-1">
                   {withdrawal.bank_account_verified ? null : (
-                    <StatusPill tone="warning" className="whitespace-normal">
-                      {copy.unverified}
-                    </StatusPill>
+                    <StatusPill tone="warning">{copy.unverified}</StatusPill>
                   )}
                   {withdrawal.shared_account_owners > 0 ? (
-                    <StatusPill tone="danger" className="whitespace-normal">
+                    <StatusPill tone="danger">
                       {copy.sharedOwners(withdrawal.shared_account_owners)}
                     </StatusPill>
                   ) : null}
                   {withdrawal.first_withdrawal_to_account ? (
-                    <StatusPill tone="warning" className="whitespace-normal">
-                      {copy.firstToAccount}
-                    </StatusPill>
+                    <StatusPill tone="warning">{copy.firstToAccount}</StatusPill>
                   ) : null}
                 </span>
               </Cell>

@@ -173,6 +173,13 @@ test.describe("revamp mobile", () => {
     await expect(page.getByText(/\d+ pesanan selesai/)).toBeVisible();
     await expect(page.getByRole("link", { name: /Riwayat penarikan/ })).toBeVisible();
 
+    const ledger = page.getByRole("region", { name: "Riwayat saldo" });
+    const entry = ledger.getByRole("listitem").filter({ hasText: /ORD-/ }).first();
+    await expect(entry).toContainText(/Saldo Rp/);
+    await expect(entry).not.toContainText(/pesanan ORD-/i);
+    const entryBox = await entry.boundingBox();
+    expect(entryBox?.height ?? 0).toBeLessThan(90);
+
     await page.getByRole("button", { name: "Apa itu dana tertahan?" }).click();
     const sheet = page.getByRole("dialog");
     await expect(sheet).toContainText("dana tertahan");

@@ -929,6 +929,7 @@ export const copy = {
     tipBody: "Semakin banyak barang yang kamu upload, makin mudah pembeli menemukanmu.",
     earnings: "Total keuntungan",
     salesCount: (count: number) => `${count} pesanan selesai`,
+    balanceAfter: (amount: string) => `Saldo ${amount}`,
   },
   withdrawals: {
     title: "Penarikan saldo",

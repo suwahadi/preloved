@@ -18,6 +18,7 @@ import { unwrap } from "@/lib/api/errors";
 import type { LedgerEntry, LedgerPage } from "@/lib/api/finance";
 import { copy } from "@/lib/copy";
 import { useAction } from "@/lib/hooks/use-action";
+import { cn } from "@/lib/utils";
 
 export function LedgerList({ initial, bucket }: { initial: LedgerPage; bucket: string | null }) {
   const [entries, setEntries] = useState<LedgerEntry[]>(initial.data);
@@ -63,29 +64,36 @@ export function LedgerList({ initial, bucket }: { initial: LedgerPage; bucket: s
       ) : (
         <ul className="divide-y divide-border rounded-lg border border-border">
           {entries.map((entry) => (
-            <li key={entry.id} className="flex items-start justify-between gap-3 p-3 text-sm">
-              <div className="min-w-0">
-                <p className="font-medium">{ledgerEntryTypeLabels[entry.entry_type]}</p>
-                <p className="text-muted-foreground">{entry.description}</p>
-                <p className="flex flex-wrap gap-x-1.5 text-xs text-muted-foreground">
-                  <span>{walletBucketLabels[entry.bucket]}</span>
-                  <time dateTime={entry.created_at} className="whitespace-nowrap">
-                    {formatShortDateTimeWib(entry.created_at)}
-                  </time>
-                  {entry.order_number && !entry.description.includes(entry.order_number) ? (
-                    <span className="whitespace-nowrap font-mono">{entry.order_number}</span>
-                  ) : null}
-                </p>
-              </div>
-              <div className="shrink-0 text-right">
+            <li key={entry.id} className="flex flex-col gap-0.5 px-3 py-2.5 text-sm">
+              <div className="flex items-baseline justify-between gap-3">
+                <p className="min-w-0 truncate font-medium">{ledgerEntryTypeLabels[entry.entry_type]}</p>
                 <p
-                  className={
-                    entry.direction === "credit" ? "font-semibold text-success-foreground" : "font-semibold"
-                  }
+                  className={cn(
+                    "shrink-0 whitespace-nowrap font-semibold",
+                    entry.direction === "credit" && "text-success-foreground",
+                  )}
                 >
                   {entry.direction === "credit" ? "+" : "−"} {formatRupiah(entry.amount)}
                 </p>
-                <p className="text-xs text-muted-foreground">{formatRupiah(entry.balance_after)}</p>
+              </div>
+              <p className="flex min-w-0 gap-1.5 text-xs text-muted-foreground">
+                {entry.order_number ? (
+                  <span className="shrink-0 font-mono">{entry.order_number}</span>
+                ) : (
+                  <span className="min-w-0 truncate" title={entry.description}>
+                    {entry.description}
+                  </span>
+                )}
+                <span aria-hidden="true">·</span>
+                <time dateTime={entry.created_at} className="shrink-0 whitespace-nowrap">
+                  {formatShortDateTimeWib(entry.created_at)}
+                </time>
+              </p>
+              <div className="flex items-baseline justify-between gap-3 text-xs text-muted-foreground">
+                <span>{walletBucketLabels[entry.bucket]}</span>
+                <span className="whitespace-nowrap">
+                  {copy.wallet.balanceAfter(formatRupiah(entry.balance_after))}
+                </span>
               </div>
             </li>
           ))}

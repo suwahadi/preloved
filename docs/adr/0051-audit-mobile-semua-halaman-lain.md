@@ -49,10 +49,20 @@ Dikonfirmasi pemilik lewat wizard:
 - Master data (kategori, style): badge Aktif/Nonaktif, judul hanya nama, tombol Tambah selebar layar di mobile. Sama untuk hero slider.
 - Dashboard: kolom "Tanggal" pada tabel harian memakai format tanggal ringkas `formatShortDateWib` (helper baru di `packages/shared`).
 - Ulasan admin: status dan badge laporan pindah ke sel pertama, kolom tabel menjadi Ulasan, Order, Aksi.
-- Penarikan admin: badge peringatan rekening ("Penarikan pertama ke rekening") boleh turun baris, jadi kartu tidak melebar di 360 px.
+- Penarikan admin: label badge diringkas atas permintaan pemilik, jadi badge muat satu baris di 360 px. "Penarikan pertama ke rekening ini" menjadi "Penarikan pertama". "Rekening dipakai N akun lain" menjadi "Dipakai N akun lain" (badge sudah ada di baris Rekening).
+
+### Lanjutan: riwayat saldo ringkas
+
+Pemilik memilih bentuk ringkas lewat wizard. Setiap baris riwayat saldo sekarang:
+
+- Baris 1: jenis transaksi (kiri) dan nominal +/− (kanan).
+- Baris 2: nomor pesanan · tanggal. Jika tidak ada nomor pesanan (contoh: penarikan, koreksi admin), deskripsi tampil di tempat nomor pesanan, dipotong satu baris.
+- Baris 3: Tersedia/Tertahan (kiri) dan "Saldo Rp..." (kanan).
+
+Deskripsi panjang yang mengulang jenis transaksi dan nomor pesanan tidak tampil lagi. Data API tidak berubah.
 
 ## Konsekuensi
 
 - Tanpa perubahan API dan tanpa migration.
 - Test e2e disesuaikan: `member-navigation` (panah kembali, tanpa drawer), `admin-filters` (kartu filter), `home-mobile-dashboard`.
-- Belum dikerjakan: baris riwayat saldo yang lebih ringkas, swatch Multiwarna, pencarian dan grup pada daftar ukuran dan kategori admin.
+- Belum dikerjakan: swatch Multiwarna, pencarian dan grup pada daftar ukuran dan kategori admin.
