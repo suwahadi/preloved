@@ -6,7 +6,7 @@ import { confirmDialog, expectToast, waitForContent } from "../../support/ui";
 const pixel = devices["Pixel 7"];
 
 async function hasHorizontalOverflow(page: Page): Promise<boolean> {
-  return page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
+  return page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
 }
 
 async function setSupportContact(browser: Browser, whatsapp: string, email: string): Promise<void> {

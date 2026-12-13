@@ -82,7 +82,9 @@ test("kartu produk ringkas: harga dan harga coret sebaris, judul, kondisi", asyn
   await page.setViewportSize({ width: 360, height: 780 });
   await page.goto("/search");
   await expectSimpleCards(page);
-  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  );
   expect(overflow).toBeLessThanOrEqual(0);
   await shot(page, "02-kartu-mobile", false);
 });
@@ -202,7 +204,9 @@ test("halaman toko: pengikut dan kota, tombol sejajar, toolbar sebaris", async (
 
   await page.setViewportSize({ width: 360, height: 780 });
   await page.reload();
-  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  );
   expect(overflow).toBeLessThanOrEqual(0);
   expect(Math.abs((await centerY(sort)) - (await centerY(heading)))).toBeLessThan(4);
   await shot(page, "05-toko-mobile", false);

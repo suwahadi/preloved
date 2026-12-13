@@ -6,7 +6,7 @@ import { waitForContent } from "../../support/ui";
 const pixel = devices["Pixel 7"];
 
 async function hasHorizontalOverflow(page: Page): Promise<boolean> {
-  return page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
+  return page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
 }
 
 test.describe("menu akun member di mobile", () => {

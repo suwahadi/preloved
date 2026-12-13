@@ -50,7 +50,13 @@ export function ListingPageSkeleton({ withFilters = true }: { withFilters?: bool
   return (
     <SkeletonRegion className="mx-auto max-w-6xl px-4 py-6">
       <Skeleton className="h-8 w-56" />
-      <div className={withFilters ? "mt-6 grid gap-6 lg:grid-cols-[240px_1fr]" : "mt-6"}>
+      <div
+        className={
+          withFilters
+            ? "mt-6 grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[240px_minmax(0,1fr)]"
+            : "mt-6"
+        }
+      >
         {withFilters ? (
           <div>
             <Skeleton className="h-9 w-28 lg:hidden" />
@@ -99,7 +105,7 @@ export function ProductDetailSkeleton() {
   return (
     <SkeletonRegion className="mx-auto max-w-6xl px-4 py-6">
       <Skeleton className="h-4 w-64" />
-      <div className="mt-4 grid gap-8 lg:grid-cols-[minmax(0,560px)_1fr]">
+      <div className="mt-4 grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[minmax(0,560px)_minmax(0,1fr)]">
         <div className="flex flex-col gap-3">
           <Skeleton className="aspect-[4/5] w-full rounded-lg" />
           <div className="flex gap-2">

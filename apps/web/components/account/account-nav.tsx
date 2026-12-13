@@ -7,7 +7,7 @@ import { MemberNavigation, type MemberPath } from "./member-nav";
 
 export function ShellFrame({ nav, children }: { nav: ReactNode; children: ReactNode }) {
   return (
-    <div className="mx-auto grid max-w-6xl gap-6 px-4 py-6 lg:grid-cols-[220px_1fr] lg:gap-8 lg:py-8">
+    <div className="mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)] gap-6 px-4 py-6 lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-8 lg:py-8">
       {nav}
       <div className="flex w-full min-w-0 flex-col gap-6">{children}</div>
     </div>

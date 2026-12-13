@@ -148,11 +148,11 @@ export default async function ProductPage({ params }: { params: Params }) {
         }}
       />
       <Breadcrumbs items={crumbs} />
-      <div className="mt-4 grid gap-8 lg:grid-cols-[minmax(0,560px)_1fr]">
+      <div className="mt-4 grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[minmax(0,560px)_minmax(0,1fr)]">
         <ProductGallery images={product.images} title={product.title} />
-        <div className="flex flex-col gap-5">
+        <div className="flex min-w-0 flex-col gap-5">
           <div className="flex flex-col gap-2">
-            <h1 className="text-2xl font-semibold leading-tight">{product.title}</h1>
+            <h1 className="text-2xl font-semibold leading-tight [overflow-wrap:anywhere]">{product.title}</h1>
             <p className="flex items-baseline gap-3">
               <span className="text-2xl font-bold">{formatRupiah(product.price)}</span>
               {product.original_price ? (
@@ -226,7 +226,9 @@ export default async function ProductPage({ params }: { params: Params }) {
               {copy.product.details}
             </h2>
             <div className="flex flex-col gap-2">
-              <p className="whitespace-pre-line text-sm leading-relaxed">{product.description}</p>
+              <p className="whitespace-pre-line text-sm leading-relaxed [overflow-wrap:anywhere]">
+                {product.description}
+              </p>
               <p className="text-xs text-muted-foreground">{copy.product.views(product.view_count)}</p>
             </div>
             <dl
@@ -245,11 +247,11 @@ export default async function ProductPage({ params }: { params: Params }) {
                         href={fact.href}
                         className="flex min-w-0 items-center gap-1 after:absolute after:inset-0 hover:underline"
                       >
-                        <span className="truncate">{fact.value}</span>
+                        <span className="min-w-0 [overflow-wrap:anywhere]">{fact.value}</span>
                         <ChevronRight aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
                       </Link>
                     ) : (
-                      <span className="truncate pr-5">{fact.value}</span>
+                      <span className="min-w-0 pr-5 [overflow-wrap:anywhere]">{fact.value}</span>
                     )}
                   </dd>
                 </div>

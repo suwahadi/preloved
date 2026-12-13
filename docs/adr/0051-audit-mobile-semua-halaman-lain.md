@@ -61,6 +61,16 @@ Pemilik memilih bentuk ringkas lewat wizard. Setiap baris riwayat saldo sekarang
 
 Deskripsi panjang yang mengulang jenis transaksi dan nomor pesanan tidak tampil lagi. Data API tidak berubah.
 
+### Lanjutan: detail produk melebar di mobile
+
+Pemilik menemukan detail produk di live yang melebar di HP. Penyebab: grid halaman produk di mobile memakai kolom `auto`, jadi lebar minimum kolom mengikuti konten terlebar. Strip thumbnail galeri (produk dengan banyak foto) dan nilai fakta yang memakai `truncate` membuat kolom lebih lebar dari layar. Di lokal, 73 dari 183 produk melebar 76–90 px di 360 px.
+
+- Grid detail produk, shell akun, shell admin, katalog, dan skeleton-nya memakai `grid-cols-[minmax(0,1fr)]` di mobile dan `minmax(0,1fr)` untuk kolom konten di desktop.
+- Nilai fakta produk boleh turun baris (tidak dipotong "…"), jadi nilai panjang seperti beberapa Style atau lokasi tetap terbaca utuh.
+- Judul dan deskripsi produk memotong kata yang sangat panjang (`overflow-wrap: anywhere`).
+- Helper overflow di test e2e dulu membandingkan `scrollWidth` dengan `window.innerWidth`. Dengan emulasi mobile, `innerWidth` ikut melebar saat halaman melebar, jadi overflow tidak terdeteksi. Helper sekarang memakai `document.documentElement.clientWidth`.
+- Test baru `product-detail-mobile.spec.ts` mengisi teks panjang di fakta, judul, deskripsi, dan nama penjual, lalu memastikan halaman tidak melebar di 360 px. Test ini gagal di build lama dan lulus setelah perbaikan.
+
 ## Konsekuensi
 
 - Tanpa perubahan API dan tanpa migration.

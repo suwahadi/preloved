@@ -61,7 +61,13 @@ export function ListingView({
         </div>
       )}
       <ListingNavigationProvider>
-        <div className={showFilters ? "grid gap-6 lg:grid-cols-[272px_1fr] lg:gap-8" : undefined}>
+        <div
+          className={
+            showFilters
+              ? "grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[272px_minmax(0,1fr)] lg:gap-8"
+              : undefined
+          }
+        >
           {showFilters ? (
             <aside className="hidden lg:block">
               <FilterPanel {...filterProps} variant="sidebar" />

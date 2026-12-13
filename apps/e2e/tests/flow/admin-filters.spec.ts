@@ -18,7 +18,7 @@ async function adminContext(browser: Browser, width: number): Promise<BrowserCon
 }
 
 async function horizontalOverflow(page: Page): Promise<number> {
-  return page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  return page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 }
 
 test("brand: filter Semua menampilkan semua status dan form gabung rapi di mobile", async ({ browser }) => {
