@@ -1,8 +1,13 @@
 "use client";
 
+import { Archive, ArchiveRestore, Eye, type LucideIcon, MoreHorizontal, Send, Trash2 } from "lucide-react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { MenuIcon, MenuText, menuRowClass } from "@/components/account/menu-list";
 import { Button } from "@/components/ui/button";
 import { type ConfirmOptions, useConfirm } from "@/components/ui/confirm-dialog";
+import { Sheet } from "@/components/ui/sheet";
 import { useToast } from "@/components/ui/toast";
 import { track } from "@/lib/analytics";
 import { api } from "@/lib/api/client";
@@ -29,6 +34,15 @@ const labels: Record<Action, string> = {
   delete: copy.dashboard.remove,
 };
 
+const icons: Record<Action, LucideIcon> = {
+  publish: Send,
+  archive: Archive,
+  unarchive: ArchiveRestore,
+  delete: Trash2,
+};
+
+const publicStatuses: ReadonlyArray<string> = ["active", "reserved", "sold"];
+
 const dialogs = copy.dialogs;
 
 const confirmations: Partial<Record<Action, ConfirmOptions>> = {
@@ -46,15 +60,7 @@ const confirmations: Partial<Record<Action, ConfirmOptions>> = {
   },
 };
 
-export function ListingActions({
-  productId,
-  status,
-  redirectAfterDelete,
-}: {
-  productId: string;
-  status: string;
-  redirectAfterDelete?: string;
-}) {
+function useListingAction(productId: string, redirectAfterDelete?: string) {
   const router = useRouter();
   const confirm = useConfirm();
   const toast = useToast();
@@ -93,6 +99,19 @@ export function ListingActions({
     router.refresh();
   }
 
+  return { perform, pending: action.pending };
+}
+
+export function ListingActions({
+  productId,
+  status,
+  redirectAfterDelete,
+}: {
+  productId: string;
+  status: string;
+  redirectAfterDelete?: string;
+}) {
+  const { perform, pending } = useListingAction(productId, redirectAfterDelete);
   const actions = allowed[status] ?? [];
   if (actions.length === 0) return null;
   return (
@@ -102,12 +121,78 @@ export function ListingActions({
           key={kind}
           size="sm"
           variant={kind === "publish" ? "default" : kind === "delete" ? "destructive-outline" : "outline"}
-          disabled={action.pending}
+          disabled={pending}
           onClick={() => perform(kind)}
         >
           {labels[kind]}
         </Button>
       ))}
+    </div>
+  );
+}
+
+export function ListingRowActions({
+  productId,
+  status,
+  slug,
+  title,
+}: {
+  productId: string;
+  status: string;
+  slug: string;
+  title: string;
+}) {
+  const { perform, pending } = useListingAction(productId);
+  const [open, setOpen] = useState(false);
+  const canView = publicStatuses.includes(status);
+  const actions = allowed[status] ?? [];
+  const menuActions = actions.filter((kind) => kind !== "publish");
+  const hasMenu = canView || menuActions.length > 0;
+
+  function choose(kind: Action) {
+    setOpen(false);
+    void perform(kind);
+  }
+
+  return (
+    <div className="flex shrink-0 items-center gap-1">
+      {actions.includes("publish") ? (
+        <Button size="sm" disabled={pending} onClick={() => perform("publish")}>
+          {labels.publish}
+        </Button>
+      ) : null}
+      {hasMenu ? (
+        <button
+          type="button"
+          aria-label={copy.dashboard.moreActions(title)}
+          aria-haspopup="dialog"
+          disabled={pending}
+          onClick={() => setOpen(true)}
+          className="flex size-10 cursor-pointer items-center justify-center rounded-full text-muted-foreground hover:bg-muted disabled:opacity-50"
+        >
+          <MoreHorizontal aria-hidden="true" className="size-5" />
+        </button>
+      ) : null}
+      <Sheet open={open} onClose={() => setOpen(false)} title={title}>
+        <ul className="-mx-5 divide-y divide-border border-y border-border sm:-mx-6">
+          {canView ? (
+            <li>
+              <Link href={`/products/${slug}`} className={menuRowClass} onClick={() => setOpen(false)}>
+                <MenuIcon icon={Eye} />
+                <MenuText label={copy.dashboard.view} />
+              </Link>
+            </li>
+          ) : null}
+          {menuActions.map((kind) => (
+            <li key={kind}>
+              <button type="button" className={menuRowClass} onClick={() => choose(kind)}>
+                <MenuIcon icon={icons[kind]} tone={kind === "delete" ? "danger" : "default"} />
+                <MenuText label={labels[kind]} tone={kind === "delete" ? "danger" : undefined} />
+              </button>
+            </li>
+          ))}
+        </ul>
+      </Sheet>
     </div>
   );
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { formatDateWib } from "@preloved/shared";
+import { formatDateWib, VACATION_QUICK_DAYS } from "@preloved/shared";
 import { useRouter } from "next/navigation";
 import { type FormEvent, useState } from "react";
 import { Alert } from "@/components/ui/alert";
@@ -17,6 +17,11 @@ function wibDate(iso: string | null): string {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jakarta" }).format(new Date(iso));
 }
 
+function plusDays(day: string, days: number): string {
+  const [year, month, date] = day.split("-").map(Number);
+  return new Date(Date.UTC(year ?? 1970, (month ?? 1) - 1, (date ?? 1) + days)).toISOString().slice(0, 10);
+}
+
 export function VacationForm({
   startsAt,
   endsAt,
@@ -30,7 +35,7 @@ export function VacationForm({
 }) {
   const router = useRouter();
   const [start, setStart] = useState(wibDate(startsAt) || today);
-  const [end, setEnd] = useState(wibDate(endsAt));
+  const [end, setEnd] = useState(wibDate(endsAt) || plusDays(today, VACATION_QUICK_DAYS));
   const toast = useToast();
   const save = useAction(
     async (enable: boolean) =>
@@ -47,7 +52,7 @@ export function VacationForm({
   async function submit(enable: boolean) {
     if (await save.run(enable)) {
       toast.success(enable ? copy.vacation.saved : copy.vacation.stopped);
-      if (!enable) setEnd("");
+      if (!enable) setEnd(plusDays(today, VACATION_QUICK_DAYS));
       router.refresh();
     }
   }
@@ -82,7 +87,7 @@ export function VacationForm({
           error={errors.ends_at}
         />
       </div>
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
         <Button type="submit" disabled={save.pending || !start || !end}>
           {save.pending ? copy.common.saving : copy.vacation.save}
         </Button>

@@ -6,16 +6,15 @@ import {
 } from "@preloved/shared";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { AdminFilters } from "@/components/admin/admin-filters";
 import {
   AdminPagination,
   AdminShell,
   Cell,
   DataTable,
   EmptyState,
-  FilterLinks,
   MobileCard,
   MobileCards,
-  SearchForm,
   StatusPill,
 } from "@/components/admin/admin-shell";
 import { adminQuery, type SearchParams } from "@/lib/admin-query";
@@ -29,24 +28,21 @@ export default async function AdminOrdersPage({ searchParams }: { searchParams: 
   const { query, page, values, extra } = adminQuery(await searchParams, { status: orderStatuses }, ["q"]);
   const result = await loadAdminOrders(query);
   const copy = adminCopy.orders;
-  const searchExtra: Record<string, string> = values.q ? { q: values.q } : {};
   return (
     <AdminShell active="/admin/orders" title={adminCopy.nav.orders}>
-      <SearchForm
+      <AdminFilters
         path="/admin/orders"
-        value={values.q ?? null}
-        placeholder={copy.searchHint}
-        hidden={values.status ? { status: values.status } : {}}
-      />
-      <FilterLinks
-        path="/admin/orders"
-        param="status"
-        selectLabel={adminCopy.common.status}
-        active={values.status ?? null}
-        extra={searchExtra}
-        options={[
-          { value: null, label: adminCopy.common.all },
-          ...orderStatuses.map((status) => ({ value: status, label: adminOrderStatusLabels[status] })),
+        search={{ value: values.q ?? "", placeholder: copy.searchHint }}
+        selects={[
+          {
+            name: "status",
+            label: adminCopy.common.status,
+            value: values.status ?? "",
+            options: [
+              { value: "", label: adminCopy.common.all },
+              ...orderStatuses.map((status) => ({ value: status, label: adminOrderStatusLabels[status] })),
+            ],
+          },
         ]}
       />
       <p className="text-sm text-muted-foreground">{adminCopy.common.total(result.meta.total)}</p>

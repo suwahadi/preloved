@@ -1,9 +1,4 @@
-import {
-  adminOrderStatusLabels,
-  formatDateTimeWib,
-  formatRupiah,
-  formatShortDateTimeWib,
-} from "@preloved/shared";
+import { adminOrderStatusLabels, formatRupiah, formatShortDateTimeWib } from "@preloved/shared";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -14,6 +9,7 @@ import {
   Cell,
   DataTable,
   DefinitionList,
+  Disclosure,
   EmptyState,
   Section,
   StatGrid,
@@ -76,23 +72,20 @@ export default async function AdminUserPage({ params }: { params: Promise<{ id: 
             label: copy.emailVerified,
             value: user.email_verified ? adminCopy.common.yes : adminCopy.common.no,
           },
-          { label: adminCopy.common.createdAt, value: formatDateTimeWib(user.created_at) },
+          { label: adminCopy.common.createdAt, value: formatShortDateTimeWib(user.created_at) },
           {
             label: copy.lastLogin,
-            value: user.last_login_at ? formatDateTimeWib(user.last_login_at) : adminCopy.common.none,
+            value: user.last_login_at ? formatShortDateTimeWib(user.last_login_at) : adminCopy.common.none,
           },
           ...(user.suspended_reason ? [{ label: copy.suspendedReason, value: user.suspended_reason }] : []),
-          { label: "ID", value: <span className="font-mono text-xs">{user.id}</span> },
+          { label: "ID", value: <span className="break-all font-mono text-xs">{user.id}</span> },
         ]}
       />
       {canSetPassword ? (
         <Section title={copy.security}>
-          <details className="rounded-lg border border-border p-3">
-            <summary className="cursor-pointer text-sm font-medium">{copy.password.title}</summary>
-            <div className="mt-3">
-              <AdminPasswordForm userId={user.id} userName={user.name} />
-            </div>
-          </details>
+          <Disclosure title={copy.password.title}>
+            <AdminPasswordForm userId={user.id} userName={user.name} />
+          </Disclosure>
         </Section>
       ) : null}
       <Section title={adminCopy.dashboard.moneyHeld}>
@@ -103,12 +96,9 @@ export default async function AdminUserPage({ params }: { params: Promise<{ id: 
             { label: adminCopy.dashboard.locked, value: formatRupiah(user.wallet.locked) },
           ]}
         />
-        <details className="rounded-lg border border-border p-3">
-          <summary className="cursor-pointer text-sm font-medium">{copy.adjustment}</summary>
-          <div className="mt-3">
-            <WalletAdjustmentForm userId={user.id} />
-          </div>
-        </details>
+        <Disclosure title={copy.adjustment}>
+          <WalletAdjustmentForm userId={user.id} />
+        </Disclosure>
       </Section>
       <Section title={copy.stats}>
         <StatGrid items={statKeys.map((key) => ({ label: copy.statLabels[key], value: user.stats[key] }))} />

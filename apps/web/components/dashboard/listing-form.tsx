@@ -7,6 +7,7 @@ import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
+import { filterPillClass } from "@/components/ui/filter-pills";
 import { FormField } from "@/components/ui/form-field";
 import { Label } from "@/components/ui/label";
 import { NumberField } from "@/components/ui/number-field";
@@ -20,6 +21,7 @@ import { useAction } from "@/lib/hooks/use-action";
 import { useImageSelection } from "@/lib/hooks/use-image-selection";
 import { useUploadQueue } from "@/lib/hooks/use-upload-queue";
 import { progressFetch } from "@/lib/upload";
+import { cn } from "@/lib/utils";
 import { type BrandChoice, BrandPicker } from "./brand-picker";
 import { NewListingPhotos } from "./new-listing-photos";
 
@@ -268,17 +270,29 @@ export function ListingForm({
             />
             <fieldset className="flex flex-col gap-2 sm:col-span-2">
               <legend className="pb-1 text-sm font-medium">{copy.listingForm.styles}</legend>
-              <div className="grid grid-cols-2 gap-x-4 gap-y-2 sm:grid-cols-3 lg:grid-cols-5">
-                {masters.styles.map((style) => (
-                  <Checkbox
-                    key={style.id}
-                    id={`style-${style.id}`}
-                    label={style.name}
-                    checked={draft.style_ids.includes(style.id)}
-                    disabled={!draft.style_ids.includes(style.id) && draft.style_ids.length >= 3}
-                    onChange={(event) => toggleStyle(style.id, event.target.checked)}
-                  />
-                ))}
+              <div className="flex flex-wrap gap-2">
+                {masters.styles.map((style) => {
+                  const checked = draft.style_ids.includes(style.id);
+                  return (
+                    <label
+                      key={style.id}
+                      className={cn(
+                        filterPillClass(checked),
+                        "relative inline-flex min-h-10 items-center px-4 has-[:disabled]:opacity-50 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring",
+                      )}
+                    >
+                      <span>{style.name}</span>
+                      <input
+                        id={`style-${style.id}`}
+                        type="checkbox"
+                        className="absolute inset-0 cursor-pointer appearance-none rounded-full outline-none disabled:cursor-not-allowed"
+                        checked={checked}
+                        disabled={!checked && draft.style_ids.length >= 3}
+                        onChange={(event) => toggleStyle(style.id, event.target.checked)}
+                      />
+                    </label>
+                  );
+                })}
               </div>
               {errors.style_ids ? <p className="text-sm text-destructive">{errors.style_ids}</p> : null}
             </fieldset>
@@ -357,8 +371,8 @@ export function ListingForm({
         )}
       </fieldset>
       {hasFieldErrors && save.error ? <Alert variant="error">{save.error}</Alert> : null}
-      <div className="flex gap-2">
-        <Button type="submit" disabled={locked || busy || photos.preparing}>
+      <div className="sticky bottom-[calc(3.25rem+env(safe-area-inset-bottom))] z-20 -mx-4 flex border-t border-border bg-background/95 px-4 py-3 backdrop-blur sm:static sm:mx-0 sm:border-0 sm:bg-transparent sm:p-0 sm:backdrop-blur-none">
+        <Button type="submit" className="w-full sm:w-auto" disabled={locked || busy || photos.preparing}>
           {queue.running
             ? copy.listingForm.savingWithPhotos
             : save.pending

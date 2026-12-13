@@ -44,24 +44,30 @@ export default async function FollowingPage({ searchParams }: { searchParams: Se
           </ul>
         )}
       </section>
-      <section aria-labelledby="following-feed">
-        <h2 id="following-feed" className="mb-3 text-lg font-semibold">
-          {copy.following.feedTitle}
-        </h2>
-        {feed.data.length === 0 ? (
-          <EmptyNote>{copy.following.emptyFeed}</EmptyNote>
-        ) : (
-          <ProductGrid products={feed.data} signedIn />
-        )}
-        {feed.meta.next_cursor ? (
-          <Link
-            href={`/account/following?cursor=${encodeURIComponent(feed.meta.next_cursor)}`}
-            className={buttonVariants({ variant: "outline", size: "sm", className: "mt-6" })}
-          >
-            {copy.following.loadMore}
-          </Link>
-        ) : null}
-      </section>
+      {following.data.length === 0 ? null : <FeedSection feed={feed} />}
     </AccountShell>
+  );
+}
+
+function FeedSection({ feed }: { feed: Awaited<ReturnType<typeof loadFeed>> }) {
+  return (
+    <section aria-labelledby="following-feed">
+      <h2 id="following-feed" className="mb-3 text-lg font-semibold">
+        {copy.following.feedTitle}
+      </h2>
+      {feed.data.length === 0 ? (
+        <EmptyNote>{copy.following.emptyFeed}</EmptyNote>
+      ) : (
+        <ProductGrid products={feed.data} signedIn />
+      )}
+      {feed.meta.next_cursor ? (
+        <Link
+          href={`/account/following?cursor=${encodeURIComponent(feed.meta.next_cursor)}`}
+          className={buttonVariants({ variant: "outline", className: "mt-6 w-full sm:w-auto" })}
+        >
+          {copy.following.loadMore}
+        </Link>
+      ) : null}
+    </section>
   );
 }

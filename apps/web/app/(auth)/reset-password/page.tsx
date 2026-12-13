@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 export default async function ResetPasswordPage({ searchParams }: { searchParams: SearchParams }) {
   const token = firstParam((await searchParams).token);
   return (
-    <AuthCard title={copy.auth.resetTitle}>
+    <AuthCard title={copy.auth.resetTitle} backHref="/login">
       {token ? (
         <ResetPasswordForm token={token} />
       ) : (

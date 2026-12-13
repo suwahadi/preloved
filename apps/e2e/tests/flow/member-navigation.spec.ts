@@ -18,34 +18,31 @@ test.describe("menu akun member di mobile", () => {
     hasTouch: true,
   });
 
-  test("drawer menampilkan grup, menandai halaman aktif, dan pindah ke halaman penjual", async ({
-    page,
-    context,
-  }) => {
+  test("panah kembali menuju menu induk, tanpa drawer navigasi akun", async ({ page, context }) => {
     await loginViaApi(context, demo.sellerEmail, demo.password);
+    const cases = [
+      { path: "/account/profile", back: "/account/settings" },
+      { path: "/account/addresses", back: "/account/settings" },
+      { path: "/account/wishlist", back: "/account" },
+      { path: "/dashboard/orders", back: "/account" },
+      { path: "/account/wallet/withdrawals", back: "/account/wallet" },
+      { path: "/dashboard/products/new", back: "/dashboard/products" },
+    ];
+    for (const { path, back } of cases) {
+      await page.goto(path);
+      await waitForContent(page);
+      await expect(page.getByRole("button", { name: /Buka navigasi akun/ }), path).toHaveCount(0);
+      await expect(page.locator("aside"), path).toBeHidden();
+      const arrow = page.locator("main").getByRole("link", { name: "Kembali" }).first();
+      await expect(arrow, path).toBeVisible();
+      await expect(arrow, path).toHaveAttribute("href", back);
+      expect(await hasHorizontalOverflow(page), path).toBe(false);
+    }
+
     await page.goto("/account/profile");
     await waitForContent(page);
-
-    const trigger = page.getByRole("button", { name: /Buka navigasi akun/ });
-    const dialog = page.getByRole("dialog", { name: "Akun saya" });
-
-    await expect(trigger).toBeVisible();
-    await expect(trigger).toContainText("Profil");
-    await expect(page.locator("aside")).toBeHidden();
-    expect(await hasHorizontalOverflow(page)).toBe(false);
-
-    await trigger.click();
-    await expect(dialog).toBeVisible();
-    for (const group of ["Belanja", "Jualan", "Keuangan", "Pengaturan akun"]) {
-      await expect(dialog.getByText(group, { exact: true })).toBeVisible();
-    }
-    await expect(dialog.getByRole("link", { name: "Profil" })).toHaveAttribute("aria-current", "page");
-
-    await dialog.getByRole("link", { name: "Pesanan masuk" }).click();
-    await expect(page).toHaveURL(/\/dashboard\/orders$/);
-    await expect(dialog).toBeHidden();
-    await expect(page.getByRole("button", { name: /Buka navigasi akun/ })).toContainText("Pesanan masuk");
-    expect(await hasHorizontalOverflow(page)).toBe(false);
+    await page.locator("main").getByRole("link", { name: "Kembali" }).first().click();
+    await expect(page).toHaveURL(/\/account\/settings$/);
   });
 
   test("header chat: Laporkan dan Blokir ada di menu titik tiga di mobile", async ({ page, context }) => {

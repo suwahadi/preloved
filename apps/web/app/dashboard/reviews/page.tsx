@@ -13,7 +13,7 @@ import { copy } from "@/lib/copy";
 import { pageParam } from "@/lib/search-params";
 
 export const metadata: Metadata = {
-  title: copy.reviews.received,
+  title: copy.nav.reviews,
   robots: { index: false, follow: false },
 };
 
@@ -25,7 +25,7 @@ export default async function DashboardReviewsPage({ searchParams }: { searchPar
   const page = pageParam((await searchParams).page);
   const result = profile.username ? await loadSellerReviews(profile.username, page) : null;
   return (
-    <DashboardShell active="/dashboard/reviews" title={copy.reviews.received}>
+    <DashboardShell active="/dashboard/reviews" title={copy.nav.reviews}>
       {!result ? (
         <Alert variant="info">
           {copy.reviews.needUsername}{" "}
@@ -36,9 +36,17 @@ export default async function DashboardReviewsPage({ searchParams }: { searchPar
       ) : (
         <div className="flex flex-col gap-4">
           {result.profile.rating_average !== null ? (
-            <p className="text-sm text-muted-foreground">
-              {copy.reviews.average(result.profile.rating_average.toFixed(1), result.profile.rating_count)}
-            </p>
+            <div className="flex items-center gap-4 rounded-lg border border-border p-4">
+              <span className="text-4xl font-bold tabular-nums">
+                {result.profile.rating_average.toFixed(1)}
+              </span>
+              <div className="flex flex-col gap-1">
+                <StarRating rating={result.profile.rating_average} className="text-lg" />
+                <span className="text-sm text-muted-foreground">
+                  {copy.reviews.count(result.profile.rating_count)}
+                </span>
+              </div>
+            </div>
           ) : null}
           {result.reviews.data.length === 0 ? (
             <EmptyNote>{copy.reviews.empty}</EmptyNote>

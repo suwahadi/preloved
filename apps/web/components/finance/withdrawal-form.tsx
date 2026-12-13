@@ -48,7 +48,10 @@ export function WithdrawalForm({ wallet, accounts }: { wallet: Wallet; accounts:
     return (
       <div className="flex flex-col gap-3">
         <Alert variant="warning">{copy.withdrawals.noBankAccount}</Alert>
-        <Link href="/account/bank-accounts" className={buttonVariants({ className: "self-start" })}>
+        <Link
+          href="/account/bank-accounts"
+          className={buttonVariants({ className: "w-full sm:w-auto sm:self-start" })}
+        >
           {copy.withdrawals.addBankAccount}
         </Link>
       </div>
@@ -115,7 +118,11 @@ export function WithdrawalForm({ wallet, accounts }: { wallet: Wallet; accounts:
         required
       />
       {net > 0 ? <p className="text-sm">{copy.withdrawals.netPreview(formatRupiah(net))}</p> : null}
-      <Button type="submit" className="self-start" disabled={submit.pending || !accountId || !amount}>
+      <Button
+        type="submit"
+        className="w-full sm:w-auto sm:self-start"
+        disabled={submit.pending || !accountId || !amount}
+      >
         {copy.withdrawals.submit}
       </Button>
     </form>

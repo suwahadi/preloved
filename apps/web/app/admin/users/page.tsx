@@ -1,6 +1,7 @@
 import { formatShortDateTimeWib, userRoles, userStatuses } from "@preloved/shared";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { AdminFilters } from "@/components/admin/admin-filters";
 import {
   AdminPagination,
   AdminShell,
@@ -11,7 +12,6 @@ import {
   MobileCards,
   StatusPill,
 } from "@/components/admin/admin-shell";
-import { UserFilters } from "@/components/admin/user-filters";
 import { adminQuery, type SearchParams } from "@/lib/admin-query";
 import { loadAdminUsers } from "@/lib/api/admin";
 import { adminCopy } from "@/lib/copy/admin";
@@ -29,13 +29,29 @@ export default async function AdminUsersPage({ searchParams }: { searchParams: P
   const labels = adminCopy.labels;
   return (
     <AdminShell active="/admin/users" title={adminCopy.nav.users}>
-      <UserFilters
-        key={`${values.q ?? ""}|${values.status ?? ""}|${values.role ?? ""}`}
-        q={values.q ?? ""}
-        status={values.status ?? ""}
-        role={values.role ?? ""}
-        statusOptions={userStatuses.map((status) => ({ value: status, label: labels.userStatus[status] }))}
-        roleOptions={userRoles.map((role) => ({ value: role, label: labels.userRole[role] }))}
+      <AdminFilters
+        path="/admin/users"
+        search={{ value: values.q ?? "", placeholder: adminCopy.users.searchHint }}
+        selects={[
+          {
+            name: "status",
+            label: adminCopy.common.status,
+            value: values.status ?? "",
+            options: [
+              { value: "", label: adminCopy.common.all },
+              ...userStatuses.map((status) => ({ value: status, label: labels.userStatus[status] })),
+            ],
+          },
+          {
+            name: "role",
+            label: adminCopy.common.role,
+            value: values.role ?? "",
+            options: [
+              { value: "", label: adminCopy.common.all },
+              ...userRoles.map((role) => ({ value: role, label: labels.userRole[role] })),
+            ],
+          },
+        ]}
       />
       <p className="text-sm text-muted-foreground">{adminCopy.common.total(result.meta.total)}</p>
       {result.data.length === 0 ? (

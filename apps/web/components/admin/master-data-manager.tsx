@@ -10,6 +10,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { useConfirm } from "@/components/ui/confirm-dialog";
 import { FormField } from "@/components/ui/form-field";
 import { SelectField } from "@/components/ui/select-field";
+import { StatusBadge as StatusPill } from "@/components/ui/status-badge";
 import { api } from "@/lib/api/client";
 import { expectOk, unwrap } from "@/lib/api/errors";
 import { refreshCategoryCache } from "@/lib/cache-actions";
@@ -37,6 +38,7 @@ export type MasterItem = {
   swatch?: string;
   image?: { url: string | null };
   nested?: boolean;
+  active?: boolean;
 };
 
 function text(values: MasterValues, name: string): string {
@@ -294,7 +296,7 @@ export function MasterDataManager({
           onDone={() => setEditing(null)}
         />
       ) : (
-        <Button className="self-start" onClick={() => setEditing("new")}>
+        <Button className="w-full sm:w-auto sm:self-start" onClick={() => setEditing("new")}>
           {adminCopy.common.create}
         </Button>
       )}
@@ -326,7 +328,14 @@ export function MasterDataManager({
                   </span>
                 ) : null}
                 <div className="min-w-0 flex-1">
-                  <p className="font-medium [overflow-wrap:anywhere]">{item.title}</p>
+                  <p className="flex flex-wrap items-center gap-x-2 gap-y-1 font-medium [overflow-wrap:anywhere]">
+                    <span>{item.title}</span>
+                    {item.active === undefined ? null : (
+                      <StatusPill tone={item.active ? "success" : "neutral"}>
+                        {item.active ? adminCopy.common.active : adminCopy.common.inactive}
+                      </StatusPill>
+                    )}
+                  </p>
                   <p className="text-xs text-muted-foreground">
                     {[item.subtitle, `${adminCopy.common.products}: ${item.productCount}`]
                       .filter(Boolean)

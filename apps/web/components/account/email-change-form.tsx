@@ -59,7 +59,7 @@ export function EmailChangeForm({
         />
       ) : null}
       <div>
-        <Button type="submit" disabled={request.pending}>
+        <Button type="submit" className="w-full sm:w-auto" disabled={request.pending}>
           {request.pending ? copy.common.saving : copy.account.emailTitle}
         </Button>
       </div>

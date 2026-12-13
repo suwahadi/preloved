@@ -16,10 +16,12 @@ export function SiteFooter({ mobileNavSpace }: { mobileNavSpace: boolean }) {
         </p>
         <nav aria-label="Tautan legal" className="-my-2 flex flex-wrap justify-center gap-x-4 sm:justify-end">
           <Link href="/terms" className="py-2 hover:text-foreground">
-            {copy.nav.terms}
+            <span className="sm:hidden">{copy.nav.termsShort}</span>
+            <span className="hidden sm:inline">{copy.nav.terms}</span>
           </Link>
           <Link href="/privacy" className="py-2 hover:text-foreground">
-            {copy.nav.privacy}
+            <span className="sm:hidden">{copy.nav.privacyShort}</span>
+            <span className="hidden sm:inline">{copy.nav.privacy}</span>
           </Link>
           <Link href="/prohibited-items" className="py-2 hover:text-foreground">
             {copy.nav.prohibitedItems}

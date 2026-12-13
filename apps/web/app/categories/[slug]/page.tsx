@@ -4,6 +4,7 @@ import { notFound, permanentRedirect } from "next/navigation";
 import { Breadcrumbs } from "@/components/catalog/breadcrumbs";
 import { ListingView } from "@/components/catalog/listing-view";
 import { JsonLd } from "@/components/seo/json-ld";
+import { filterPillClass, filterRowClass } from "@/components/ui/filter-pills";
 import {
   findCategory,
   loadCategories,
@@ -17,6 +18,7 @@ import { publicEnv } from "@/lib/env";
 import { parseListingQuery } from "@/lib/listing-query";
 import { breadcrumbJsonLd, listingRobots } from "@/lib/listing-seo";
 import type { SearchParams } from "@/lib/search-params";
+import { cn } from "@/lib/utils";
 
 type Params = Promise<{ slug: string }>;
 
@@ -91,12 +93,12 @@ export default async function CategoryPage({
         }
         intro={
           node.children.length > 0 ? (
-            <ul className="flex flex-wrap gap-2">
+            <ul className={filterRowClass}>
               {node.children.map((child) => (
-                <li key={child.id}>
+                <li key={child.id} className="shrink-0">
                   <Link
                     href={`/categories/${child.slug}`}
-                    className="inline-block rounded-full border border-border px-3 py-1 text-sm hover:bg-muted"
+                    className={cn(filterPillClass(false), "inline-flex min-h-10 items-center px-4")}
                   >
                     {child.name}
                   </Link>

@@ -53,6 +53,7 @@ export function FollowButton({
     <Button
       variant={following ? "outline" : "default"}
       size="sm"
+      className="flex-1 sm:flex-none"
       onClick={toggle}
       disabled={pending}
       aria-pressed={following}

@@ -1,14 +1,13 @@
 import { brandStatuses, formatShortDateTimeWib } from "@preloved/shared";
 import type { Metadata } from "next";
 import { AdminAction } from "@/components/admin/admin-action";
+import { AdminFilters } from "@/components/admin/admin-filters";
 import {
   AdminPagination,
   AdminShell,
   Cell,
   DataTable,
   EmptyState,
-  FilterLinks,
-  SearchForm,
   StatusPill,
 } from "@/components/admin/admin-shell";
 import { BrandMergeForm } from "@/components/admin/brand-merge-form";
@@ -32,20 +31,19 @@ export default async function AdminBrandsPage({ searchParams }: { searchParams: 
   const copy = adminCopy.brands;
   return (
     <AdminShell active="/admin/brands" title={adminCopy.nav.brands}>
-      <SearchForm
+      <AdminFilters
         path="/admin/brands"
-        value={values.q ?? null}
-        placeholder={adminCopy.common.searchPlaceholder}
-        hidden={values.status ? { status: values.status } : {}}
-      />
-      <FilterLinks
-        path="/admin/brands"
-        param="status"
-        active={values.status ?? null}
-        extra={values.q ? { q: values.q } : {}}
-        options={[
-          { value: ALL_FILTER, label: adminCopy.common.all },
-          ...brandStatuses.map((status) => ({ value: status, label: labels.brandStatus[status] })),
+        search={{ value: values.q ?? "", placeholder: adminCopy.common.searchPlaceholder }}
+        selects={[
+          {
+            name: "status",
+            label: adminCopy.common.status,
+            value: values.status ?? "",
+            options: [
+              { value: ALL_FILTER, label: adminCopy.common.all },
+              ...brandStatuses.map((status) => ({ value: status, label: labels.brandStatus[status] })),
+            ],
+          },
         ]}
       />
       {result.data.length === 0 ? (

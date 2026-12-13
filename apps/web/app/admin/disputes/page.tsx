@@ -1,13 +1,13 @@
 import { disputeStatuses, disputeStatusLabels, formatRupiah, formatShortDateTimeWib } from "@preloved/shared";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { AdminFilters } from "@/components/admin/admin-filters";
 import {
   AdminPagination,
   AdminShell,
   Cell,
   DataTable,
   EmptyState,
-  FilterLinks,
   StatusPill,
 } from "@/components/admin/admin-shell";
 import { adminQuery, type SearchParams } from "@/lib/admin-query";
@@ -23,13 +23,18 @@ export default async function AdminDisputesPage({ searchParams }: { searchParams
   const copy = adminCopy.disputes;
   return (
     <AdminShell active="/admin/disputes" title={adminCopy.nav.disputes}>
-      <FilterLinks
+      <AdminFilters
         path="/admin/disputes"
-        param="status"
-        active={values.status ?? null}
-        options={[
-          { value: null, label: adminCopy.common.all },
-          ...disputeStatuses.map((status) => ({ value: status, label: disputeStatusLabels[status] })),
+        selects={[
+          {
+            name: "status",
+            label: adminCopy.common.status,
+            value: values.status ?? "",
+            options: [
+              { value: "", label: adminCopy.common.all },
+              ...disputeStatuses.map((status) => ({ value: status, label: disputeStatusLabels[status] })),
+            ],
+          },
         ]}
       />
       {result.data.length === 0 ? (

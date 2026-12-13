@@ -55,7 +55,7 @@ export function PasswordForm({ hasPassword }: { hasPassword: boolean }) {
         error={fieldErrors.new_password}
       />
       <div>
-        <Button type="submit" disabled={change.pending}>
+        <Button type="submit" className="w-full sm:w-auto" disabled={change.pending}>
           {change.pending ? copy.common.saving : copy.common.save}
         </Button>
       </div>

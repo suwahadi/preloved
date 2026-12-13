@@ -4,6 +4,7 @@ import {
   formatCompactDateTimeWib,
   formatRupiah,
   formatShortDateTimeWib,
+  formatShortDateWib,
   formatTimeAgo,
   normalizeIndonesianPhone,
   normalizeKeyword,
@@ -62,6 +63,12 @@ describe("formatRupiah", () => {
 describe("formatShortDateTimeWib", () => {
   test("formats a compact WIB date and time", () => {
     expect(formatShortDateTimeWib("2026-12-09T11:42:00Z")).toBe("9 Des 2026 18.42 WIB");
+  });
+});
+
+describe("formatShortDateWib", () => {
+  test("formats a short WIB date", () => {
+    expect(formatShortDateWib("2026-12-06T18:00:00Z")).toBe("7 Des 2026");
   });
 });
 

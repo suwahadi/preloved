@@ -6,14 +6,13 @@ import {
 } from "@preloved/shared";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { AdminFilters } from "@/components/admin/admin-filters";
 import {
   AdminPagination,
   AdminShell,
   Cell,
   DataTable,
   EmptyState,
-  FilterGroup,
-  FilterLinks,
   StatusPill,
 } from "@/components/admin/admin-shell";
 import { ALL_FILTER, adminQuery, type SearchParams } from "@/lib/admin-query";
@@ -35,32 +34,29 @@ export default async function AdminReportsPage({ searchParams }: { searchParams:
   const copy = adminCopy.reports;
   return (
     <AdminShell active="/admin/reports" title={adminCopy.nav.reports}>
-      <FilterGroup>
-        <FilterLinks
-          path="/admin/reports"
-          param="status"
-          label={adminCopy.common.status}
-          selectLabel={adminCopy.common.status}
-          active={values.status ?? null}
-          extra={values.target_type ? { target_type: values.target_type } : {}}
-          options={[
-            { value: ALL_FILTER, label: adminCopy.common.all },
-            ...reportStatuses.map((status) => ({ value: status, label: labels.reportStatus[status] })),
-          ]}
-        />
-        <FilterLinks
-          path="/admin/reports"
-          param="target_type"
-          label={copy.target}
-          selectLabel={copy.target}
-          active={values.target_type ?? null}
-          extra={values.status ? { status: values.status } : {}}
-          options={[
-            { value: null, label: adminCopy.common.all },
-            ...reportTargetTypes.map((type) => ({ value: type, label: labels.reportTarget[type] })),
-          ]}
-        />
-      </FilterGroup>
+      <AdminFilters
+        path="/admin/reports"
+        selects={[
+          {
+            name: "status",
+            label: adminCopy.common.status,
+            value: values.status ?? "",
+            options: [
+              { value: ALL_FILTER, label: adminCopy.common.all },
+              ...reportStatuses.map((status) => ({ value: status, label: labels.reportStatus[status] })),
+            ],
+          },
+          {
+            name: "target_type",
+            label: copy.target,
+            value: values.target_type ?? "",
+            options: [
+              { value: "", label: adminCopy.common.all },
+              ...reportTargetTypes.map((type) => ({ value: type, label: labels.reportTarget[type] })),
+            ],
+          },
+        ]}
+      />
       {result.data.length === 0 ? (
         <EmptyState>{adminCopy.common.empty}</EmptyState>
       ) : (

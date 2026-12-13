@@ -40,7 +40,7 @@ export function PublicLegalLink({
       aria-label={withLabel ? undefined : adminCopy.legal.viewPublicOf(label)}
       className={cn(
         "inline-flex items-center justify-center gap-1.5 rounded-md text-sm text-primary hover:bg-primary/10",
-        withLabel ? "-ml-3 h-10 self-start px-3 sm:ml-0 sm:self-auto" : "size-8",
+        withLabel ? "-ml-3 h-10 self-start px-3 sm:ml-0 sm:self-auto" : "size-10 sm:size-8",
         className,
       )}
     >

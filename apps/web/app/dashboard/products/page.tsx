@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { DashboardShell } from "@/components/account/account-nav";
 import { Pagination } from "@/components/catalog/pagination";
-import { ListingActions } from "@/components/dashboard/listing-actions";
+import { ListingRowActions } from "@/components/dashboard/listing-actions";
 import { Alert } from "@/components/ui/alert";
 import { buttonVariants } from "@/components/ui/button";
 import { filterPillClass, filterRowClass } from "@/components/ui/filter-pills";
@@ -64,8 +64,12 @@ export default async function MyProductsPage({ searchParams }: { searchParams: S
       ) : (
         <ul className="flex flex-col divide-y divide-border rounded-lg border border-border">
           {products.data.map((product) => (
-            <li key={product.id} className="flex flex-col gap-3 p-3 sm:flex-row sm:items-center">
-              <div className="flex min-w-0 flex-1 items-center gap-3">
+            <li key={product.id} className="flex items-center gap-2 p-3">
+              <Link
+                href={`/dashboard/products/${product.id}/edit`}
+                aria-label={`${copy.dashboard.edit} ${product.title}`}
+                className="group flex min-w-0 flex-1 items-center gap-3"
+              >
                 <div className="size-16 shrink-0 overflow-hidden rounded-md bg-muted">
                   {product.thumbnail ? (
                     <img
@@ -78,13 +82,8 @@ export default async function MyProductsPage({ searchParams }: { searchParams: S
                     />
                   ) : null}
                 </div>
-                <div className="min-w-0 text-sm">
-                  <Link
-                    href={`/dashboard/products/${product.id}/edit`}
-                    className="line-clamp-1 font-medium hover:underline"
-                  >
-                    {product.title}
-                  </Link>
+                <div className="flex min-w-0 flex-col gap-0.5 text-sm">
+                  <span className="line-clamp-2 font-medium group-hover:underline">{product.title}</span>
                   <p className="flex flex-wrap items-center gap-2">
                     {formatRupiah(product.price)}
                     <StatusBadge tone={productTone[product.status]}>
@@ -101,24 +100,13 @@ export default async function MyProductsPage({ searchParams }: { searchParams: S
                     </p>
                   ) : null}
                 </div>
-              </div>
-              <div className="flex flex-wrap items-center gap-2 sm:w-[21rem] sm:shrink-0">
-                <Link
-                  href={`/dashboard/products/${product.id}/edit`}
-                  className={buttonVariants({ variant: "outline", size: "sm" })}
-                >
-                  {copy.dashboard.edit}
-                </Link>
-                {product.status === "active" || product.status === "reserved" || product.status === "sold" ? (
-                  <Link
-                    href={`/products/${product.slug}`}
-                    className={buttonVariants({ variant: "outline", size: "sm" })}
-                  >
-                    {copy.dashboard.view}
-                  </Link>
-                ) : null}
-                <ListingActions productId={product.id} status={product.status} />
-              </div>
+              </Link>
+              <ListingRowActions
+                productId={product.id}
+                status={product.status}
+                slug={product.slug}
+                title={product.title}
+              />
             </li>
           ))}
         </ul>

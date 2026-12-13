@@ -68,6 +68,7 @@ export function ReportButton({
         aria-label={compact ? label : undefined}
         className={cn(
           "inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-destructive",
+          !compact && "min-h-10 gap-1.5 text-sm",
           className,
         )}
       >

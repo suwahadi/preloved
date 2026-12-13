@@ -323,7 +323,7 @@ export function HeroSlidesManager({ slides }: { slides: ReadonlyArray<HeroSlideI
           onDone={() => setEditing(null)}
         />
       ) : (
-        <Button className="self-start" onClick={() => setEditing("new")}>
+        <Button className="w-full sm:w-auto sm:self-start" onClick={() => setEditing("new")}>
           {text.create}
         </Button>
       )}

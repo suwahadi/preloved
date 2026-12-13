@@ -49,6 +49,8 @@ export function LoginForm({ next }: { next: string }) {
 
   return (
     <div className="flex flex-col">
+      <GoogleButton next={next} />
+      <OrDivider />
       <form onSubmit={onSubmit} className="flex flex-col gap-4" noValidate>
         {showError ? <Alert variant="error">{login.error}</Alert> : null}
         <FormField
@@ -77,12 +79,10 @@ export function LoginForm({ next }: { next: string }) {
           </Link>
         </div>
         {needsCaptcha ? <Turnstile action="login" onToken={setToken} resetKey={resetKey} /> : null}
-        <Button type="submit" disabled={login.pending || (needsCaptcha && !token)}>
+        <Button type="submit" size="lg" disabled={login.pending || (needsCaptcha && !token)}>
           {login.pending ? copy.auth.submitting : copy.auth.submitLogin}
         </Button>
       </form>
-      <OrDivider />
-      <GoogleButton next={next} />
     </div>
   );
 }

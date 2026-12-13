@@ -21,7 +21,7 @@ export default async function WithdrawalsPage({ searchParams }: { searchParams: 
     loadWithdrawals(page),
   ]);
   return (
-    <AccountShell active="/account/wallet" title={copy.withdrawals.title}>
+    <AccountShell active="/account/wallet" title={copy.withdrawals.title} back="/account/wallet">
       <LiveRefresh events={["notification.created"]} />
       <WithdrawalForm wallet={wallet} accounts={accounts} />
       <WithdrawalList withdrawals={withdrawals.data} />

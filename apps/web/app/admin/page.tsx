@@ -1,4 +1,4 @@
-import { formatDateWib, formatRupiah, formatShortDateTimeWib } from "@preloved/shared";
+import { formatRupiah, formatShortDateTimeWib, formatShortDateWib } from "@preloved/shared";
 import {
   Activity,
   Banknote,
@@ -92,7 +92,7 @@ export default async function AdminDashboardPage({ searchParams }: { searchParam
           <DataTable fit stack={false} head={[copy.daily, copy.gmv, copy.paidOrders]}>
             {tx.daily.map((row) => (
               <tr key={row.date}>
-                <Cell>{formatDateWib(row.date)}</Cell>
+                <Cell className="whitespace-nowrap">{formatShortDateWib(row.date)}</Cell>
                 <Cell>{formatRupiah(row.gmv)}</Cell>
                 <Cell>{row.paid_orders}</Cell>
               </tr>

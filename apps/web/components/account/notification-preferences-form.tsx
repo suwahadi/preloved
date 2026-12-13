@@ -47,7 +47,7 @@ export function NotificationPreferencesForm({
         onChange={(event) => setEmailChat(event.target.checked)}
       />
       <div>
-        <Button type="submit" disabled={save.pending}>
+        <Button type="submit" className="w-full sm:w-auto" disabled={save.pending}>
           {save.pending ? copy.common.saving : copy.common.save}
         </Button>
       </div>

@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: copy.auth.forgotTitle, robots: { inde
 
 export default function ForgotPasswordPage() {
   return (
-    <AuthCard title={copy.auth.forgotTitle} description={copy.auth.forgotBody}>
+    <AuthCard title={copy.auth.forgotTitle} description={copy.auth.forgotBody} backHref="/login">
       <ForgotPasswordForm />
     </AuthCard>
   );

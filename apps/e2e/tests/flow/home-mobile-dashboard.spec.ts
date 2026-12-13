@@ -261,6 +261,6 @@ test("dashboard dan tabel admin: ikon tipis di kotak statistik, tabel jadi kartu
   expect(await orderCell.evaluate((element) => getComputedStyle(element).display)).toBe("table-cell");
   await expect(page.locator("main thead").first()).toBeVisible();
   await expect(page.locator('main ul a[href^="/admin/orders/"]').first()).toBeHidden();
-  await expect(page.locator("select#filter-status")).toBeHidden();
-  await expect(page.locator(filterNav).first()).toBeVisible();
+  await expect(page.locator("select#filter-status")).toBeVisible();
+  await expect(page.locator(filterNav)).toHaveCount(0);
 });

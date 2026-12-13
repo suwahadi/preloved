@@ -1,10 +1,11 @@
 "use client";
 
-import { ArrowLeft, ArrowRight } from "lucide-react";
+import { ArrowLeft, ArrowRight, ImageUp, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { type ChangeEvent, useRef, useState } from "react";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { useConfirm } from "@/components/ui/confirm-dialog";
 import type { ProductDetail } from "@/lib/api/catalog";
 import { api } from "@/lib/api/client";
 import { isApiError, unwrap } from "@/lib/api/errors";
@@ -14,6 +15,9 @@ import { useUploadQueue } from "@/lib/hooks/use-upload-queue";
 import { IMAGE_ACCEPT as ACCEPT, progressFetch } from "@/lib/upload";
 import { cn } from "@/lib/utils";
 import { UploadIssues, UploadQueueList } from "../upload/upload-ui";
+
+const photoToolClass =
+  "flex size-9 cursor-pointer items-center justify-center rounded-full bg-background/90 text-foreground shadow-sm hover:bg-background disabled:cursor-not-allowed disabled:opacity-50 sm:size-8";
 
 function photoMoveClass(side: string): string {
   return cn(
@@ -42,6 +46,7 @@ export function PhotoManager({
   const [images, setImages] = useState<Image[]>(initialImages);
   const selection = useImageSelection(maxImages);
   const queue = useUploadQueue();
+  const confirm = useConfirm();
   const [busy, setBusy] = useState(false);
   const [errors, setErrors] = useState<string[]>([]);
 
@@ -128,6 +133,13 @@ export function PhotoManager({
   }
 
   async function remove(imageId: string) {
+    const confirmed = await confirm({
+      title: copy.dialogs.removePhoto.title,
+      description: copy.dialogs.removePhoto.body,
+      confirmLabel: copy.dialogs.removePhoto.action,
+      tone: "danger",
+    });
+    if (!confirmed) return;
     setErrors([]);
     setBusy(true);
     await run(() =>
@@ -194,29 +206,29 @@ export function PhotoManager({
                   <ArrowRight aria-hidden="true" className="size-4" />
                 </button>
               ) : null}
-            </div>
-            <div className="grid grid-cols-2 gap-2">
-              <Button
-                size="sm"
-                variant="outline"
-                className="px-2"
-                disabled={locked}
-                onClick={() => {
-                  replaceTarget.current = image.id;
-                  replaceInput.current?.click();
-                }}
-              >
-                {copy.listingForm.replacePhoto}
-              </Button>
-              <Button
-                size="sm"
-                variant="destructive-outline"
-                className="px-2"
-                disabled={locked}
-                onClick={() => remove(image.id)}
-              >
-                {copy.listingForm.removePhoto}
-              </Button>
+              <div className="absolute right-2 top-2 flex gap-1.5">
+                <button
+                  type="button"
+                  aria-label={copy.listingForm.replacePhotoOf(index + 1)}
+                  disabled={locked}
+                  onClick={() => {
+                    replaceTarget.current = image.id;
+                    replaceInput.current?.click();
+                  }}
+                  className={photoToolClass}
+                >
+                  <ImageUp aria-hidden="true" className="size-4" />
+                </button>
+                <button
+                  type="button"
+                  aria-label={copy.listingForm.removePhotoOf(index + 1)}
+                  disabled={locked}
+                  onClick={() => remove(image.id)}
+                  className={cn(photoToolClass, "text-destructive")}
+                >
+                  <Trash2 aria-hidden="true" className="size-4" />
+                </button>
+              </div>
             </div>
           </li>
         ))}
@@ -243,6 +255,7 @@ export function PhotoManager({
       <div>
         <Button
           variant="outline"
+          className="w-full sm:w-auto"
           disabled={locked || images.length >= maxImages}
           onClick={() => addInput.current?.click()}
         >

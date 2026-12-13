@@ -55,6 +55,8 @@ export function RegisterForm({ next }: { next: string }) {
 
   return (
     <div className="flex flex-col">
+      <GoogleButton next={next} />
+      <OrDivider />
       <form onSubmit={onSubmit} className="flex flex-col gap-4" noValidate>
         {generalError ? <Alert variant="error">{generalError}</Alert> : null}
         <FormField
@@ -117,12 +119,14 @@ export function RegisterForm({ next }: { next: string }) {
           label={copy.auth.ageConfirmed}
         />
         <Turnstile action="register" onToken={setToken} resetKey={resetKey} />
-        <Button type="submit" disabled={register.pending || !token || !acceptTerms || !ageConfirmed}>
+        <Button
+          type="submit"
+          size="lg"
+          disabled={register.pending || !token || !acceptTerms || !ageConfirmed}
+        >
           {register.pending ? copy.auth.submitting : copy.auth.submitRegister}
         </Button>
       </form>
-      <OrDivider />
-      <GoogleButton next={next} />
     </div>
   );
 }

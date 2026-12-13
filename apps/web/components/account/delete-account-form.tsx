@@ -75,7 +75,7 @@ export function DeleteAccountForm({ requiresPassword }: { requiresPassword: bool
       <Button
         type="submit"
         variant="destructive"
-        className="self-start"
+        className="w-full sm:w-auto sm:self-start"
         disabled={remove.pending || confirmation !== CONFIRMATION_WORD || (requiresPassword && !password)}
       >
         {copy.deleteAccount.submit}

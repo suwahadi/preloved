@@ -43,14 +43,16 @@ export default async function AdminCategoriesPage() {
       const parent = roots.find((root) => root.id === category.parent_id);
       return {
         id: category.id,
-        title: parent ? `${parent.name} › ${category.name}` : category.name,
+        title: category.name,
         subtitle: [
           category.slug,
-          category.size_group ? adminCopy.labels.sizeGroup[category.size_group] : null,
-          category.is_active ? common.active : common.inactive,
+          category.size_group
+            ? `${master.sizeGroup}: ${adminCopy.labels.sizeGroup[category.size_group]}`
+            : null,
         ]
           .filter(Boolean)
           .join(" · "),
+        active: category.is_active,
         productCount: category.product_count,
         values: {
           name: category.name,

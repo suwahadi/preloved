@@ -99,10 +99,12 @@ export function SideNavigation({
   groups,
   active,
   labels,
+  mobileDrawer = true,
 }: {
   groups: ReadonlyArray<SideNavGroup>;
   active: string;
   labels: SideNavLabels;
+  mobileDrawer?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -159,16 +161,22 @@ export function SideNavigation({
     }
   }
 
+  const aside = (
+    <aside
+      ref={asideRef}
+      className="hidden lg:sticky lg:top-14 lg:-mt-8 lg:block lg:max-h-[calc(100dvh-3.5rem)] lg:self-start lg:overflow-y-auto lg:overscroll-contain lg:py-8 lg:pr-1 lg:[scrollbar-width:thin]"
+    >
+      <nav aria-label={labels.label}>
+        <NavList groups={groups} active={active} />
+      </nav>
+    </aside>
+  );
+
+  if (!mobileDrawer) return aside;
+
   return (
     <>
-      <aside
-        ref={asideRef}
-        className="hidden lg:sticky lg:top-14 lg:-mt-8 lg:block lg:max-h-[calc(100dvh-3.5rem)] lg:self-start lg:overflow-y-auto lg:overscroll-contain lg:py-8 lg:pr-1 lg:[scrollbar-width:thin]"
-      >
-        <nav aria-label={labels.label}>
-          <NavList groups={groups} active={active} />
-        </nav>
-      </aside>
+      {aside}
 
       <button
         ref={triggerRef}

@@ -59,6 +59,7 @@ export default async function EditListingPage({
     <DashboardShell
       active="/dashboard/products"
       title={copy.dashboard.editListing}
+      back="/dashboard/products"
       actions={
         product.status === "active" || locked ? (
           <Link

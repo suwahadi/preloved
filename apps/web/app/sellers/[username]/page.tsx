@@ -91,11 +91,14 @@ export default async function SellerPage({
             ) : null}
           </div>
           {seller.is_self ? (
-            <Link href="/account/profile" className={buttonVariants({ variant: "outline", size: "sm" })}>
+            <Link
+              href="/account/profile"
+              className={buttonVariants({ variant: "outline", size: "sm", className: "w-full sm:w-auto" })}
+            >
               {copy.seller.editProfile}
             </Link>
           ) : (
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex items-center gap-2">
               <FollowButton
                 username={seller.username}
                 initialFollowing={seller.is_following}

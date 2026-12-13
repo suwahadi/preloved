@@ -34,7 +34,13 @@ export function GoogleLogo() {
 
 export function GoogleButton({ next }: { next: string }) {
   return (
-    <a href={googleStartUrl(next)} className={cn(buttonVariants({ variant: "outline" }), "w-full gap-3")}>
+    <a
+      href={googleStartUrl(next)}
+      className={cn(
+        buttonVariants({ variant: "outline", size: "lg" }),
+        "w-full gap-3 bg-white font-semibold shadow-sm",
+      )}
+    >
       <GoogleLogo />
       {copy.auth.google}
     </a>
@@ -43,7 +49,7 @@ export function GoogleButton({ next }: { next: string }) {
 
 export function OrDivider() {
   return (
-    <div className="my-4 flex items-center gap-3 text-xs text-muted-foreground">
+    <div className="my-5 flex items-center gap-3 text-xs text-muted-foreground">
       <span className="h-px flex-1 bg-border" />
       {copy.common.or}
       <span className="h-px flex-1 bg-border" />

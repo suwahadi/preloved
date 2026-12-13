@@ -98,7 +98,7 @@ function AccountForm({
       {save.error && Object.keys(save.fieldErrors).length === 0 ? (
         <Alert variant="error">{save.error}</Alert>
       ) : null}
-      <div className="flex gap-2">
+      <div className="grid grid-cols-2 gap-2 sm:flex">
         <Button type="submit" disabled={save.pending}>
           {save.pending ? copy.common.saving : copy.common.save}
         </Button>
@@ -204,7 +204,10 @@ export function BankAccountManager({ accounts }: { accounts: BankAccount[] }) {
           onCancel={() => setMode({ kind: "idle" })}
         />
       ) : (
-        <Button className="self-start" onClick={() => setMode({ kind: "form", editing: null })}>
+        <Button
+          className="w-full sm:w-auto sm:self-start"
+          onClick={() => setMode({ kind: "form", editing: null })}
+        >
           {copy.bankAccounts.add}
         </Button>
       )}

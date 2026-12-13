@@ -1,12 +1,10 @@
-import { ChevronRight, type LucideIcon } from "lucide-react";
+import { ChevronDown, ChevronRight, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { Children, cloneElement, isValidElement, type ReactNode } from "react";
 import { AdminNavigation, type AdminPath } from "@/components/admin/admin-nav";
 import { FilterSelect } from "@/components/admin/filter-select";
 import { Pagination } from "@/components/catalog/pagination";
-import { Button } from "@/components/ui/button";
 import { filterPillClass, filterRowClass } from "@/components/ui/filter-pills";
-import { Input } from "@/components/ui/input";
 import { adminCopy } from "@/lib/copy/admin";
 import { cn } from "@/lib/utils";
 
@@ -104,37 +102,6 @@ export function FilterLinks({
         className="min-w-0 sm:hidden"
       />
     </>
-  );
-}
-
-export function FilterGroup({ children }: { children: ReactNode }) {
-  return <div className="flex flex-col gap-6 max-sm:grid max-sm:grid-cols-2 max-sm:gap-3">{children}</div>;
-}
-
-export function SearchForm({
-  path,
-  value,
-  placeholder,
-  hidden = {},
-}: {
-  path: string;
-  value: string | null;
-  placeholder: string;
-  hidden?: Record<string, string>;
-}) {
-  return (
-    <form action={path} method="get" className="flex w-full gap-2">
-      {Object.entries(hidden).map(([name, hiddenValue]) => (
-        <input key={name} type="hidden" name={name} value={hiddenValue} />
-      ))}
-      <label htmlFor="admin-search" className="sr-only">
-        {adminCopy.common.search}
-      </label>
-      <Input id="admin-search" name="q" type="search" defaultValue={value ?? ""} placeholder={placeholder} />
-      <Button type="submit" variant="outline">
-        {adminCopy.common.search}
-      </Button>
-    </form>
   );
 }
 
@@ -292,7 +259,7 @@ export function StatGrid({ items }: { items: ReadonlyArray<StatItem> }) {
           key={label}
           className={cn(
             "relative isolate min-w-0 overflow-hidden rounded-lg border border-border p-3",
-            Icon && "min-h-24 pr-10",
+            Icon && "min-h-24 pr-12",
           )}
         >
           <dt className="text-xs text-muted-foreground">{label}</dt>
@@ -348,9 +315,24 @@ export function PartyLink({ party }: { party: PartySummary }) {
   );
 }
 
+export function Disclosure({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <details className="group rounded-lg border border-border bg-background">
+      <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 text-sm font-medium [&::-webkit-details-marker]:hidden">
+        {title}
+        <ChevronDown
+          aria-hidden="true"
+          className="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180"
+        />
+      </summary>
+      <div className="border-t border-border p-4">{children}</div>
+    </details>
+  );
+}
+
 export function DefinitionList({ items }: { items: ReadonlyArray<{ label: string; value: ReactNode }> }) {
   return (
-    <dl className="grid grid-cols-[7.5rem_minmax(0,1fr)] gap-x-3 gap-y-1.5 text-sm sm:grid-cols-[10rem_minmax(0,1fr)] sm:gap-x-4">
+    <dl className="grid grid-cols-[6.5rem_minmax(0,1fr)] gap-x-3 gap-y-2 rounded-lg border border-border bg-background p-4 text-sm sm:grid-cols-[10rem_minmax(0,1fr)] sm:gap-x-4">
       {items.map((item) => (
         <div key={item.label} className="contents">
           <dt className="text-muted-foreground">{item.label}</dt>

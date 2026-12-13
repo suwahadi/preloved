@@ -48,6 +48,10 @@ const compactTimeFormatter = new Intl.DateTimeFormat("id-ID", {
   timeStyle: "short",
 });
 
+export function formatShortDateWib(input: Date | string): string {
+  return compactDateFormatter.format(typeof input === "string" ? new Date(input) : input);
+}
+
 export function formatCompactDateTimeWib(input: Date | string): string {
   const date = typeof input === "string" ? new Date(input) : input;
   return `${compactDateFormatter.format(date)}, ${compactTimeFormatter.format(date)}`;

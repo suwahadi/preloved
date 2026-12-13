@@ -71,5 +71,7 @@ const memberHrefs: ReadonlyArray<string> = memberGroups.flatMap((group) =>
 export function MemberNavigation({ active }: { active?: MemberPath }) {
   const pathname = usePathname();
   const current = active ?? bestMatch(memberHrefs, pathname, "");
-  return <SideNavigation groups={memberGroups} active={current} labels={copy.memberNav} />;
+  return (
+    <SideNavigation groups={memberGroups} active={current} labels={copy.memberNav} mobileDrawer={false} />
+  );
 }

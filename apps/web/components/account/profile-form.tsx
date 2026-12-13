@@ -88,7 +88,7 @@ export function ProfileForm({ initial }: { initial: ProfileInput }) {
         ) : null}
       </div>
       <div>
-        <Button type="submit" disabled={save.pending}>
+        <Button type="submit" className="w-full sm:w-auto" disabled={save.pending}>
           {save.pending ? copy.common.saving : copy.common.save}
         </Button>
       </div>

@@ -2,14 +2,13 @@ import { formatRupiah, formatShortDateTimeWib, productStatuses, productStatusLab
 import type { Metadata } from "next";
 import Link from "next/link";
 import { AdminAction } from "@/components/admin/admin-action";
+import { AdminFilters } from "@/components/admin/admin-filters";
 import {
   AdminPagination,
   AdminShell,
   Cell,
   DataTable,
   EmptyState,
-  FilterLinks,
-  SearchForm,
   StatusPill,
 } from "@/components/admin/admin-shell";
 import { adminQuery, type SearchParams } from "@/lib/admin-query";
@@ -32,19 +31,17 @@ export default async function AdminProductsPage({ searchParams }: { searchParams
   const copy = adminCopy.products;
   return (
     <AdminShell active="/admin/products" title={adminCopy.nav.products}>
-      <SearchForm
+      <AdminFilters
         path="/admin/products"
-        value={values.q ?? null}
-        placeholder={copy.searchHint}
-        hidden={values.status ? { status: values.status } : {}}
-      />
-      <FilterLinks
-        path="/admin/products"
-        param="status"
-        selectLabel={adminCopy.common.status}
-        active={values.status ?? null}
-        extra={values.q ? { q: values.q } : {}}
-        options={productStatuses.map((status) => ({ value: status, label: productStatusLabels[status] }))}
+        search={{ value: values.q ?? "", placeholder: copy.searchHint }}
+        selects={[
+          {
+            name: "status",
+            label: adminCopy.common.status,
+            value: values.status ?? "",
+            options: productStatuses.map((status) => ({ value: status, label: productStatusLabels[status] })),
+          },
+        ]}
       />
       {result.data.length === 0 ? (
         <EmptyState>{adminCopy.common.empty}</EmptyState>

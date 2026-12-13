@@ -26,7 +26,7 @@ import { loginHref } from "@/lib/navigation";
 
 type Params = Promise<{ slug: string }>;
 
-type DetailRow = { label: string; value: string; href?: string; swatch?: string | null };
+type DetailRow = { label: string; value: string; href?: string };
 
 function productJsonLd(product: ProductDetail) {
   const isNew = product.condition === "new_with_tags" || product.condition === "new_without_tags";
@@ -111,7 +111,6 @@ export default async function ProductPage({ params }: { params: Params }) {
       label: copy.product.color,
       value: product.color.name,
       href: `/search?color=${product.color.slug}`,
-      swatch: product.color.hex,
     },
     ...(product.styles.length > 0
       ? [
@@ -230,18 +229,17 @@ export default async function ProductPage({ params }: { params: Params }) {
               <p className="whitespace-pre-line text-sm leading-relaxed">{product.description}</p>
               <p className="text-xs text-muted-foreground">{copy.product.views(product.view_count)}</p>
             </div>
-            <dl data-product-facts="" className="divide-y divide-border border-y border-border text-sm">
+            <dl
+              data-product-facts=""
+              className="divide-y divide-border rounded-lg border border-border bg-background px-4 text-sm"
+            >
               {facts.map((fact) => (
-                <div key={fact.label} className="relative flex items-center justify-between gap-4 py-3">
+                <div
+                  key={fact.label}
+                  className="relative flex min-h-12 items-center justify-between gap-4 py-3"
+                >
                   <dt className="shrink-0 text-muted-foreground">{fact.label}</dt>
                   <dd className="flex min-w-0 items-center justify-end gap-2 text-right font-medium">
-                    {fact.swatch ? (
-                      <span
-                        aria-hidden="true"
-                        className="size-3.5 shrink-0 rounded-full border border-border"
-                        style={{ backgroundColor: fact.swatch }}
-                      />
-                    ) : null}
                     {fact.href ? (
                       <Link
                         href={fact.href}
@@ -251,7 +249,7 @@ export default async function ProductPage({ params }: { params: Params }) {
                         <ChevronRight aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
                       </Link>
                     ) : (
-                      <span className="truncate">{fact.value}</span>
+                      <span className="truncate pr-5">{fact.value}</span>
                     )}
                   </dd>
                 </div>

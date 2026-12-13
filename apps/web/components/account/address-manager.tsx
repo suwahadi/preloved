@@ -219,7 +219,7 @@ function AddressForm({
           onChange={(event) => set("is_default_origin", event.target.checked)}
         />
       )}
-      <div className="flex gap-2">
+      <div className="grid grid-cols-2 gap-2 sm:flex">
         <Button type="submit" disabled={save.pending}>
           {save.pending ? copy.common.saving : copy.common.save}
         </Button>
@@ -290,17 +290,15 @@ export function AddressManager({ addresses, provinces }: { addresses: Address[];
             </li>
           ) : (
             <li key={address.id} className="rounded-lg border border-border p-4 text-sm">
-              <p className="font-semibold">{address.label}</p>
-              {address.is_default_shipping || address.is_default_origin ? (
-                <div className="mt-1.5 flex flex-wrap gap-2">
-                  {address.is_default_shipping ? (
-                    <StatusBadge tone="info">{copy.addresses.defaultShipping}</StatusBadge>
-                  ) : null}
-                  {address.is_default_origin ? (
-                    <StatusBadge tone="info">{copy.addresses.defaultOrigin}</StatusBadge>
-                  ) : null}
-                </div>
-              ) : null}
+              <div className="flex flex-wrap items-center gap-2">
+                <p className="font-semibold">{address.label}</p>
+                {address.is_default_shipping ? (
+                  <StatusBadge tone="info">{copy.addresses.defaultShipping}</StatusBadge>
+                ) : null}
+                {address.is_default_origin ? (
+                  <StatusBadge tone="info">{copy.addresses.defaultOrigin}</StatusBadge>
+                ) : null}
+              </div>
               <p className="mt-2">
                 {address.recipient_name} · {address.phone}
               </p>
@@ -356,7 +354,7 @@ export function AddressManager({ addresses, provinces }: { addresses: Address[];
         />
       ) : addresses.length < 20 ? (
         <div>
-          <Button variant="outline" onClick={() => setEditing("new")}>
+          <Button className="w-full sm:w-auto" onClick={() => setEditing("new")}>
             {copy.addresses.add}
           </Button>
         </div>

@@ -19,7 +19,15 @@ export default async function DeleteAccountPage() {
     <AccountShell active="/account/delete" title={copy.deleteAccount.title}>
       <Card>
         <CardContent className="flex flex-col gap-4">
-          <p className="text-sm">{copy.deleteAccount.body}</p>
+          <div className="flex flex-col gap-2 text-sm">
+            <p>{copy.deleteAccount.intro}</p>
+            <ul className="flex list-disc flex-col gap-1 pl-5 text-muted-foreground">
+              {copy.deleteAccount.effects.map((effect) => (
+                <li key={effect}>{effect}</li>
+              ))}
+            </ul>
+            <p className="font-medium text-destructive">{copy.deleteAccount.irreversible}</p>
+          </div>
           {check.allowed ? (
             <DeleteAccountForm requiresPassword={check.requires_password} />
           ) : (

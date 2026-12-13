@@ -25,16 +25,19 @@ test("brand: filter Semua menampilkan semua status dan form gabung rapi di mobil
   const context = await adminContext(browser, 375);
   const page = await context.newPage();
   await page.goto("/admin/brands");
-  const filters = page.getByRole("navigation", { name: "Filter" });
-  await expect(filters.getByRole("link", { name: "Menunggu" })).toHaveAttribute("aria-current", "page");
+  const filters = page.getByRole("form", { name: "Filter" });
+  const status = filters.getByRole("combobox", { name: "Status" });
+  await expect(filters.getByRole("searchbox", { name: "Cari" })).toBeVisible();
+  await expect(status.locator("option:checked")).toHaveText("Menunggu");
 
-  await filters.getByRole("link", { name: "Semua" }).click();
+  await status.selectOption({ label: "Semua" });
   await expect(page).toHaveURL(/\/admin\/brands\?status=all$/);
-  await expect(filters.getByRole("link", { name: "Semua" })).toHaveAttribute("aria-current", "page");
-  await expect(filters.getByRole("link", { name: "Menunggu" })).not.toHaveAttribute("aria-current", "page");
+  await expect(filters.getByRole("combobox", { name: "Status" }).locator("option:checked")).toHaveText(
+    "Semua",
+  );
   await expect(page.locator("tbody").getByText("Aktif", { exact: true }).first()).toBeVisible();
 
-  await filters.getByRole("link", { name: "Aktif" }).click();
+  await filters.getByRole("combobox", { name: "Status" }).selectOption({ label: "Aktif" });
   await expect(page).toHaveURL(/status=active/);
   const row = page.locator("tbody tr").first();
   await row.getByRole("button", { name: "Gabungkan" }).click();
@@ -50,12 +53,15 @@ test("brand: filter Semua menampilkan semua status dan form gabung rapi di mobil
   await context.close();
 });
 
-test("laporan: filter Status dan Target jadi dropdown di mobile", async ({ browser }) => {
+test("laporan: filter Status dan Target dalam satu kartu dengan tombol Cari", async ({ browser }) => {
   const context = await adminContext(browser, 375);
   const page = await context.newPage();
   await page.goto("/admin/reports");
-  await expect(page.getByRole("navigation", { name: "Status" })).toBeHidden();
-  await expect(page.getByRole("navigation", { name: "Target" })).toBeHidden();
+  const card = page.getByRole("form", { name: "Filter" });
+  await expect(card.getByRole("button", { name: "Cari" })).toBeVisible();
+  const cardBox = await card.boundingBox();
+  const buttonBox = await card.getByRole("button", { name: "Cari" }).boundingBox();
+  if (cardBox && buttonBox) expect(buttonBox.width).toBeGreaterThan(cardBox.width * 0.85);
   const status = page.getByRole("combobox", { name: "Status", exact: true });
   const target = page.getByRole("combobox", { name: "Target", exact: true });
   await expect(status).toBeVisible();
@@ -76,8 +82,19 @@ test("laporan: filter Status dan Target jadi dropdown di mobile", async ({ brows
   const desktop = await adminContext(browser, 1280);
   const wide = await desktop.newPage();
   await wide.goto("/admin/reports");
-  await expect(wide.getByRole("navigation", { name: "Status" })).toBeVisible();
-  await expect(wide.getByRole("combobox", { name: "Status", exact: true })).toBeHidden();
+  await expect(wide.getByRole("combobox", { name: "Status", exact: true })).toBeVisible();
+  await expect(wide.getByRole("combobox", { name: "Target", exact: true })).toBeVisible();
+  for (const path of [
+    "/admin/orders",
+    "/admin/products",
+    "/admin/withdrawals",
+    "/admin/disputes",
+    "/admin/reviews",
+  ]) {
+    await wide.goto(path);
+    await expect(wide.getByRole("form", { name: "Filter" }), path).toBeVisible();
+    await expect(wide.locator('main nav[aria-label="Filter"]'), path).toHaveCount(0);
+  }
   await desktop.close();
 });
 

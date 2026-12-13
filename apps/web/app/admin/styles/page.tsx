@@ -18,7 +18,8 @@ export default async function AdminStylesPage() {
   const items: MasterItem[] = styles.map((style) => ({
     id: style.id,
     title: style.name,
-    subtitle: `${style.slug} · ${style.is_active ? common.active : common.inactive}`,
+    subtitle: style.slug,
+    active: style.is_active,
     productCount: style.product_count,
     values: {
       name: style.name,

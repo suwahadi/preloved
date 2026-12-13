@@ -9,11 +9,11 @@ type CheckboxProps = Omit<InputHTMLAttributes<HTMLInputElement>, "type"> & {
 export function Checkbox({ className, label, error, id, ...props }: CheckboxProps) {
   return (
     <div className={cn("flex flex-col gap-1", className)}>
-      <label htmlFor={id} className="flex items-start gap-2 text-sm">
+      <label htmlFor={id} className="flex min-h-10 cursor-pointer items-start gap-3 py-2 text-sm">
         <input
           id={id}
           type="checkbox"
-          className="mt-0.5 size-4 shrink-0 accent-primary"
+          className="size-5 shrink-0 cursor-pointer accent-primary"
           aria-invalid={error ? true : undefined}
           aria-describedby={error && id ? `${id}-error` : undefined}
           {...props}
