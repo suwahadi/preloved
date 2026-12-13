@@ -99,3 +99,27 @@ describe("login rate limit", () => {
     }
   });
 });
+
+describe("api rate limit", () => {
+  const productionSource = { BREVO_API_KEY: "xkeysib-test", EMAIL_FROM_ADDRESS: "halo@preloved.id" };
+
+  test("defaults to 300 per minute", () => {
+    expect(parseEnv(source({ APP_ENV: "development" })).API_RATE_LIMIT_MAX).toBe(300);
+  });
+
+  test("can be raised in development and test", () => {
+    expect(parseEnv(source({ APP_ENV: "test", API_RATE_LIMIT_MAX: "3000" })).API_RATE_LIMIT_MAX).toBe(3000);
+  });
+
+  test("cannot exceed 300 in staging and production", () => {
+    for (const appEnv of ["staging", "production"]) {
+      expect(() =>
+        parseEnv(source({ ...productionSource, APP_ENV: appEnv, API_RATE_LIMIT_MAX: "301" })),
+      ).toThrow(/API_RATE_LIMIT_MAX must not exceed 300/);
+      expect(
+        parseEnv(source({ ...productionSource, APP_ENV: appEnv, API_RATE_LIMIT_MAX: "120" }))
+          .API_RATE_LIMIT_MAX,
+      ).toBe(120);
+    }
+  });
+});

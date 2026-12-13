@@ -85,7 +85,7 @@ Status:
 | Withdrawal | 5/hari per user | 5 | Diperbaiki |
 | Report | 20/hari per user | sama | OK |
 | View count | 60/menit per IP | 60 | Diperbaiki |
-| API umum | 300/menit per IP | sama (`app.ts`) | OK |
+| API umum | 300/menit per IP | `API_RATE_LIMIT_MAX` (default 300, maks 300 di staging dan produksi; `app.ts`) | OK |
 | `Retry-After` di 429 | ada | `tooManyRequests` | OK |
 | IP dari `X-Forwarded-For` hanya dari `TRUSTED_PROXY_CIDRS` | ada | `request-context.ts`. Caddy mengganti header dari luar | OK |
 

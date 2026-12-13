@@ -73,6 +73,7 @@ export function apiEnv(): Record<string, string> {
     BANK_HMAC_KEY: testKey(3),
     UPLOAD_RATE_PER_HOUR: "500",
     LOGIN_RATE_LIMIT_MAX: "100",
+    API_RATE_LIMIT_MAX: "3000",
     JOBS_ENABLED: "true",
   };
 }

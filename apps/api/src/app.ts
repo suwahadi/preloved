@@ -36,7 +36,7 @@ export function createApp() {
   );
   app.use(`${API_PREFIX}/*`, async (c, next) => {
     if (c.req.path !== `${API_PREFIX}/health` && c.req.method !== "OPTIONS" && !c.get("internalRequest")) {
-      enforceRateLimit("api", c.get("clientIp"), 300, MINUTE);
+      enforceRateLimit("api", c.get("clientIp"), getEnv().API_RATE_LIMIT_MAX, MINUTE);
     }
     await next();
   });

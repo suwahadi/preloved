@@ -2,6 +2,7 @@ import { IMAGE_UPLOAD_MAX_MB } from "@preloved/shared";
 import { z } from "zod";
 
 export const LOGIN_RATE_LIMIT_DEFAULT = 10;
+export const API_RATE_LIMIT_DEFAULT = 300;
 
 const booleanString = z
   .enum(["true", "false", "1", "0", ""])
@@ -70,6 +71,7 @@ export const envSchema = z.object({
   DISPUTE_MAX_IMAGES: z.coerce.number().int().positive().default(8),
   UPLOAD_RATE_PER_HOUR: z.coerce.number().int().positive().default(60),
   LOGIN_RATE_LIMIT_MAX: z.coerce.number().int().positive().default(LOGIN_RATE_LIMIT_DEFAULT),
+  API_RATE_LIMIT_MAX: z.coerce.number().int().positive().default(API_RATE_LIMIT_DEFAULT),
 
   MIDTRANS_IS_PRODUCTION: booleanString,
   MIDTRANS_SERVER_KEY: optionalString,
@@ -146,6 +148,11 @@ export function parseEnv(source: Record<string, string | undefined>): Env {
   if (isProductionLike && env.LOGIN_RATE_LIMIT_MAX > LOGIN_RATE_LIMIT_DEFAULT) {
     throw new Error(
       `Invalid environment configuration:\nLOGIN_RATE_LIMIT_MAX must not exceed ${LOGIN_RATE_LIMIT_DEFAULT} in production and staging`,
+    );
+  }
+  if (isProductionLike && env.API_RATE_LIMIT_MAX > API_RATE_LIMIT_DEFAULT) {
+    throw new Error(
+      `Invalid environment configuration:\nAPI_RATE_LIMIT_MAX must not exceed ${API_RATE_LIMIT_DEFAULT} in production and staging`,
     );
   }
   return env;
