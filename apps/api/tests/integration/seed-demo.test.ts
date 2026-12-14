@@ -1,4 +1,6 @@
 import { beforeAll, beforeEach, describe, expect, test } from "bun:test";
+import { categoryArtwork } from "../../src/cli/seed-category-artwork";
+import { seedDemoCategoryImages } from "../../src/cli/seed-category-images";
 import { seedDemoOrders } from "../../src/cli/seed-demo-orders";
 import { eventHub } from "../../src/lib/events/hub";
 import { runWalletReconciliation } from "../../src/modules/wallet/reconcile";
@@ -15,6 +17,54 @@ beforeAll(async () => {
 beforeEach(async () => {
   await harness.reset();
   eventHub().reset();
+});
+
+describe("demo category images", () => {
+  test("fills only root categories without a thumbnail and is idempotent", async () => {
+    const roots = await harness.sql<Array<{ id: string; slug: string }>>`
+      select id, slug from categories where parent_id is null order by sort_order
+    `;
+    expect(roots.map((row) => row.slug).every((slug) => slug in categoryArtwork)).toBe(true);
+    const kept = roots[0];
+    if (!kept) throw new Error("root category missing");
+    const keptMediaId = Bun.randomUUIDv7();
+    await harness.sql`
+      insert into media_objects (id, bucket, purpose, key_prefix, variants, width, height, status)
+      values (${keptMediaId}, 'public', 'category', ${`categories/${kept.id}/${keptMediaId}`}, '{}'::jsonb, 1200, 900, 'active')
+    `;
+    await harness.sql`update categories set image_media_id = ${keptMediaId} where id = ${kept.id}`;
+
+    const created = await seedDemoCategoryImages();
+    expect(created).toBe(roots.length - 1);
+
+    const rows = await harness.sql<
+      Array<{ id: string; parent_id: string | null; image_media_id: string | null }>
+    >`
+      select id, parent_id, image_media_id from categories
+    `;
+    for (const row of rows) {
+      if (row.parent_id) expect(row.image_media_id).toBeNull();
+      else expect(row.image_media_id).not.toBeNull();
+    }
+    expect(rows.find((row) => row.id === kept.id)?.image_media_id).toBe(keptMediaId);
+    const media = await harness.sql<
+      Array<{ purpose: string; width: number; height: number; uploaded_by: string | null }>
+    >`
+      select purpose, width, height, uploaded_by from media_objects where id <> ${keptMediaId}
+    `;
+    expect(media).toHaveLength(roots.length - 1);
+    for (const row of media) {
+      expect(row.purpose).toBe("category");
+      expect(row.uploaded_by).toBeNull();
+      expect(row.width / row.height).toBeCloseTo(2.25, 2);
+    }
+    const keys = harness.storage.keys("public");
+    expect(keys).toHaveLength((roots.length - 1) * 3);
+    expect(keys.every((key) => key.startsWith("categories/") && key.endsWith(".webp"))).toBe(true);
+
+    expect(await seedDemoCategoryImages()).toBe(0);
+    expect(harness.storage.keys("public")).toHaveLength(keys.length);
+  });
 });
 
 describe("demo order seed", () => {

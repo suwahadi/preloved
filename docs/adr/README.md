@@ -54,5 +54,6 @@
 | [0050](0050-revamp-mobile-hub-akun-saldo-pesanan-sambutan.md) | Revamp mobile: hub akun, saldo, pesanan, dan layar sambutan |
 | [0051](0051-audit-mobile-semua-halaman-lain.md) | Audit mobile semua halaman lain |
 | [0052](0052-kartu-kategori-foto-dan-brand-populer.md) | Kartu kategori foto dan pill Brand populer |
+| [0053](0053-thumbnail-kategori-seed-demo.md) | Thumbnail kategori di seed demo |
 
 Format: konteks singkat, keputusan, konsekuensi. Tambahkan file baru dengan nomor berikutnya.

@@ -16,6 +16,7 @@ import {
 import { hashPassword } from "../modules/auth/password-policy";
 import { getActiveConsentDocuments, recordConsents } from "../modules/legal/service";
 import { runWalletReconciliation } from "../modules/wallet/reconcile";
+import { seedDemoCategoryImages } from "./seed-category-images";
 import { type DemoSale, seedDemoOrders } from "./seed-demo-orders";
 import {
   assertSeedAllowed,
@@ -130,6 +131,8 @@ async function seedDemoUsers(): Promise<Array<{ id: string; cityCode: string; na
 
 export async function seedDemoData(): Promise<void> {
   assertSeedAllowed();
+  const categoryImages = await seedDemoCategoryImages();
+  if (categoryImages > 0) console.log(`Thumbnail kategori demo dibuat: ${categoryImages}.`);
   const existing = await db
     .select({ id: users.id })
     .from(users)

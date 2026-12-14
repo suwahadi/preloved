@@ -27,7 +27,9 @@ test("thumbnail kategori: admin unggah WebP, halaman depan tampil foto, lalu hap
   await loginViaApi(context, admin.email, admin.password);
   await page.goto("/");
   await waitForContent(page);
-  await expect(page.getByRole("link", { name: /^Atasan/ }).locator("img")).toHaveCount(0);
+  const seededImage = page.getByRole("link", { name: /^Atasan/ }).locator("img");
+  await expect(seededImage).toHaveAttribute("src", /\/categories\/.+\/medium\.webp$/);
+  const seededSrc = await seededImage.getAttribute("src");
   await page.goto("/admin/categories");
   await waitForContent(page);
 
@@ -35,7 +37,7 @@ test("thumbnail kategori: admin unggah WebP, halaman depan tampil foto, lalu hap
   await row.getByRole("button", { name: "Ubah" }).click();
   const field = row.getByRole("group", { name: "Thumbnail halaman depan" });
   await expect(field).toBeVisible();
-  await expect(field.getByText("Belum ada thumbnail")).toBeVisible();
+  await expect(field.getByRole("img", { name: "Thumbnail Atasan" })).toHaveAttribute("src", seededSrc ?? "");
 
   const input = field.locator("input[type=file]");
   await expect(input).toHaveAttribute("accept", /image\/webp/);
@@ -54,6 +56,8 @@ test("thumbnail kategori: admin unggah WebP, halaman depan tampil foto, lalu hap
   await expectToast(page, "Thumbnail disimpan.");
   const preview = field.getByRole("img", { name: "Thumbnail Atasan" });
   await expect(preview).toHaveAttribute("src", /\/categories\/.+\/medium\.webp$/);
+  await expect(preview).not.toHaveAttribute("src", seededSrc ?? "");
+  const uploadedSrc = await preview.getAttribute("src");
   await expect
     .poll(() => preview.evaluate((image: HTMLImageElement) => image.naturalWidth))
     .toBeGreaterThan(0);
@@ -65,16 +69,19 @@ test("thumbnail kategori: admin unggah WebP, halaman depan tampil foto, lalu hap
   await waitForContent(page);
   const card = page.getByRole("link", { name: /^Atasan/ });
   const cardImage = card.locator("img");
-  await expect(cardImage).toHaveAttribute("src", /\/categories\/.+\/medium\.webp$/);
+  await expect(cardImage).toHaveAttribute("src", uploadedSrc ?? "");
   await expect
     .poll(() => cardImage.evaluate((image: HTMLImageElement) => image.naturalWidth))
     .toBeGreaterThan(0);
   const box = await card.boundingBox();
   expect(box).not.toBeNull();
   if (box) expect(Math.abs(box.width / box.height - 9 / 4)).toBeLessThan(0.03);
-  const placeholder = page.getByRole("link", { name: /^Bawahan/ });
-  await expect(placeholder.locator("img")).toHaveCount(0);
-  await expect(placeholder.getByText("Bawahan", { exact: true })).toBeVisible();
+  const seededCard = page.getByRole("link", { name: /^Bawahan/ });
+  await expect(seededCard.locator("img")).toHaveAttribute("src", /\/categories\/.+\/medium\.webp$/);
+  await expect
+    .poll(() => seededCard.locator("img").evaluate((image: HTMLImageElement) => image.naturalWidth))
+    .toBeGreaterThan(0);
+  await expect(seededCard.getByText("Bawahan", { exact: true })).toBeVisible();
   await page.getByRole("heading", { name: "Jelajahi kategori" }).scrollIntoViewIfNeeded();
   await shot(page, "home-category-cards", false);
 
