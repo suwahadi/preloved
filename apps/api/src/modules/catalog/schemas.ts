@@ -23,7 +23,9 @@ export const CategoryNodeSchema: z.ZodType<CategoryNode> = z
   )
   .openapi("CategoryNode", { type: "object" });
 
-export const BrandSchema = z.object({ id: z.uuid(), name: z.string(), slug: z.string() }).openapi("Brand");
+export const BrandSchema = z
+  .object({ id: z.uuid(), name: z.string(), slug: z.string(), logo_url: z.string().nullable() })
+  .openapi("Brand");
 
 export const BrandDetailSchema = z
   .object({
@@ -31,6 +33,7 @@ export const BrandDetailSchema = z
     name: z.string(),
     slug: z.string(),
     status: z.enum(["active", "pending", "merged"]),
+    logo_url: z.string().nullable(),
   })
   .openapi("BrandDetail");
 

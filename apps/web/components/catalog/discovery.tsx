@@ -3,6 +3,7 @@ import Link from "next/link";
 import type { BrandSummary, CategoryNode } from "@/lib/api/catalog";
 import { copy } from "@/lib/copy";
 import { cn } from "@/lib/utils";
+import { BrandLogo } from "./brand-logo";
 
 export function CategoryCards({
   categories,
@@ -78,9 +79,10 @@ export function BrandPillList({ brands, className }: { brands: BrandSummary[]; c
         <li key={brand.id}>
           <Link
             href={`/brands/${brand.slug}`}
-            className="inline-flex min-h-11 items-center rounded-full bg-foreground px-5 text-base font-semibold text-background hover:bg-foreground/85"
+            className="inline-flex min-h-11 items-center gap-2.5 rounded-full bg-foreground py-1.5 pr-5 pl-1.5 text-base font-semibold text-background hover:bg-foreground/85"
           >
-            {brand.name}
+            <BrandLogo name={brand.name} logoUrl={brand.logo_url} className="size-8 text-xs" />
+            <span data-brand-name="">{brand.name}</span>
           </Link>
         </li>
       ))}

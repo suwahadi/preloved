@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, test } from "bun:test";
 import { filterSections, sectionSummary } from "../components/catalog/filter-overlay";
 import { slideIndex } from "../components/catalog/product-gallery";
+import { brandInitials } from "../lib/brand-initials";
 import {
   currentPage,
   hasActiveFilters,
@@ -200,5 +201,19 @@ describe("recently viewed", () => {
     expect(readRecentlyViewed()).toEqual([]);
     window.localStorage.setItem("preloved:recently-viewed", JSON.stringify([{ id: 1 }, item("ok")]));
     expect(readRecentlyViewed().map((product) => product.id)).toEqual(["ok"]);
+  });
+});
+
+describe("brand initials", () => {
+  test("takes the first letter of up to two words", () => {
+    expect(brandInitials("Nike")).toBe("N");
+    expect(brandInitials("Tommy Hilfiger")).toBe("TH");
+    expect(brandInitials("H&M")).toBe("HM");
+    expect(brandInitials("Pull&Bear")).toBe("PB");
+    expect(brandInitials("Dr. Martens")).toBe("DM");
+    expect(brandInitials("The North Face")).toBe("TN");
+    expect(brandInitials("stüssy")).toBe("S");
+    expect(brandInitials("Roughneck 1991")).toBe("R1");
+    expect(brandInitials("  ")).toBe("?");
   });
 });

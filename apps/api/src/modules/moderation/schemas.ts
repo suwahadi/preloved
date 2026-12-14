@@ -52,6 +52,7 @@ export const AdminBrandSchema = z
     slug: z.string(),
     status: z.enum(brandStatuses),
     merged_into: z.object({ id: z.uuid(), name: z.string(), slug: z.string() }).nullable(),
+    logo_url: z.string().nullable(),
     product_count: z.number().int(),
     created_at: z.string(),
   })

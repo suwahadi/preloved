@@ -10,7 +10,9 @@ import {
   EmptyState,
   StatusPill,
 } from "@/components/admin/admin-shell";
+import { BrandLogoField } from "@/components/admin/brand-logo-field";
 import { BrandMergeForm } from "@/components/admin/brand-merge-form";
+import { BrandLogo } from "@/components/catalog/brand-logo";
 import { ALL_FILTER, adminQuery, type SearchParams } from "@/lib/admin-query";
 import { loadAdminBrands } from "@/lib/api/admin";
 import { adminCopy } from "@/lib/copy/admin";
@@ -52,6 +54,7 @@ export default async function AdminBrandsPage({ searchParams }: { searchParams: 
         <DataTable
           head={[
             adminCopy.common.name,
+            copy.logo,
             adminCopy.common.products,
             adminCopy.common.status,
             adminCopy.common.actions,
@@ -64,6 +67,17 @@ export default async function AdminBrandsPage({ searchParams }: { searchParams: 
                 <span className="block text-xs text-muted-foreground">
                   {brand.slug} · {formatShortDateTimeWib(brand.created_at)}
                 </span>
+              </Cell>
+              <Cell>
+                {brand.status === "merged" ? (
+                  <BrandLogo
+                    name={brand.name}
+                    logoUrl={brand.logo_url}
+                    className="size-9 border border-border text-xs ring-0"
+                  />
+                ) : (
+                  <BrandLogoField brandId={brand.id} name={brand.name} initialUrl={brand.logo_url} />
+                )}
               </Cell>
               <Cell>{brand.product_count}</Cell>
               <Cell>

@@ -55,5 +55,6 @@
 | [0051](0051-audit-mobile-semua-halaman-lain.md) | Audit mobile semua halaman lain |
 | [0052](0052-kartu-kategori-foto-dan-brand-populer.md) | Kartu kategori foto dan pill Brand populer |
 | [0053](0053-thumbnail-kategori-seed-demo.md) | Thumbnail kategori di seed demo |
+| [0054](0054-logo-brand.md) | Logo brand di pill dan halaman brand |
 
 Format: konteks singkat, keputusan, konsekuensi. Tambahkan file baru dengan nomor berikutnya.

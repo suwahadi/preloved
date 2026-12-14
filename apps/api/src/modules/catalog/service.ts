@@ -1,6 +1,6 @@
 import { formatCityName, normalizeName, randomBase36, type SizeGroup, slugify } from "@preloved/shared";
 import { fieldError, notFound } from "../../lib/errors";
-import { categoryImageUrl } from "../../lib/media/urls";
+import { brandLogoUrl, categoryImageUrl } from "../../lib/media/urls";
 import * as repository from "./repository";
 import type { CategoryNode } from "./schemas";
 
@@ -30,20 +30,25 @@ export async function getCategoryTree(): Promise<CategoryNode[]> {
   return roots;
 }
 
-export const searchBrands = (query: string | undefined, limit: number) =>
-  repository.searchActiveBrands(query, limit);
+type BrandRow = { id: string; name: string; slug: string; logoMediaId: string | null };
+type BrandSummary = { id: string; name: string; slug: string; logo_url: string | null };
 
-export const popularBrands = (limit: number) => repository.listPopularBrands(limit);
+function toBrandSummary(row: BrandRow): BrandSummary {
+  return { id: row.id, name: row.name, slug: row.slug, logo_url: brandLogoUrl(row.id, row.logoMediaId) };
+}
 
-type BrandDetail = { id: string; name: string; slug: string; status: "active" | "pending" | "merged" };
+export async function searchBrands(query: string | undefined, limit: number): Promise<BrandSummary[]> {
+  return (await repository.searchActiveBrands(query, limit)).map(toBrandSummary);
+}
 
-function toBrandDetail(row: {
-  id: string;
-  name: string;
-  slug: string;
-  status: BrandDetail["status"];
-}): BrandDetail {
-  return { id: row.id, name: row.name, slug: row.slug, status: row.status };
+export async function popularBrands(limit: number): Promise<BrandSummary[]> {
+  return (await repository.listPopularBrands(limit)).map(toBrandSummary);
+}
+
+type BrandDetail = BrandSummary & { status: "active" | "pending" | "merged" };
+
+function toBrandDetail(row: BrandRow & { status: BrandDetail["status"] }): BrandDetail {
+  return { ...toBrandSummary(row), status: row.status };
 }
 
 export async function getBrandBySlug(slug: string): Promise<BrandDetail> {

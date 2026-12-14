@@ -1,13 +1,21 @@
 import type { BrandStatus, ProductStatus } from "@preloved/shared";
 import { normalizeKeyword, toWibIso } from "@preloved/shared";
 import { asc, eq } from "drizzle-orm";
-import { db } from "../../db/client";
+import { db, type Transaction } from "../../db/client";
 import { isUniqueViolation } from "../../db/errors";
-import { blockedKeywords, brands, products } from "../../db/schema";
+import { blockedKeywords, brands, mediaObjects, products } from "../../db/schema";
 import { conflict, fieldError, invalidTransition, notFound } from "../../lib/errors";
+import { brandLogoKeyPrefix, brandLogoUrl } from "../../lib/media/urls";
 import { offsetMeta } from "../../lib/openapi";
 import { now } from "../../lib/time/clock";
 import { writeAuditLog } from "../admin/audit";
+import {
+  deleteMediaAfterCommit,
+  enforceUploadRate,
+  markMediaForDeletion,
+  storeImage,
+  withStoredMedia,
+} from "../media/service";
 import { thumbnailFor } from "../products/cards";
 import { expirePendingOffers, lockProduct } from "../products/repository";
 import * as repository from "./repository";
@@ -111,6 +119,7 @@ function toAdminBrand(row: repository.AdminBrandRow): AdminBrand {
       row.merged_into_id && row.merged_into_name && row.merged_into_slug
         ? { id: row.merged_into_id, name: row.merged_into_name, slug: row.merged_into_slug }
         : null,
+    logo_url: brandLogoUrl(row.id, row.logo_media_id),
     product_count: row.product_count,
     created_at: toWibIso(row.created_at),
   };
@@ -129,6 +138,81 @@ export async function listBrands(query: {
     offset: (query.page - 1) * query.limit,
   });
   return { data: rows.map(toAdminBrand), meta: offsetMeta(query.page, query.limit, total) };
+}
+
+async function adminBrand(id: string): Promise<AdminBrand> {
+  const { rows } = await repository.listBrands({ id, limit: 1, offset: 0 });
+  const [row] = rows;
+  if (!row) throw notFound("Brand tidak ditemukan.");
+  return toAdminBrand(row);
+}
+
+async function lockEditableBrand(tx: Transaction, id: string): Promise<typeof brands.$inferSelect> {
+  const [brand] = await tx.select().from(brands).where(eq(brands.id, id)).for("update").limit(1);
+  if (!brand) throw notFound("Brand tidak ditemukan.");
+  if (brand.status === "merged") throw conflict("BRAND_MERGED");
+  return brand;
+}
+
+export async function setBrandLogo(actor: AuditActor, id: string, bytes: Uint8Array): Promise<AdminBrand> {
+  const [target] = await db.select().from(brands).where(eq(brands.id, id)).limit(1);
+  if (!target) throw notFound("Brand tidak ditemukan.");
+  if (target.status === "merged") throw conflict("BRAND_MERGED");
+  enforceUploadRate(actor.adminId);
+  const media = await storeImage({
+    bytes,
+    bucket: "public",
+    purpose: "brand",
+    uploadedBy: actor.adminId,
+    keyPrefix: (mediaId) => brandLogoKeyPrefix(id, mediaId),
+  });
+  const previous = await withStoredMedia(media, () =>
+    db.transaction(async (tx) => {
+      const current = await lockEditableBrand(tx, id);
+      await tx.insert(mediaObjects).values(media);
+      await tx.update(brands).set({ logoMediaId: media.id }).where(eq(brands.id, id));
+      if (current.logoMediaId) await markMediaForDeletion(tx, [current.logoMediaId]);
+      await writeAuditLog(
+        {
+          ...actor,
+          action: "brand.logo.update",
+          targetType: "brand",
+          targetId: id,
+          before: { logo_media_id: current.logoMediaId },
+          after: { logo_media_id: media.id },
+          reason: null,
+        },
+        tx,
+      );
+      return current.logoMediaId;
+    }),
+  );
+  if (previous) await deleteMediaAfterCommit([previous]);
+  return adminBrand(id);
+}
+
+export async function removeBrandLogo(actor: AuditActor, id: string): Promise<AdminBrand> {
+  const previous = await db.transaction(async (tx) => {
+    const current = await lockEditableBrand(tx, id);
+    if (!current.logoMediaId) return null;
+    await tx.update(brands).set({ logoMediaId: null }).where(eq(brands.id, id));
+    await markMediaForDeletion(tx, [current.logoMediaId]);
+    await writeAuditLog(
+      {
+        ...actor,
+        action: "brand.logo.remove",
+        targetType: "brand",
+        targetId: id,
+        before: { logo_media_id: current.logoMediaId },
+        after: { logo_media_id: null },
+        reason: null,
+      },
+      tx,
+    );
+    return current.logoMediaId;
+  });
+  if (previous) await deleteMediaAfterCommit([previous]);
+  return adminBrand(id);
 }
 
 export async function approveBrand(actor: AuditActor, brandId: string, reason?: string): Promise<void> {
@@ -159,7 +243,7 @@ export async function mergeBrand(
   reason?: string,
 ): Promise<number> {
   if (brandId === targetId) throw fieldError("target_id", "Brand tujuan harus berbeda.");
-  return db.transaction(async (tx) => {
+  const { moved, previousLogo } = await db.transaction(async (tx) => {
     const [source] = await tx.select().from(brands).where(eq(brands.id, brandId)).for("update").limit(1);
     const [target] = await tx.select().from(brands).where(eq(brands.id, targetId)).for("update").limit(1);
     if (!source) throw notFound("Brand tidak ditemukan.");
@@ -173,8 +257,9 @@ export async function mergeBrand(
     await tx.update(brands).set({ mergedIntoId: target.id }).where(eq(brands.mergedIntoId, source.id));
     await tx
       .update(brands)
-      .set({ status: "merged", mergedIntoId: target.id })
+      .set({ status: "merged", mergedIntoId: target.id, logoMediaId: null })
       .where(eq(brands.id, source.id));
+    if (source.logoMediaId) await markMediaForDeletion(tx, [source.logoMediaId]);
     await repository.upsertRedirect(`/brands/${source.slug}`, `/brands/${target.slug}`, tx);
     await writeAuditLog(
       {
@@ -188,8 +273,10 @@ export async function mergeBrand(
       },
       tx,
     );
-    return moved.length;
+    return { moved: moved.length, previousLogo: source.logoMediaId };
   });
+  if (previousLogo) await deleteMediaAfterCommit([previousLogo]);
+  return moved;
 }
 
 function toKeyword(row: typeof blockedKeywords.$inferSelect): Keyword {

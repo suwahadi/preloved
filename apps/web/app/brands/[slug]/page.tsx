@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
+import { BrandLogo } from "@/components/catalog/brand-logo";
 import { Breadcrumbs } from "@/components/catalog/breadcrumbs";
 import { ListingView } from "@/components/catalog/listing-view";
 import { JsonLd } from "@/components/seo/json-ld";
@@ -75,7 +76,14 @@ export default async function BrandPage({
         heading={
           <>
             <Breadcrumbs items={crumbs} />
-            <h1 className="text-2xl font-semibold">{brand.name}</h1>
+            <div data-brand-header="" className="flex items-center gap-3">
+              <BrandLogo
+                name={brand.name}
+                logoUrl={brand.logo_url}
+                className="size-14 border border-border text-lg ring-0 sm:size-16 sm:text-xl"
+              />
+              <h1 className="min-w-0 text-2xl font-semibold [overflow-wrap:anywhere]">{brand.name}</h1>
+            </div>
           </>
         }
       />

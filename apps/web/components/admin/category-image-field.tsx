@@ -110,7 +110,7 @@ export function CategoryImageField({
     <fieldset className="flex flex-col gap-3 rounded-md border border-border p-3">
       <legend className="px-1 text-sm font-medium">{text.thumbnail}</legend>
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
-        <CategoryThumb url={url} name={name} className="aspect-[4/3] w-full rounded-md sm:w-48" />
+        <CategoryThumb url={url} name={name} className="aspect-[9/4] w-full rounded-md sm:w-56" />
         <div className="flex flex-col gap-2">
           {url ? null : <p className="text-sm text-muted-foreground">{text.thumbnailNone}</p>}
           <input

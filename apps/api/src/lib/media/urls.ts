@@ -31,6 +31,18 @@ export function categoryImageUrl(
   return mediaId ? publicMediaUrl(categoryImageKeyPrefix(categoryId, mediaId), variant) : null;
 }
 
+export function brandLogoKeyPrefix(brandId: string, mediaId: string): string {
+  return `brands/${brandId}/${mediaId}`;
+}
+
+export function brandLogoUrl(
+  brandId: string,
+  mediaId: string | null,
+  variant: MediaVariant = "thumb",
+): string | null {
+  return mediaId ? publicMediaUrl(brandLogoKeyPrefix(brandId, mediaId), variant) : null;
+}
+
 export function heroImageKeyPrefix(slideId: string, mediaId: string): string {
   return `hero/${slideId}/${mediaId}`;
 }

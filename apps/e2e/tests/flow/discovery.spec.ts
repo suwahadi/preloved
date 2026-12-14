@@ -1,8 +1,10 @@
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { expect, type Page, test } from "@playwright/test";
-import { apiCall } from "../../support/session";
-import { waitForContent } from "../../support/ui";
+import { admin } from "../../support/config";
+import { pngFixture } from "../../support/fixtures";
+import { apiCall, loginViaApi } from "../../support/session";
+import { confirmDialog, expectToast, waitForContent } from "../../support/ui";
 
 const shotDir = join(import.meta.dirname, "../../screenshots/discovery");
 const phone = { width: 360, height: 780 };
@@ -54,8 +56,11 @@ test("beranda: kartu kategori dengan nama di atas foto dan pill Brand populer", 
     const pills = section.getByRole("listitem");
     await expect(pills).toHaveCount(brands.length);
     for (const [index, brand] of brands.entries()) {
-      await expect(pills.nth(index).getByRole("link")).toHaveText(brand.name);
-      await expect(pills.nth(index).getByRole("link")).toHaveAttribute("href", `/brands/${brand.slug}`);
+      const link = pills.nth(index).getByRole("link");
+      await expect(link).toHaveAccessibleName(brand.name);
+      await expect(link.locator("[data-brand-name]")).toHaveText(brand.name);
+      await expect(link).toHaveAttribute("href", `/brands/${brand.slug}`);
+      await expect(link.locator("[data-brand-logo]")).toBeVisible();
     }
     expect(await overflow(page)).toBeLessThanOrEqual(0);
     await categories.scrollIntoViewIfNeeded();
@@ -77,7 +82,7 @@ test("halaman Semua brand: daftar A-Z, cari, dan kosong", async ({ page }) => {
   await expect(page).toHaveURL("/brands");
   await expect(page.getByRole("heading", { level: 1, name: "Semua brand" })).toBeVisible();
   const pills = page.locator("main ul li a[href^='/brands/']");
-  const names = await pills.allTextContents();
+  const names = await pills.locator("[data-brand-name]").allTextContents();
   expect(names.length).toBeGreaterThan(1);
   expect(names).toContain("Unbranded");
   const sorted = [...names].sort((a, b) => a.localeCompare(b, "en", { sensitivity: "base" }));
@@ -91,7 +96,7 @@ test("halaman Semua brand: daftar A-Z, cari, dan kosong", async ({ page }) => {
   await expect(page).toHaveURL(
     new RegExp(`/brands\\?q=${encodeURIComponent(target).replace(/%20/g, "\\+")}`),
   );
-  await expect(pills.first()).toHaveText(target);
+  await expect(pills.first().locator("[data-brand-name]")).toHaveText(target);
 
   await page.goto("/brands?q=zzzz-tidak-ada");
   await expect(page.getByText("Brand tidak ditemukan.")).toBeVisible();
@@ -130,4 +135,64 @@ test("halaman cari: kategori dan brand tampil di bawah Filter hanya saat belum m
     await waitForContent(page);
     await expect(discovery).toHaveCount(0);
   }
+});
+
+test("logo brand: admin unggah, tampil di pill dan header brand, lalu hapus kembali ke inisial", async ({
+  page,
+  context,
+  browser,
+}) => {
+  const [top, other] = await popularBrands(page);
+  if (!top || !other) throw new Error("brand populer kurang dari 2");
+  await page.setViewportSize(desktop);
+  await loginViaApi(context, admin.email, admin.password);
+  await page.goto(`/admin/brands?status=active&q=${encodeURIComponent(top.name)}`);
+  await waitForContent(page);
+  const field = page.getByRole("group", { name: `Logo ${top.name}` });
+  await expect(field.locator("[data-brand-logo='initials']")).toBeVisible();
+  await field.locator("input[type=file]").setInputFiles({
+    name: "logo.png",
+    mimeType: "image/png",
+    buffer: await pngFixture(browser, top.name, 30, { width: 600, height: 600 }),
+  });
+  await expectToast(page, "Logo disimpan.");
+  const adminLogo = field.locator("[data-brand-logo='image'] img");
+  await expect(adminLogo).toHaveAttribute("src", /\/brands\/.+\/thumb\.webp$/);
+  const logoSrc = await adminLogo.getAttribute("src");
+  await expect(field.getByRole("button", { name: "Ganti logo" })).toBeVisible();
+  await shot(page, "06-admin-logo-brand");
+
+  await page.goto("/");
+  await waitForContent(page);
+  const pills = page.locator("[data-popular-brands]");
+  const topLogo = pills.getByRole("link", { name: top.name }).locator("[data-brand-logo='image'] img");
+  await expect(topLogo).toHaveAttribute("src", logoSrc ?? "");
+  await expect
+    .poll(() => topLogo.evaluate((image: HTMLImageElement) => image.naturalWidth))
+    .toBeGreaterThan(0);
+  await expect(
+    pills.getByRole("link", { name: other.name }).locator("[data-brand-logo='initials']"),
+  ).toBeVisible();
+  await pills.scrollIntoViewIfNeeded();
+  await shot(page, "07-pill-logo");
+
+  await page.goto(`/brands/${top.slug}`);
+  await waitForContent(page);
+  const header = page.locator("[data-brand-header]");
+  await expect(header.getByRole("heading", { level: 1, name: top.name })).toBeVisible();
+  await expect(header.locator("[data-brand-logo='image'] img")).toHaveAttribute("src", logoSrc ?? "");
+  await page.goto(`/brands/${other.slug}`);
+  await expect(page.locator("[data-brand-header] [data-brand-logo='initials']")).toBeVisible();
+
+  await page.goto(`/admin/brands?status=active&q=${encodeURIComponent(top.name)}`);
+  await waitForContent(page);
+  await field.getByRole("button", { name: "Hapus logo" }).click();
+  await confirmDialog(page, "Hapus logo");
+  await expectToast(page, "Logo dihapus.");
+  await expect(field.locator("[data-brand-logo='initials']")).toBeVisible();
+
+  await page.goto("/");
+  await expect(
+    page.locator("[data-popular-brands]").getByRole("link", { name: top.name }).locator("[data-brand-logo]"),
+  ).toHaveAttribute("data-brand-logo", "initials");
 });

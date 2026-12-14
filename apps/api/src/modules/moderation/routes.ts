@@ -6,12 +6,15 @@ import {
   errorResponses,
   jsonContent,
   jsonRequestBody,
+  multipartRequestBody,
   OkSchema,
   offsetEnvelope,
   UuidParamSchema,
+  uploadErrorResponses,
 } from "../../lib/openapi";
 import { requireAdmin } from "../../middleware/auth";
 import { auditContext } from "../admin/audit";
+import { readUploadFiles } from "../media/service";
 import {
   AdminBrandQuerySchema,
   AdminBrandSchema,
@@ -29,7 +32,10 @@ import * as service from "./service";
 const tags = ["Admin"];
 const ok = { data: { ok: true as const } };
 
-function adminRoute<P extends string, M extends "get" | "post" | "patch" | "delete">(method: M, path: P) {
+function adminRoute<P extends string, M extends "get" | "post" | "put" | "patch" | "delete">(
+  method: M,
+  path: P,
+) {
   return { method, path, tags, security: cookieAuth, middleware: requireAdmin };
 }
 
@@ -105,6 +111,37 @@ export const moderationRoutes = createRouter()
       );
       return c.json({ data: { products_moved: moved } }, 200);
     },
+  )
+  .openapi(
+    createRoute({
+      ...adminRoute("put", "/admin/brands/{id}/logo"),
+      request: { params: UuidParamSchema, ...multipartRequestBody },
+      responses: {
+        200: jsonContent(dataEnvelope(AdminBrandSchema), "Logo brand diperbarui"),
+        ...errorResponses,
+        ...uploadErrorResponses,
+      },
+    }),
+    async (c) => {
+      const [file] = await readUploadFiles(c, 1);
+      if (!file) throw new Error("upload missing");
+      return c.json(
+        { data: await service.setBrandLogo(auditContext(c), c.req.valid("param").id, file) },
+        200,
+      );
+    },
+  )
+  .openapi(
+    createRoute({
+      ...adminRoute("delete", "/admin/brands/{id}/logo"),
+      request: { params: UuidParamSchema },
+      responses: {
+        200: jsonContent(dataEnvelope(AdminBrandSchema), "Logo brand dihapus"),
+        ...errorResponses,
+      },
+    }),
+    async (c) =>
+      c.json({ data: await service.removeBrandLogo(auditContext(c), c.req.valid("param").id) }, 200),
   )
   .openapi(
     createRoute({

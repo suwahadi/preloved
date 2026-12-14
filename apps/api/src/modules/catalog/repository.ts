@@ -59,7 +59,7 @@ export async function searchActiveBrands(query: string | undefined, limit: numbe
   const conditions = [eq(brands.status, "active")];
   if (normalized.length > 0) conditions.push(like(brands.normalizedName, `%${normalized}%`));
   return db
-    .select({ id: brands.id, name: brands.name, slug: brands.slug })
+    .select({ id: brands.id, name: brands.name, slug: brands.slug, logoMediaId: brands.logoMediaId })
     .from(brands)
     .where(and(...conditions))
     .orderBy(
@@ -73,18 +73,18 @@ const UNBRANDED_NORMALIZED_NAME = normalizeName("Unbranded");
 
 export async function listPopularBrands(limit: number) {
   const rows = (await db.execute(sql`
-    select b.id, b.name, b.slug
+    select b.id, b.name, b.slug, b.logo_media_id
     from brands b
     join products p on p.brand_id = b.id
     join users u on u.id = p.seller_id
     where b.status = 'active'
       and b.normalized_name <> ${UNBRANDED_NORMALIZED_NAME}
       and ${publicProductCondition}
-    group by b.id, b.name, b.slug
+    group by b.id, b.name, b.slug, b.logo_media_id
     order by count(*) desc, b.name asc
     limit ${limit}
-  `)) as unknown as Array<{ id: string; name: string; slug: string }>;
-  return rows.map((row) => ({ id: row.id, name: row.name, slug: row.slug }));
+  `)) as unknown as Array<{ id: string; name: string; slug: string; logo_media_id: string | null }>;
+  return rows.map((row) => ({ id: row.id, name: row.name, slug: row.slug, logoMediaId: row.logo_media_id }));
 }
 
 export async function listActiveStyles() {

@@ -58,23 +58,26 @@ export type AdminBrandRow = {
   merged_into_id: string | null;
   merged_into_name: string | null;
   merged_into_slug: string | null;
+  logo_media_id: string | null;
   product_count: number;
   created_at: string;
 };
 
 export async function listBrands(filters: {
+  id?: string | undefined;
   status?: BrandStatus | undefined;
   q?: string | undefined;
   limit: number;
   offset: number;
 }): Promise<{ rows: AdminBrandRow[]; total: number }> {
   const conditions: SQL[] = [sql`true`];
+  if (filters.id) conditions.push(sql`b.id = ${filters.id}`);
   if (filters.status) conditions.push(sql`b.status = ${filters.status}`);
   if (filters.q) conditions.push(sql`b.name ilike ${`%${filters.q}%`}`);
   const where = sql.join(conditions, sql` and `);
   const [rows, totals] = await Promise.all([
     db.execute(sql`
-      select b.id, b.name, b.slug, b.status, b.created_at,
+      select b.id, b.name, b.slug, b.status, b.created_at, b.logo_media_id,
         t.id as merged_into_id, t.name as merged_into_name, t.slug as merged_into_slug,
         (select count(*)::int from products p where p.brand_id = b.id) as product_count
       from brands b left join brands t on t.id = b.merged_into_id

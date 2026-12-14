@@ -60,6 +60,7 @@ export const errorMessages = {
   REFUND_AMOUNT_INVALID: "Nominal refund tidak valid.",
   MASTER_DATA_IN_USE: "Data masih dipakai dan tidak bisa dihapus. Nonaktifkan saja.",
   CATEGORY_IMAGE_ROOT_ONLY: "Thumbnail hanya bisa diatur untuk kategori utama.",
+  BRAND_MERGED: "Brand sudah digabung. Atur logo di brand tujuan.",
   HERO_SLIDE_LIMIT: "Maksimal 8 slide aktif. Nonaktifkan slide lain dulu.",
   HERO_IMAGE_TOO_SMALL: "Gambar hero harus landscape dengan lebar minimal 1200 px.",
   WELCOME_IMAGE_TOO_SMALL: "Gambar sambutan minimal 720 px di sisi terpendek.",

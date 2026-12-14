@@ -3,7 +3,12 @@ import type { SitemapType } from "@preloved/shared";
 import type { InferResponseType } from "hono/client";
 import { cookies } from "next/headers";
 import { cache } from "react";
-import { CATEGORIES_CACHE_TAG, HERO_SLIDES_CACHE_TAG, SITE_INFO_CACHE_TAG } from "../cache-tags";
+import {
+  BRANDS_CACHE_TAG,
+  CATEGORIES_CACHE_TAG,
+  HERO_SLIDES_CACHE_TAG,
+  SITE_INFO_CACHE_TAG,
+} from "../cache-tags";
 import { currentPage, type ListingQuery } from "../listing-query";
 import { loadPageWindow, type WindowOutcome } from "../listing-window";
 import { isApiError, unwrap } from "./errors";
@@ -79,7 +84,7 @@ export const loadPopularBrands = cache(async (): Promise<BrandSummary[]> => {
     const body = await unwrap(
       publicApi.brands.$get(
         { query: { sort: "popular", limit: String(POPULAR_BRANDS_LIMIT) } },
-        { init: { next: { revalidate: 600 } } },
+        { init: { next: { revalidate: 600, tags: [BRANDS_CACHE_TAG] } } },
       ),
     );
     return body.data;
@@ -91,7 +96,9 @@ export const loadPopularBrands = cache(async (): Promise<BrandSummary[]> => {
 export async function loadBrandDirectory(q: string | undefined): Promise<BrandSummary[]> {
   const query: { limit: string; q?: string } = { limit: String(BRAND_DIRECTORY_LIMIT) };
   if (q) query.q = q;
-  const body = await unwrap(publicApi.brands.$get({ query }, { init: { next: { revalidate: 300 } } }));
+  const body = await unwrap(
+    publicApi.brands.$get({ query }, { init: { next: { revalidate: 300, tags: [BRANDS_CACHE_TAG] } } }),
+  );
   return body.data;
 }
 
@@ -247,7 +254,10 @@ export async function loadSellerReviews(username: string): Promise<SellerReview[
 export const loadBrand = cache(async (slug: string): Promise<BrandDetail | null> => {
   try {
     const body = await unwrap(
-      publicApi.brands[":slug"].$get({ param: { slug } }, { init: { next: { revalidate: 300 } } }),
+      publicApi.brands[":slug"].$get(
+        { param: { slug } },
+        { init: { next: { revalidate: 300, tags: [BRANDS_CACHE_TAG] } } },
+      ),
     );
     return body.data;
   } catch (error) {

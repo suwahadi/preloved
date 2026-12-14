@@ -35,6 +35,7 @@ export const mediaPurposes = [
   "withdrawal_proof",
   "category",
   "hero",
+  "brand",
 ] as const;
 export type MediaPurpose = (typeof mediaPurposes)[number];
 

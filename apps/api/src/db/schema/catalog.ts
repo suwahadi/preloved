@@ -43,6 +43,7 @@ export const brands = pgTable(
     slug: varchar("slug", { length: 120 }).notNull(),
     status: brandStatusEnum("status").notNull().default("active"),
     mergedIntoId: uuid("merged_into_id").references((): AnyPgColumn => brands.id, { onDelete: "restrict" }),
+    logoMediaId: uuid("logo_media_id"),
     createdBy: uuid("created_by").references(() => users.id, { onDelete: "set null" }),
     createdAt: createdAt(),
   },
