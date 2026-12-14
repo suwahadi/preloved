@@ -1,7 +1,12 @@
 import { beforeAll, beforeEach, describe, expect, test } from "bun:test";
+import { slugify } from "@preloved/shared";
+import sharp from "sharp";
+import { brandArtwork, brandArtworkImage, brandArtworkLabel } from "../../src/cli/seed-brand-artwork";
+import { seedDemoBrandLogos } from "../../src/cli/seed-brand-logos";
 import { categoryArtwork } from "../../src/cli/seed-category-artwork";
 import { seedDemoCategoryImages } from "../../src/cli/seed-category-images";
 import { seedDemoOrders } from "../../src/cli/seed-demo-orders";
+import { brandSeed } from "../../src/db/seed-data/master";
 import { eventHub } from "../../src/lib/events/hub";
 import { runWalletReconciliation } from "../../src/modules/wallet/reconcile";
 import { makeSeller, masterIds, publishedListing } from "../helpers/catalog";
@@ -64,6 +69,74 @@ describe("demo category images", () => {
 
     expect(await seedDemoCategoryImages()).toBe(0);
     expect(harness.storage.keys("public")).toHaveLength(keys.length);
+  });
+});
+
+describe("demo brand logos", () => {
+  test("fills active brands without a logo, skips Unbranded, and is idempotent", async () => {
+    const active = await harness.sql<Array<{ id: string; slug: string }>>`
+      select id, slug from brands where status = 'active' order by name
+    `;
+    const withArtwork = active.filter((row) => row.slug in brandArtwork);
+    expect(withArtwork.map((row) => row.slug).sort()).toEqual(
+      active
+        .map((row) => row.slug)
+        .filter((slug) => slug !== "unbranded")
+        .sort(),
+    );
+    const kept = withArtwork[0];
+    const pending = withArtwork[1];
+    if (!kept || !pending) throw new Error("brands missing");
+    const keptMediaId = Bun.randomUUIDv7();
+    await harness.sql`
+      insert into media_objects (id, bucket, purpose, key_prefix, variants, width, height, status)
+      values (${keptMediaId}, 'public', 'brand', ${`brands/${kept.id}/${keptMediaId}`}, '{}'::jsonb, 600, 600, 'active')
+    `;
+    await harness.sql`update brands set logo_media_id = ${keptMediaId} where id = ${kept.id}`;
+    await harness.sql`update brands set status = 'pending' where id = ${pending.id}`;
+
+    const expected = withArtwork.length - 2;
+    expect(await seedDemoBrandLogos()).toBe(expected);
+
+    const rows = await harness.sql<Array<{ id: string; slug: string; logo_media_id: string | null }>>`
+      select id, slug, logo_media_id from brands
+    `;
+    for (const row of rows) {
+      if (row.id === kept.id) expect(row.logo_media_id).toBe(keptMediaId);
+      else if (row.id === pending.id || row.slug === "unbranded") expect(row.logo_media_id).toBeNull();
+      else expect(row.logo_media_id).not.toBeNull();
+    }
+    const media = await harness.sql<
+      Array<{ purpose: string; width: number; height: number; uploaded_by: string | null }>
+    >`
+      select purpose, width, height, uploaded_by from media_objects where id <> ${keptMediaId}
+    `;
+    expect(media).toHaveLength(expected);
+    for (const row of media) {
+      expect(row.purpose).toBe("brand");
+      expect(row.uploaded_by).toBeNull();
+      expect(row.width).toBe(row.height);
+    }
+    const keys = harness.storage.keys("public");
+    expect(keys).toHaveLength(expected * 3);
+    expect(keys.every((key) => key.startsWith("brands/") && key.endsWith(".webp"))).toBe(true);
+
+    expect(await seedDemoBrandLogos()).toBe(0);
+    expect(harness.storage.keys("public")).toHaveLength(keys.length);
+  }, 120_000);
+
+  test("renders every master brand except Unbranded as a square image", async () => {
+    const names = brandSeed.filter((name) => name !== "Unbranded");
+    expect(names.every((name) => slugify(name) in brandArtwork)).toBe(true);
+    expect(await brandArtworkImage("unbranded", "Unbranded")).toBeNull();
+    const image = await brandArtworkImage(slugify("Charles & Keith"), "Charles & Keith");
+    if (!image) throw new Error("artwork missing");
+    const meta = await sharp(image).metadata();
+    expect(meta.width).toBe(600);
+    expect(meta.height).toBe(600);
+    expect(meta.hasAlpha).toBe(true);
+    expect(brandArtworkLabel("Hermès", "upper")).toBe("HERMÈS");
+    expect(brandArtworkLabel("Asics", "lower")).toBe("asics");
   });
 });
 

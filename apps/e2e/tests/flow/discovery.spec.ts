@@ -1,6 +1,6 @@
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Locator, type Page, test } from "@playwright/test";
 import { admin } from "../../support/config";
 import { pngFixture } from "../../support/fixtures";
 import { apiCall, loginViaApi } from "../../support/session";
@@ -137,7 +137,16 @@ test("halaman cari: kategori dan brand tampil di bawah Filter hanya saat belum m
   }
 });
 
-test("logo brand: admin unggah, tampil di pill dan header brand, lalu hapus kembali ke inisial", async ({
+async function expectLoadedLogo(scope: Locator): Promise<string> {
+  const image = scope.locator("[data-brand-logo='image'] img");
+  await expect(image).toHaveAttribute("src", /\/brands\/.+\/thumb\.webp$/);
+  await expect
+    .poll(() => image.evaluate((element: HTMLImageElement) => element.naturalWidth))
+    .toBeGreaterThan(0);
+  return (await image.getAttribute("src")) ?? "";
+}
+
+test("logo brand: logo seed tampil, admin ganti, tampil di pill dan header, lalu hapus kembali ke inisial", async ({
   page,
   context,
   browser,
@@ -149,30 +158,24 @@ test("logo brand: admin unggah, tampil di pill dan header brand, lalu hapus kemb
   await page.goto(`/admin/brands?status=active&q=${encodeURIComponent(top.name)}`);
   await waitForContent(page);
   const field = page.getByRole("group", { name: `Logo ${top.name}` });
-  await expect(field.locator("[data-brand-logo='initials']")).toBeVisible();
+  const seedSrc = await expectLoadedLogo(field);
+  await expect(field.getByRole("button", { name: "Ganti logo" })).toBeVisible();
   await field.locator("input[type=file]").setInputFiles({
     name: "logo.png",
     mimeType: "image/png",
     buffer: await pngFixture(browser, top.name, 30, { width: 600, height: 600 }),
   });
   await expectToast(page, "Logo disimpan.");
-  const adminLogo = field.locator("[data-brand-logo='image'] img");
-  await expect(adminLogo).toHaveAttribute("src", /\/brands\/.+\/thumb\.webp$/);
-  const logoSrc = await adminLogo.getAttribute("src");
-  await expect(field.getByRole("button", { name: "Ganti logo" })).toBeVisible();
+  await expect(field.locator("[data-brand-logo='image'] img")).not.toHaveAttribute("src", seedSrc);
+  const logoSrc = await expectLoadedLogo(field);
   await shot(page, "06-admin-logo-brand");
 
   await page.goto("/");
   await waitForContent(page);
   const pills = page.locator("[data-popular-brands]");
-  const topLogo = pills.getByRole("link", { name: top.name }).locator("[data-brand-logo='image'] img");
-  await expect(topLogo).toHaveAttribute("src", logoSrc ?? "");
-  await expect
-    .poll(() => topLogo.evaluate((image: HTMLImageElement) => image.naturalWidth))
-    .toBeGreaterThan(0);
-  await expect(
-    pills.getByRole("link", { name: other.name }).locator("[data-brand-logo='initials']"),
-  ).toBeVisible();
+  const topPill = pills.getByRole("link", { name: top.name });
+  expect(await expectLoadedLogo(topPill)).toBe(logoSrc);
+  await expectLoadedLogo(pills.getByRole("link", { name: other.name }));
   await pills.scrollIntoViewIfNeeded();
   await shot(page, "07-pill-logo");
 
@@ -180,9 +183,11 @@ test("logo brand: admin unggah, tampil di pill dan header brand, lalu hapus kemb
   await waitForContent(page);
   const header = page.locator("[data-brand-header]");
   await expect(header.getByRole("heading", { level: 1, name: top.name })).toBeVisible();
-  await expect(header.locator("[data-brand-logo='image'] img")).toHaveAttribute("src", logoSrc ?? "");
+  expect(await expectLoadedLogo(header)).toBe(logoSrc);
   await page.goto(`/brands/${other.slug}`);
-  await expect(page.locator("[data-brand-header] [data-brand-logo='initials']")).toBeVisible();
+  await expectLoadedLogo(page.locator("[data-brand-header]"));
+  await page.goto("/brands/unbranded");
+  await expect(page.locator("[data-brand-header] [data-brand-logo='initials']")).toHaveText("U");
 
   await page.goto(`/admin/brands?status=active&q=${encodeURIComponent(top.name)}`);
   await waitForContent(page);

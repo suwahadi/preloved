@@ -56,5 +56,6 @@
 | [0052](0052-kartu-kategori-foto-dan-brand-populer.md) | Kartu kategori foto dan pill Brand populer |
 | [0053](0053-thumbnail-kategori-seed-demo.md) | Thumbnail kategori di seed demo |
 | [0054](0054-logo-brand.md) | Logo brand di pill dan halaman brand |
+| [0055](0055-logo-brand-seed-demo.md) | Logo brand di seed demo |
 
 Format: konteks singkat, keputusan, konsekuensi. Tambahkan file baru dengan nomor berikutnya.
