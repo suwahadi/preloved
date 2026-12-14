@@ -53,6 +53,7 @@ export const RedirectSchema = z.object({ to_path: z.string() }).openapi("Redirec
 export const BrandQuerySchema = z.object({
   q: z.string().trim().max(100).optional(),
   limit: z.coerce.number().int().min(1).max(100).default(20),
+  sort: z.enum(["name", "popular"]).default("name"),
 });
 
 export const StyleSchema = z.object({ id: z.uuid(), name: z.string(), slug: z.string() }).openapi("Style");

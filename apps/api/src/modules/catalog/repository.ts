@@ -3,6 +3,7 @@ import { normalizeName } from "@preloved/shared";
 import { and, asc, eq, like, sql } from "drizzle-orm";
 import { type DbExecutor, db } from "../../db/client";
 import { brands, categories, cities, colors, provinces, sizes, styles, urlRedirects } from "../../db/schema";
+import { publicProductCondition } from "../products/cards";
 
 export async function findBrandBySlug(slug: string) {
   const [row] = await db.select().from(brands).where(eq(brands.slug, slug)).limit(1);
@@ -66,6 +67,24 @@ export async function searchActiveBrands(query: string | undefined, limit: numbe
       asc(brands.name),
     )
     .limit(limit);
+}
+
+const UNBRANDED_NORMALIZED_NAME = normalizeName("Unbranded");
+
+export async function listPopularBrands(limit: number) {
+  const rows = (await db.execute(sql`
+    select b.id, b.name, b.slug
+    from brands b
+    join products p on p.brand_id = b.id
+    join users u on u.id = p.seller_id
+    where b.status = 'active'
+      and b.normalized_name <> ${UNBRANDED_NORMALIZED_NAME}
+      and ${publicProductCondition}
+    group by b.id, b.name, b.slug
+    order by count(*) desc, b.name asc
+    limit ${limit}
+  `)) as unknown as Array<{ id: string; name: string; slug: string }>;
+  return rows.map((row) => ({ id: row.id, name: row.name, slug: row.slug }));
 }
 
 export async function listActiveStyles() {

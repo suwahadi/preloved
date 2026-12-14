@@ -33,6 +33,8 @@ export async function getCategoryTree(): Promise<CategoryNode[]> {
 export const searchBrands = (query: string | undefined, limit: number) =>
   repository.searchActiveBrands(query, limit);
 
+export const popularBrands = (limit: number) => repository.listPopularBrands(limit);
+
 type BrandDetail = { id: string; name: string; slug: string; status: "active" | "pending" | "merged" };
 
 function toBrandDetail(row: {

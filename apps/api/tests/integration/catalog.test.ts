@@ -1,4 +1,5 @@
 import { beforeAll, beforeEach, describe, expect, test } from "bun:test";
+import { createDraft, makeSeller, masterIds, publishedListing } from "../helpers/catalog";
 import { type DataBody, type ErrorBody, TestClient } from "../helpers/client";
 import { getHarness, type Harness } from "../helpers/harness";
 
@@ -46,6 +47,31 @@ describe("master data", () => {
     const names = response.body.data.map((brand) => brand.name);
     expect(names[0]).toBe("Zara");
     expect(names).not.toContain("Zaraku Lokal");
+  });
+
+  test("lists popular brands by public listing count without Unbranded", async () => {
+    const ids = await masterIds(harness);
+    const seller = await makeSeller(harness);
+    const [unbranded] = await harness.sql<{ id: string }[]>`select id from brands where slug = 'unbranded'`;
+    await publishedListing(seller.client, ids, { brand_id: ids.otherBrandId });
+    await publishedListing(seller.client, ids, { brand_id: ids.otherBrandId });
+    await publishedListing(seller.client, ids, { brand_id: ids.brandId });
+    await publishedListing(seller.client, ids, { brand_id: unbranded?.id });
+    await publishedListing(seller.client, ids, { brand_id: unbranded?.id });
+    await publishedListing(seller.client, ids, { brand_id: unbranded?.id });
+    await createDraft(seller.client, ids, { brand_id: ids.brandId });
+    await createDraft(seller.client, ids, { brand_id: ids.brandId });
+
+    const response = await new TestClient(harness).get<DataBody<Array<{ slug: string }>>>(
+      "/api/v1/brands?sort=popular&limit=10",
+    );
+    expect(response.status).toBe(200);
+    expect(response.body.data.map((brand) => brand.slug)).toEqual(["zara", "uniqlo"]);
+
+    const search = await new TestClient(harness).get<DataBody<Array<{ name: string }>>>(
+      "/api/v1/brands?sort=popular&q=zara",
+    );
+    expect(search.body.data[0]?.name).toBe("Zara");
   });
 
   test("lists styles, sizes by group, and colors", async () => {

@@ -23,6 +23,7 @@ export function ListingView({
   intro,
   showFilters = true,
   inlineHeading = false,
+  discover,
 }: {
   path: string;
   query: ListingQuery;
@@ -34,6 +35,7 @@ export function ListingView({
   intro?: ReactNode;
   showFilters?: boolean;
   inlineHeading?: boolean;
+  discover?: ReactNode;
 }) {
   const visibleQuery: ListingQuery = { ...query };
   for (const key of fixed) delete visibleQuery[key];
@@ -92,6 +94,11 @@ export function ListingView({
                 </div>
               </div>
             )}
+            {discover ? (
+              <div data-search-discovery="" className="mb-8 flex flex-col gap-8">
+                {discover}
+              </div>
+            ) : null}
             <ListingResultsFrame>
               {"error" in outcome ? <Alert variant="warning">{outcome.error}</Alert> : null}
               {result && result.data.length === 0 ? (

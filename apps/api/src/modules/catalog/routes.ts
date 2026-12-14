@@ -56,9 +56,13 @@ export const catalogRoutes = createRouter()
       responses: { 200: listOf(BrandSchema, "Brand aktif"), ...errorResponses },
     }),
     async (c) => {
-      const { q, limit } = c.req.valid("query");
+      const { q, limit, sort } = c.req.valid("query");
       setPublicCache(c);
-      return c.json({ data: await catalogService.searchBrands(q, limit) }, 200);
+      const data =
+        sort === "popular" && !q
+          ? await catalogService.popularBrands(limit)
+          : await catalogService.searchBrands(q, limit);
+      return c.json({ data }, 200);
     },
   )
   .openapi(

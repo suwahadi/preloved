@@ -53,5 +53,6 @@
 | [0049](0049-admin-ubah-password-dan-verifikasi-email-manual.md) | Admin ubah password dan verifikasi email manual |
 | [0050](0050-revamp-mobile-hub-akun-saldo-pesanan-sambutan.md) | Revamp mobile: hub akun, saldo, pesanan, dan layar sambutan |
 | [0051](0051-audit-mobile-semua-halaman-lain.md) | Audit mobile semua halaman lain |
+| [0052](0052-kartu-kategori-foto-dan-brand-populer.md) | Kartu kategori foto dan pill Brand populer |
 
 Format: konteks singkat, keputusan, konsekuensi. Tambahkan file baru dengan nomor berikutnya.

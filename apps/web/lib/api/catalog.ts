@@ -69,6 +69,32 @@ export const loadHeroSlides = cache(async (): Promise<HeroSlide[]> => {
   }
 });
 
+export type BrandSummary = InferResponseType<Client["brands"]["$get"], 200>["data"][number];
+
+export const POPULAR_BRANDS_LIMIT = 10;
+export const BRAND_DIRECTORY_LIMIT = 100;
+
+export const loadPopularBrands = cache(async (): Promise<BrandSummary[]> => {
+  try {
+    const body = await unwrap(
+      publicApi.brands.$get(
+        { query: { sort: "popular", limit: String(POPULAR_BRANDS_LIMIT) } },
+        { init: { next: { revalidate: 600 } } },
+      ),
+    );
+    return body.data;
+  } catch {
+    return [];
+  }
+});
+
+export async function loadBrandDirectory(q: string | undefined): Promise<BrandSummary[]> {
+  const query: { limit: string; q?: string } = { limit: String(BRAND_DIRECTORY_LIMIT) };
+  if (q) query.q = q;
+  const body = await unwrap(publicApi.brands.$get({ query }, { init: { next: { revalidate: 300 } } }));
+  return body.data;
+}
+
 const emptySiteInfo: SiteInfo = { support_whatsapp: null, support_email: null, welcome_image: null };
 
 export const loadSiteInfo = cache(async (): Promise<SiteInfo> => {

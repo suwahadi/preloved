@@ -257,6 +257,19 @@ export const copy = {
   legal: {
     version: (version: number, date: string) => `Versi ${version} · berlaku sejak ${date}`,
   },
+  brands: {
+    popularTitle: "Brand populer",
+    seeAll: "Lihat semua brand",
+    directoryTitle: "Semua brand",
+    directoryIntro: "Pilih brand untuk melihat produknya.",
+    searchLabel: "Cari brand",
+    searchPlaceholder: "Nama brand",
+    searchSubmit: "Cari",
+    empty: "Brand tidak ditemukan.",
+    loadFailed: "Gagal memuat daftar brand. Coba lagi.",
+    truncated: (limit: number) =>
+      `Menampilkan ${limit} brand pertama. Cari nama brand untuk melihat yang lain.`,
+  },
   catalog: {
     searchPlaceholder: "Cari kemeja, sneakers, brand...",
     searchLabel: "Cari produk",

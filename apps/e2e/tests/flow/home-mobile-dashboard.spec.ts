@@ -69,10 +69,12 @@ test("thumbnail kategori: admin unggah WebP, halaman depan tampil foto, lalu hap
   await expect
     .poll(() => cardImage.evaluate((image: HTMLImageElement) => image.naturalWidth))
     .toBeGreaterThan(0);
-  const box = await cardImage.boundingBox();
+  const box = await card.boundingBox();
   expect(box).not.toBeNull();
-  if (box) expect(Math.abs(box.width / box.height - 4 / 3)).toBeLessThan(0.02);
-  await expect(page.getByRole("link", { name: /^Bawahan/ }).locator("svg")).toBeVisible();
+  if (box) expect(Math.abs(box.width / box.height - 9 / 4)).toBeLessThan(0.03);
+  const placeholder = page.getByRole("link", { name: /^Bawahan/ });
+  await expect(placeholder.locator("img")).toHaveCount(0);
+  await expect(placeholder.getByText("Bawahan", { exact: true })).toBeVisible();
   await page.getByRole("heading", { name: "Jelajahi kategori" }).scrollIntoViewIfNeeded();
   await shot(page, "home-category-cards", false);
 
